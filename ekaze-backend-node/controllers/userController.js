@@ -32,7 +32,55 @@ const getUsers = async (req, res, next) => {
       limit,
       offset,
       attributes: { exclude: ['password'] },
+      include: [
+        { model: Company, as: 'company', attributes: ['id', 'company_name'] },
+        {
+          model: Worker,
+          as: 'worker',
+          attributes: ['id', 'company_id', 'card_paid', 'card_paid_at'],
+          include: [{ model: Company, as: 'company', attributes: ['id', 'company_name'] }]
+        }
+      ],
+      distinct: true,
       order: [['created_at', 'DESC']]
+    });
+
+    const companyIds = users
+      .filter((u) => u.role === 'company' && u.company?.id)
+      .map((u) => u.company.id);
+
+    const workerCountMap = new Map();
+    if (companyIds.length > 0) {
+      const companyWorkers = await Worker.findAll({
+        where: { company_id: { [Op.in]: companyIds } },
+        attributes: ['company_id'],
+        raw: true
+      });
+      companyWorkers.forEach((w) => {
+        const cid = Number(w.company_id);
+        workerCountMap.set(cid, (workerCountMap.get(cid) || 0) + 1);
+      });
+    }
+
+    const enrichedUsers = users.map((u) => {
+      const plain = u.toJSON();
+      const workersCount =
+        plain.role === 'company' && plain.company?.id
+          ? workerCountMap.get(Number(plain.company.id)) || 0
+          : 0;
+      const companyName =
+        plain.role === 'worker'
+          ? plain.worker?.company?.company_name || null
+          : plain.company?.company_name || null;
+
+      return {
+        ...plain,
+        worker_id: plain.worker?.id || null,
+        card_paid: Boolean(plain.worker?.card_paid || plain.worker?.card_paid_at),
+        card_paid_at: plain.worker?.card_paid_at || null,
+        workers_count: workersCount,
+        company_name: companyName
+      };
     });
 
     const lastPage = Math.ceil(count / limit) || 1;
@@ -41,7 +89,7 @@ const getUsers = async (req, res, next) => {
       success: true,
       data: {
         current_page: page,
-        data: users,
+        data: enrichedUsers,
         first_page_url: `/api/v1/admin/users?page=1`,
         from: offset + 1,
         last_page: lastPage,
@@ -50,7 +98,7 @@ const getUsers = async (req, res, next) => {
         path: `/api/v1/admin/users`,
         per_page: limit,
         prev_page_url: page > 1 ? `/api/v1/admin/users?page=${page - 1}` : null,
-        to: offset + users.length,
+        to: offset + enrichedUsers.length,
         total: count
       }
     });

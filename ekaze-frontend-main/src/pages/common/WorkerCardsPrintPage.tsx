@@ -380,21 +380,19 @@ export const WorkerCardsPrintPage: React.FC = () => {
                     >
                       {/* Top Row: Centered "Service Card" Title with Company Logo on Left */}
                       <div className="relative flex items-center justify-center z-10 pt-0.5 px-1 w-full min-h-[42px]">
-                        <div className="absolute left-1 top-0">
-                          <div className="w-9 h-9 rounded-full border border-slate-200 bg-white shadow-xs overflow-hidden flex items-center justify-center shrink-0 p-0.5">
-                            {worker.company_logo ? (
-                              <img
-                                src={getFullPhotoUrl(worker.company_logo)}
-                                alt={worker.company}
-                                className="w-full h-full object-contain object-center"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).src = logo;
-                                }}
-                              />
-                            ) : (
-                              <img src={logo} alt="Ekaze" className="w-6 h-6 object-contain p-0.5" />
-                            )}
-                          </div>
+                        <div className="absolute left-1 top-0 flex items-center justify-start h-9 shrink-0">
+                          {worker.company_logo ? (
+                            <img
+                              src={getFullPhotoUrl(worker.company_logo)}
+                              alt={worker.company}
+                              className="h-9 w-auto max-w-[72px] object-contain object-left"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = logo;
+                              }}
+                            />
+                          ) : (
+                            <img src={logo} alt="Ekaze" className="h-7 w-auto max-w-[72px] object-contain object-left" />
+                          )}
                         </div>
 
                         {/* Title: Service Card — Centered */}

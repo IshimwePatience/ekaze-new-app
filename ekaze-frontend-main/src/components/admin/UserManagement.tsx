@@ -42,7 +42,19 @@ import {
   Trash2,
   X,
   ChevronDown,
+  CreditCard,
+  Loader2,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useGenerateBusinessCards } from "@/hooks/useWorkerRegistration";
+import { companyApi } from "@/api/companyService";
+import { useToast } from "@/hooks/use-toast";
+import {
+  CardPaymentModal,
+  type CardPaymentInfo,
+  type CardPayStatus,
+  formatCardValidityRange,
+} from "@/components/common/CardPaymentModal";
 
 import { CreateUserFormPage } from "./CreateUserFormPage";
 import { EditUserFormPage } from "./EditUserFormPage";
@@ -70,6 +82,7 @@ import {
   useUsersByRole,
   useUsersByStatus,
   useDeleteUser,
+  userKeys,
 } from "@/hooks/useUsers";
 import AssignJurisdictionModal from "./AssignJurisdictionModal";
 import type { User as UserType } from "@/types/user.types";
@@ -96,7 +109,7 @@ const UserManagement = () => {
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState<"companies" | "workers">("companies");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
@@ -119,6 +132,13 @@ const UserManagement = () => {
   const [editingUser, setEditingUser] = useState<UserType | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
   const deleteUserMutation = useDeleteUser();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const generateCardsMutation = useGenerateBusinessCards();
+  const [cardPayment, setCardPayment] = useState<CardPaymentInfo | null>(null);
+  const [cardPayPhone, setCardPayPhone] = useState("");
+  const [cardPayStatus, setCardPayStatus] = useState<CardPayStatus>("idle");
+  const [cardPayMessage, setCardPayMessage] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
   const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
@@ -126,64 +146,23 @@ const UserManagement = () => {
 
   const { data: allUsersData, isLoading: isLoadingAll } = useUsers(currentPage, {
     search: searchTerm || undefined,
-    role: roleFilter !== 'all' ? roleFilter : undefined,
+    role: activeTab === 'companies' ? 'company' : 'worker',
     status: statusFilter !== 'all' ? statusFilter : undefined,
     per_page: perPage,
   });
 
   const { data: statisticsData } = useUserStatistics();
 
-  // Role-based queries
-  const { data: adminsData, isLoading: isLoadingAdmins } = useUsersByRole('admin', {
-    search: searchTerm || undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
-    per_page: perPage,
-  });
-
+  // Role-based count queries for the two tabs
   const { data: companiesData, isLoading: isLoadingCompanies } = useUsersByRole('company', {
-    search: searchTerm || undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
-    per_page: perPage,
-  });
-
-  const { data: employersData, isLoading: isLoadingEmployers } = useUsersByRole('employer', {
-    search: searchTerm || undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
-    per_page: perPage,
+    per_page: 1,
   });
 
   const { data: workersData, isLoading: isLoadingWorkers } = useUsersByRole('worker', {
-    search: searchTerm || undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
-    per_page: perPage,
+    per_page: 1,
   });
 
-  const { data: policeData, isLoading: isLoadingPolice } = useUsersByRole('police', {
-    search: searchTerm || undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
-    per_page: perPage,
-  });
-
-  // Status-based queries
-  const { data: activeUsersData, isLoading: isLoadingActive } = useUsersByStatus('active', {
-    search: searchTerm || undefined,
-    role: roleFilter !== 'all' ? roleFilter : undefined,
-    per_page: perPage,
-  });
-
-  const { data: pendingUsersData, isLoading: isLoadingPending } = useUsersByStatus('pending', {
-    search: searchTerm || undefined,
-    role: roleFilter !== 'all' ? roleFilter : undefined,
-    per_page: perPage,
-  });
-
-  const { data: suspendedUsersData, isLoading: isLoadingSuspended } = useUsersByStatus('suspended', {
-    search: searchTerm || undefined,
-    role: roleFilter !== 'all' ? roleFilter : undefined,
-    per_page: perPage,
-  });
-
-  const handleTabChange = (value: string) => {
+  const handleTabChange = (value: "companies" | "workers") => {
     setActiveTab(value);
     setCurrentPage(1);
     setSelectedUserIds([]);
@@ -206,32 +185,11 @@ const UserManagement = () => {
   };
 
   const getCurrentData = () => {
-    switch (activeTab) {
-      case "admins":
-        return adminsData?.data;
-      case "companies":
-        return companiesData?.data;
-      case "employers":
-        return employersData?.data;
-      case "workers":
-        return workersData?.data;
-      case "police":
-        return policeData?.data;
-      case "active":
-        return activeUsersData?.data;
-      case "pending":
-        return pendingUsersData?.data;
-      case "suspended":
-        return suspendedUsersData?.data;
-      default:
-        return allUsersData?.data;
-    }
+    return allUsersData?.data;
   };
 
   const currentData = getCurrentData();
   const users = currentData?.data || [];
-
-
 
   const pagination = currentData ? {
     current_page: currentData.current_page,
@@ -243,26 +201,7 @@ const UserManagement = () => {
   } : null;
 
   const isLoading = () => {
-    switch (activeTab) {
-      case "admins":
-        return isLoadingAdmins;
-      case "companies":
-        return isLoadingCompanies;
-      case "employers":
-        return isLoadingEmployers;
-      case "workers":
-        return isLoadingWorkers;
-      case "police":
-        return isLoadingPolice;
-      case "active":
-        return isLoadingActive;
-      case "pending":
-        return isLoadingPending;
-      case "suspended":
-        return isLoadingSuspended;
-      default:
-        return isLoadingAll;
-    }
+    return isLoadingAll;
   };
 
   const getStatusText = (status: string): string => {
@@ -344,6 +283,121 @@ const UserManagement = () => {
   const handleToggleSelectUser = (id: number) => {
     setSelectedUserIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const isDriverCardPaid = (u: any) => Boolean(u.card_paid || u.card_paid_at);
+
+  const openPrintCards = (workerIds: number[], message?: string) => {
+    if (!workerIds.length) return;
+    toast({
+      variant: "success",
+      title: "Success!",
+      description: message || `${workerIds.length} card(s) ready.`,
+    });
+    window.open(`/company/workers/print-cards?ids=${workerIds.join(",")}`, "_blank");
+  };
+
+  const requestCards = (workerIds: number[], clearSelection: boolean) => {
+    if (!workerIds.length) return;
+    generateCardsMutation.mutate(workerIds, {
+      onSuccess: (response: any) => {
+        if (response?.requires_payment) {
+          setCardPayStatus("idle");
+          setCardPayMessage("");
+          setCardPayment({
+            workerIds,
+            feePerCard: Number(response.data?.fee_per_card || 0),
+            unpaidCount: Number(response.data?.unpaid_count || workerIds.length),
+            totalAmount: Number(response.data?.total_amount || 0),
+          });
+          return;
+        }
+        if (response?.data?.pdf_url) {
+          queryClient.invalidateQueries({ queryKey: userKeys.all });
+          queryClient.invalidateQueries({ queryKey: ["company-workers"] });
+          openPrintCards(workerIds, response.message);
+          if (clearSelection) setSelectedUserIds([]);
+        } else {
+          toast({ variant: "destructive", title: "Error", description: "Failed to generate cards." });
+        }
+      },
+      onError: (err: any) => {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: err?.response?.data?.message || "Failed to generate business cards.",
+        });
+      },
+    });
+  };
+
+  const pollCardPayment = async (referenceId: string, workerIds: number[]) => {
+    const maxAttempts = 40;
+    for (let i = 0; i < maxAttempts; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      try {
+        const res = await companyApi.checkCardPaymentStatus(referenceId);
+        const status = String(res?.payment_status || res?.status || "").toUpperCase();
+        if (status === "SUCCESSFUL") {
+          const gen = await companyApi.generateBusinessCards({ worker_ids: workerIds });
+          setCardPayment(null);
+          setCardPayStatus("idle");
+          setSelectedUserIds([]);
+          queryClient.invalidateQueries({ queryKey: userKeys.all });
+          queryClient.invalidateQueries({ queryKey: ["company-workers"] });
+          if (gen?.data?.pdf_url) openPrintCards(workerIds, "Payment confirmed via MTN MoMo. Cards generated.");
+          return;
+        }
+        if (status === "FAILED") {
+          setCardPayStatus("failed");
+          setCardPayMessage(res?.reason ? `MTN MoMo payment failed: ${res.reason}` : "MTN MoMo payment failed or was rejected.");
+          return;
+        }
+      } catch {
+        // Keep polling on transient errors
+      }
+    }
+    setCardPayStatus("failed");
+    setCardPayMessage("Payment not confirmed in time. If you approved it, try again — paid cards won't be charged twice.");
+  };
+
+  const handlePayForCards = () => {
+    if (!cardPayment) return;
+    const phone = cardPayPhone.replace(/\s+/g, "");
+    if (!/^(\+?250|0)?7[89]\d{7}$/.test(phone)) {
+      setCardPayStatus("failed");
+      setCardPayMessage("Enter a valid MTN Rwanda number (078 / 079).");
+      return;
+    }
+    setCardPayStatus("sending");
+    setCardPayMessage("");
+    generateCardsMutation.mutate(
+      { workerIds: cardPayment.workerIds, payPhone: phone },
+      {
+        onSuccess: (response: any) => {
+          const ref = response?.data?.reference_id;
+          if (response?.payment_pending && ref) {
+            setCardPayStatus("waiting");
+            setCardPayMessage(response.message || "Approve the MTN MoMo prompt on your phone (*182*7*1#).");
+            pollCardPayment(ref, cardPayment.workerIds);
+          } else if (response?.data?.pdf_url) {
+            queryClient.invalidateQueries({ queryKey: userKeys.all });
+            queryClient.invalidateQueries({ queryKey: ["company-workers"] });
+            const ids = cardPayment.workerIds;
+            setCardPayment(null);
+            setSelectedUserIds([]);
+            openPrintCards(ids, response.message);
+          } else {
+            setCardPayStatus("failed");
+            setCardPayMessage(response?.message || "Could not start MTN MoMo payment.");
+          }
+        },
+        onError: (err: any) => {
+          setCardPayStatus("failed");
+          setCardPayMessage(err?.response?.data?.message || "Could not start MTN MoMo payment.");
+        },
+      }
     );
   };
 
@@ -472,21 +526,51 @@ const UserManagement = () => {
 
       {/* Main YouTube Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
+        {/* Two Tabs: Companies & Drivers (Matching Incident Management Style) */}
+        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={() => handleTabChange("companies")}
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
+              activeTab === "companies"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>Companies</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                activeTab === "companies" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {companiesData?.data?.total ?? statisticsData?.data?.roles?.company ?? 0}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange("workers")}
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
+              activeTab === "workers"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>Drivers</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                activeTab === "workers" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {workersData?.data?.total ?? statisticsData?.data?.roles?.worker ?? 0}
+            </span>
+          </button>
+        </div>
 
         {/* YouTube Studio Filter & Active Chips Line (White & Blue) */}
         {selectedUserIds.length === 0 ? (
           <StudioFilterBar
             categories={[
-              {
-                id: "role",
-                label: "Role",
-                options: [
-                  { value: "all", label: "All Roles" },
-                  { value: "admin", label: "Admin" },
-                  { value: "company", label: "Company" },
-                  { value: "worker", label: "Driver" },
-                ],
-              },
               {
                 id: "status",
                 label: "Status",
@@ -499,11 +583,9 @@ const UserManagement = () => {
               },
             ]}
             activeFilters={{
-              role: roleFilter,
               status: statusFilter,
             }}
             onFilterChange={(catId, val) => {
-              if (catId === "role") setRoleFilter(val);
               if (catId === "status") setStatusFilter(val);
               setCurrentPage(1);
             }}
@@ -514,7 +596,6 @@ const UserManagement = () => {
             }}
             onClearAll={() => {
               setSearchTerm("");
-              setRoleFilter("all");
               setStatusFilter("all");
               setCurrentPage(1);
             }}
@@ -541,14 +622,34 @@ const UserManagement = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 text-xs text-white hover:bg-slate-800 rounded-lg font-medium"
-              >
-                Actions
-                <ChevronDown className="w-3 h-3 ml-1" />
-              </Button>
+              {activeTab === "workers" && (() => {
+                const selectedDrivers = users.filter((u: any) => selectedUserIds.includes(u.id) && u.worker_id);
+                const selectedWorkerIds = selectedDrivers.map((u: any) => Number(u.worker_id));
+                const allSelectedPaid = selectedDrivers.length > 0 && selectedDrivers.every(isDriverCardPaid);
+                if (selectedWorkerIds.length === 0) return null;
+
+                return (
+                  <Button
+                    size="sm"
+                    onClick={
+                      allSelectedPaid
+                        ? () => openPrintCards(selectedWorkerIds)
+                        : () => requestCards(selectedWorkerIds, true)
+                    }
+                    disabled={generateCardsMutation.isPending}
+                    className="h-7 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded font-medium flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {generateCardsMutation.isPending ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <CreditCard className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {allSelectedPaid ? "Get Business Cards" : "Generate Business Cards"} ({selectedWorkerIds.length})
+                    </span>
+                  </Button>
+                );
+              })()}
             </div>
           </div>
         )}
@@ -605,13 +706,22 @@ const UserManagement = () => {
                     <Checkbox
                       checked={users.length > 0 && selectedUserIds.length === users.length}
                       onCheckedChange={(checked) => handleSelectAll(!!checked)}
-                      className="border-slate-400 rounded-sm"
+                      className="border-slate-400 rounded-[3px]"
                     />
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.user")}</TableHead>
+                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">
+                    {activeTab === "companies" ? "Company" : "Driver"}
+                  </TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">Email</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.contact")}</TableHead>
-                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.role")}</TableHead>
+                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">
+                    {activeTab === "companies" ? "Workers" : "Company"}
+                  </TableHead>
+                  {activeTab === "workers" && (
+                    <TableHead className="text-xs font-semibold text-slate-900 font-sans">
+                      Card Generated
+                    </TableHead>
+                  )}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.status")}</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.verified")}</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.location")}</TableHead>
@@ -619,7 +729,7 @@ const UserManagement = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {users.map((user) => {
+                {users.map((user: any) => {
                   const isSelected = selectedUserIds.includes(user.id);
                   return (
                     <TableRow
@@ -631,7 +741,7 @@ const UserManagement = () => {
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={() => handleToggleSelectUser(user.id)}
-                          className="border-slate-400 rounded-sm"
+                          className="border-slate-400 rounded-[3px]"
                         />
                       </TableCell>
                       <TableCell className="py-3">
@@ -643,23 +753,45 @@ const UserManagement = () => {
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="text-xs font-semibold text-slate-900 font-sans">{user.name}</p>
+                            <p className="text-xs font-semibold text-slate-900 font-sans">
+                              {activeTab === "companies" ? (user.company_name || user.name) : user.name}
+                            </p>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell className="py-3">
-                        <p className="text-xs font-semibold text-slate-900 font-sans">{user.email}</p>
+                        <p className="text-xs font-normal text-slate-700 font-sans">{user.email || "—"}</p>
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="text-xs">
-                          <p className="text-xs font-semibold text-slate-900 font-sans">{user.phone}</p>
+                          <p className="text-xs font-normal text-slate-700 font-sans">{user.phone || "—"}</p>
                         </div>
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize">
-                          {getRoleText(user.role)}
-                        </span>
+                        {activeTab === "companies" ? (
+                          <span className="text-xs font-normal text-slate-600 font-sans">
+                            {user.workers_count ?? 0}
+                          </span>
+                        ) : (
+                          <span className="text-xs font-normal text-slate-700 font-sans">
+                            {user.company_name || "—"}
+                          </span>
+                        )}
                       </TableCell>
+                      {activeTab === "workers" && (
+                        <TableCell className="py-3 whitespace-nowrap">
+                          {isDriverCardPaid(user) ? (
+                            <div className="text-xs font-sans">
+                              <div className="font-medium text-slate-800">Yes</div>
+                              <div className="text-[11px] text-slate-500">
+                                Valid: {formatCardValidityRange(user.card_paid_at, user.updated_at || user.created_at)}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-xs font-normal text-slate-700 font-sans">No</span>
+                          )}
+                        </TableCell>
+                      )}
                       <TableCell className="py-3">
                         <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize">
                           {getStatusText(user.status)}
@@ -697,6 +829,20 @@ const UserManagement = () => {
                           }
                           items={[
                             { label: "View Details", onClick: () => handleViewDetails(user.id) },
+                            ...(activeTab === "workers" && user.worker_id
+                              ? [
+                                  {
+                                    label: isDriverCardPaid(user) ? "Get Card" : "Generate Card",
+                                    onClick: () => {
+                                      if (isDriverCardPaid(user)) {
+                                        openPrintCards([Number(user.worker_id)]);
+                                      } else {
+                                        requestCards([Number(user.worker_id)], false);
+                                      }
+                                    },
+                                  },
+                                ]
+                              : []),
                             { label: "Logs", onClick: () => window.open(`/user-logs?user_id=${user.id}`, "_blank") },
                             { label: "Edit User", onClick: () => setEditingUser(user) },
                             ...(user.role === "police" ? [{ label: "Assign Jurisdiction", onClick: () => setSelectedOfficer({ id: user.id, name: user.name }) }] : []),
@@ -773,6 +919,16 @@ const UserManagement = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CardPaymentModal
+        cardPayment={cardPayment}
+        cardPayPhone={cardPayPhone}
+        onCardPayPhoneChange={setCardPayPhone}
+        cardPayStatus={cardPayStatus}
+        cardPayMessage={cardPayMessage}
+        onClose={() => setCardPayment(null)}
+        onPay={handlePayForCards}
+      />
     </div>
   );
 };

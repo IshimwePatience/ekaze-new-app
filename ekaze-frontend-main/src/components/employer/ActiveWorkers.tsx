@@ -401,22 +401,27 @@ const ActiveWorkers = () => {
       {/* Top Header */}
       <div className="pt-1 pb-2 px-0">
         <PageHeaderBreadcrumb title="Workers" />
+      </div>
 
+      {/* Main Studio Content Layout */}
+      <div className="w-full bg-white border-t border-slate-200">
         {/* ── Underline Tabs (Matching Incident Management Style) ── */}
-        <div className="border-b border-slate-200 flex items-center gap-8">
+        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setWorkerTab("not_signed")}
-            className={`pb-3 text-sm font-semibold transition-all border-b-2 bg-transparent cursor-pointer flex items-center gap-2 border-0 ${
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
               workerTab === "not_signed"
-                ? "border-b-2 border-[#2478b8] text-[#2478b8] font-bold"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
             <span>Not Yet Signed</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-              workerTab === "not_signed" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-            }`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                workerTab === "not_signed" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
               {notSignedWorkers.length}
             </span>
           </button>
@@ -424,16 +429,18 @@ const ActiveWorkers = () => {
           <button
             type="button"
             onClick={() => setWorkerTab("hired")}
-            className={`pb-3 text-sm font-semibold transition-all border-b-2 bg-transparent cursor-pointer flex items-center gap-2 border-0 ${
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
               workerTab === "hired"
-                ? "border-b-2 border-[#2478b8] text-[#2478b8] font-bold"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
             <span>Hired</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-              workerTab === "hired" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-            }`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                workerTab === "hired" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
               {hiredWorkers.length}
             </span>
           </button>
@@ -441,24 +448,22 @@ const ActiveWorkers = () => {
           <button
             type="button"
             onClick={() => setWorkerTab("history")}
-            className={`pb-3 text-sm font-semibold transition-all border-b-2 bg-transparent cursor-pointer flex items-center gap-2 border-0 ${
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
               workerTab === "history"
-                ? "border-b-2 border-[#2478b8] text-[#2478b8] font-bold"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
             <span>History</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-              workerTab === "history" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-            }`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                workerTab === "history" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
               {historyWorkers.length}
             </span>
           </button>
         </div>
-      </div>
-
-      {/* Main Studio Content Layout */}
-      <div className="w-full bg-white border-t border-slate-200">
         <StudioFilterBar
           categories={[
             {

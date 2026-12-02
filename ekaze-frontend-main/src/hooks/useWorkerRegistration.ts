@@ -71,11 +71,19 @@ export const useFinalizeWorkerRegistration = () => {
 };
 
 export const useGenerateBusinessCards = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (input: number[] | { workerIds: number[]; payPhone?: string }) => {
       const workerIds = Array.isArray(input) ? input : input.workerIds;
       const payPhone = Array.isArray(input) ? undefined : input.payPhone;
       return companyApi.generateBusinessCards({ worker_ids: workerIds, ...(payPhone ? { pay_phone: payPhone } : {}) });
+    },
+    onSuccess: (response: any) => {
+      if (response?.data?.pdf_url) {
+        queryClient.invalidateQueries({ queryKey: ['company-workers'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      }
     },
   });
 };

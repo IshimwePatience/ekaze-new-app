@@ -233,11 +233,14 @@ const LoginPage = () => {
                     try {
                       sessionStorage.setItem("pending_mfa_challenge", JSON.stringify(challenge));
                     } catch (e) { }
-                    setMfaChallenge(challenge);
-                    setViewMode("mfa");
-                    setMfaCode("");
+                    window.dispatchEvent(new CustomEvent("mfa-challenge-updated"));
+                    navigate("/", { replace: true });
                   } else if (data?.token && data?.user) {
                     sessionStorage.removeItem("pending_mfa_challenge");
+                    try {
+                      sessionStorage.removeItem('mfa_post_login_shown_' + data.user.id);
+                      sessionStorage.removeItem('mfa_prompt_skipped');
+                    } catch (e) { }
                     safeSetAuthStorage(data.token, data.user);
                     queryClient.invalidateQueries({ queryKey: ["user"] });
                     sonnerToast.success(isRw ? "Kwinjira byagenze neza!" : "Login successful!");
@@ -505,7 +508,7 @@ const LoginPage = () => {
         fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
-      {/* Background Home Page so user stays on home with zero movement */}
+      {/* Background Home Page so user stays on home with Hero inline login */}
       <Header />
       <main>
         <Hero />
@@ -514,7 +517,20 @@ const LoginPage = () => {
       </main>
       <Footer />
 
-      {/* Modal Popup on top of Home */}
+      {/* Minimal Spinner only while completing Google OAuth callback */}
+      {isGooglePending && activeMode !== "momo_waiting" && (
+        <div className="fixed inset-0 z-50 bg-white/75 backdrop-blur-[2px] flex items-center justify-center">
+          <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-5 py-3.5 shadow-md">
+            <Loader2 className="w-5 h-5 animate-spin text-[#005973]" />
+            <span className="text-sm font-medium text-slate-800">
+              {isRw ? "Birimo kwinjira na Google..." : "Signing in with Google..."}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Popup only when needed (MoMo waiting) */}
+      {activeMode === "momo_waiting" && (
       <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         {/* Click backdrop to go home */}
         <div className="fixed inset-0" onClick={() => navigate("/")} />
@@ -1144,6 +1160,7 @@ const LoginPage = () => {
 
         </div>
       </div>
+      )}
     </div>
   );
 };

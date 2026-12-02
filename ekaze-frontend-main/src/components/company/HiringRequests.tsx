@@ -189,53 +189,61 @@ const HiringRequests = () => {
         <PageHeaderBreadcrumb title={t("company.hiringRequests.title") || "Hiring Requests"} />
       </div>
 
-      {/* Two Tabs: New Requests (Pending Approval) & History (Accepted / Handled) */}
-      <div className="w-full bg-white border-b border-slate-200 flex items-center gap-8 px-2 sm:px-4">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("new");
-            setCurrentPage(1);
-            setSelectedIds(new Set());
-          }}
-          className={`pb-3 pt-2.5 text-sm font-semibold transition-all border-b-2 cursor-pointer flex items-center gap-2 border-0 bg-transparent ${
-            activeTab === "new"
-              ? "!border-[#2478b8] text-[#2478b8]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>New Requests</span>
-          {stats && typeof stats.pending === "number" && stats.pending > 0 && (
-            <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">
-              {stats.pending}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("history");
-            setCurrentPage(1);
-            setSelectedIds(new Set());
-          }}
-          className={`pb-3 pt-2.5 text-sm font-semibold transition-all border-b-2 cursor-pointer flex items-center gap-2 border-0 bg-transparent ${
-            activeTab === "history"
-              ? "!border-[#2478b8] text-[#2478b8]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>History</span>
-          {stats && typeof stats.accepted === "number" && (
-            <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">
-              {(stats.accepted || 0) + (stats.rejected || 0)}
-            </span>
-          )}
-        </button>
-      </div>
-
       {/* Main YouTube Studio Styled Content Layout */}
-      <div className="w-full bg-white">
+      <div className="w-full bg-white border-t border-slate-200">
+        {/* Two Tabs: New Requests & History (Matching Incident Management Style) */}
+        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("new");
+              setCurrentPage(1);
+              setSelectedIds(new Set());
+            }}
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
+              activeTab === "new"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>New Requests</span>
+            {stats && typeof stats.pending === "number" && stats.pending > 0 && (
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs ${
+                  activeTab === "new" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {stats.pending}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("history");
+              setCurrentPage(1);
+              setSelectedIds(new Set());
+            }}
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
+              activeTab === "history"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>History</span>
+            {stats && typeof stats.accepted === "number" && (
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs ${
+                  activeTab === "history" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {(stats.accepted || 0) + (stats.rejected || 0)}
+              </span>
+            )}
+          </button>
+        </div>
+
         {/* Studio Filter Bar or Contextual Bulk Action Bar */}
         {selectedIds.size === 0 ? (
           <StudioFilterBar

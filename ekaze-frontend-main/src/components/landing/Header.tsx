@@ -63,10 +63,16 @@ const Header = () => {
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
   const navigate = useNavigate();
 
-  // Automatically open login dropdown on logout or when ?login=true is in URL
+  // Automatically scroll to Hero login card on `/` or open LoginDropdown on subpages
   useEffect(() => {
+    const isHome = location.pathname === "/";
+
     const handleOpenLogin = () => {
-      setIsLoginDropdownOpen(true);
+      if (isHome) {
+        document.getElementById("hero")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        setIsLoginDropdownOpen(true);
+      }
     };
 
     window.addEventListener("open-login-dropdown", handleOpenLogin);
@@ -78,7 +84,14 @@ const Header = () => {
     }
 
     if (searchParams.get("login") === "true" || (location.state as any)?.openLogin) {
-      setIsLoginDropdownOpen(true);
+      if (isHome) {
+        setIsLoginDropdownOpen(false);
+        searchParams.delete("login");
+        const remaining = searchParams.toString();
+        navigate(remaining ? `/?${remaining}` : "/", { replace: true });
+      } else {
+        setIsLoginDropdownOpen(true);
+      }
     }
 
     if (

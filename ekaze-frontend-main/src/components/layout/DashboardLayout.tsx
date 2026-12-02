@@ -35,17 +35,13 @@ export const DashboardLayout = ({
   useEffect(() => {
     if (user && !user.mfa_enabled) {
       const skipped = sessionStorage.getItem("mfa_prompt_skipped");
-      if (!skipped) {
+      const shown = sessionStorage.getItem(`mfa_post_login_shown_${user.id}`);
+      if (!skipped && !shown) {
         const timer = setTimeout(() => {
+          sessionStorage.setItem(`mfa_post_login_shown_${user.id}`, "true");
           navigate("/mfa-setup");
         }, 800);
-        const [showPasswordModal, setShowPasswordModal] = useState(Boolean(user?.must_change_password));
-
-  useEffect(() => {
-    setShowPasswordModal(Boolean(user?.must_change_password));
-  }, [user?.must_change_password]);
-
-  return () => clearTimeout(timer);
+        return () => clearTimeout(timer);
       }
     }
   }, [user, navigate]);

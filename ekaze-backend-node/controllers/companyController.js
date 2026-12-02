@@ -841,10 +841,10 @@ const getWorkersCardsData = async (req, res, next) => {
         ? raw.skills.slice(0, 2).join(', ').toUpperCase()
         : (Array.isArray(raw.professions) && raw.professions.length > 0 ? raw.professions.slice(0, 2).join(', ').toUpperCase() : 'DRIVER / PROFESSIONAL');
 
-      // Calculate issue date and 1-year expiration date
-      const now = new Date();
-      const issueDateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-      const expDate = new Date(now);
+      // Calculate issue date and 1-year expiration date from paid timestamp
+      const issuedDate = raw.card_paid_at ? new Date(raw.card_paid_at) : new Date();
+      const issueDateStr = `${String(issuedDate.getDate()).padStart(2, '0')}/${String(issuedDate.getMonth() + 1).padStart(2, '0')}/${issuedDate.getFullYear()}`;
+      const expDate = new Date(issuedDate);
       expDate.setFullYear(expDate.getFullYear() + 1);
       const expiryDateStr = `${String(expDate.getDate()).padStart(2, '0')}/${String(expDate.getMonth() + 1).padStart(2, '0')}/${expDate.getFullYear()}`;
 

@@ -8,35 +8,21 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
-  const token = localStorage.getItem('auth_token');
-  const userStr = localStorage.getItem('user');
-  const user = userStr ? JSON.parse(userStr) : null;
-
-  const [showMfaPrompt, setShowMfaPrompt] = useState(false);
-
-  useEffect(() => {
-    if (token && user) {
-      // If user has NOT enabled MFA yet, prompt them once per login session
-      const isMfaEnabled = !!user.mfa_enabled;
-      if (!isMfaEnabled) {
-        const sessionKey = `mfa_post_login_shown_${user.id}`;
-        const hasBeenShown = sessionStorage.getItem(sessionKey);
-        if (!hasBeenShown) {
-          setShowMfaPrompt(true);
-        }
-      } else {
-        setShowMfaPrompt(false);
-      }
-    }
-  }, [token, user?.id, user?.mfa_enabled]);
+  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
+  let user: any = null;
+  try {
+    user = userStr ? JSON.parse(userStr) : null;
+  } catch {
+    user = null;
+  }
 
   if (!token) {
-    return <Navigate to={ROUTES.LOGIN} replace />;
+    return <Navigate to={ROUTES.HOME} replace />;
   }
 
   // Check if user has the required role
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    // Redirect to their appropriate dashboard based on role
     const roleRoutes: Record<string, string> = {
       admin: ROUTES.ADMIN_DASHBOARD,
       employer: ROUTES.EMPLOYER_DASHBOARD,
@@ -49,10 +35,15 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
     return <Navigate to={roleRoutes[user.role] || ROUTES.HOME} replace />;
   }
 
-  if (showMfaPrompt) {
-    sessionStorage.setItem(`mfa_post_login_shown_${user?.id}`, 'true');
-    sessionStorage.setItem('mfa_prompt_skipped', 'true');
-    return <Navigate to="/mfa-setup" replace />;
+  // Prompt once per login session if MFA is not yet enabled
+  if (user && !user.mfa_enabled) {
+    const sessionKey = `mfa_post_login_shown_${user.id}`;
+    const hasBeenShown = sessionStorage.getItem(sessionKey);
+    const skipped = sessionStorage.getItem('mfa_prompt_skipped');
+    if (!hasBeenShown && !skipped) {
+      sessionStorage.setItem(sessionKey, 'true');
+      return <Navigate to="/mfa-setup" replace />;
+    }
   }
 
   return <>{children}</>;

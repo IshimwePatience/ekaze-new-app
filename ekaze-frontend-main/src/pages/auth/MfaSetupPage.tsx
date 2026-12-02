@@ -392,24 +392,55 @@ export const MfaSetupPage: React.FC = () => {
     }
   };
 
+  const getDashboardRoute = () => {
+    let resolvedUser = user;
+    if (!resolvedUser) {
+      try {
+        const stored = localStorage.getItem('user') || sessionStorage.getItem('user');
+        if (stored) resolvedUser = JSON.parse(stored);
+      } catch { }
+    }
+    const roleRoutes: Record<string, string> = {
+      admin: '/admin',
+      employer: '/employer',
+      worker: '/worker',
+      police: '/police',
+      company: '/company',
+      supervisor: '/supervisor',
+    };
+    return (resolvedUser?.role && roleRoutes[resolvedUser.role]) || '/';
+  };
+
   const finalizeMfaSuccess = (method: string) => {
     sessionStorage.setItem('mfa_prompt_skipped', 'true');
-    const storedUser = localStorage.getItem('user');
+    const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user');
     if (storedUser) {
       try {
         const parsed = JSON.parse(storedUser);
+        if (parsed?.id) {
+          sessionStorage.setItem(`mfa_post_login_shown_${parsed.id}`, 'true');
+        }
         parsed.mfa_enabled = true;
         parsed.mfa_method = method;
         localStorage.setItem('user', JSON.stringify(parsed));
       } catch { }
     }
     queryClient.invalidateQueries({ queryKey: ['user'] });
-    navigate('/');
+    navigate(getDashboardRoute(), { replace: true });
   };
 
   const handleSkip = () => {
     sessionStorage.setItem('mfa_prompt_skipped', 'true');
-    navigate(-1);
+    const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user');
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser);
+        if (parsed?.id) {
+          sessionStorage.setItem(`mfa_post_login_shown_${parsed.id}`, 'true');
+        }
+      } catch { }
+    }
+    navigate(getDashboardRoute(), { replace: true });
   };
 
   const userPhone = user?.phone || '0788000005';

@@ -823,101 +823,101 @@ const Wallet = () => {
   return (
     <div className="w-full bg-white space-y-0">
       {/* Top Header */}
-      <div className="pt-1 pb-2 px-0">
+      <div className="pt-1 pb-2 px-0 flex flex-wrap items-center justify-between gap-3">
         <PageHeaderBreadcrumb title="Wallet" />
 
-        {/* â”€â”€ Underline Tabs & Withdraw Action Button â”€â”€ */}
-        <div className="border-b border-slate-200 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-8">
-            <button
-              type="button"
+        {/* Quick Action Button */}
+        <div>
+          {activeTab === "savings" ? (
+            <Button
+              size="sm"
               onClick={() => {
-                setActiveTab("payments");
-                setCurrentPage(1);
+                if (savingsConfig.enabled && Number(savingsConfig.amount) > 0) {
+                  setSavingsInputAmount(Number(savingsConfig.amount));
+                } else {
+                  setSavingsInputAmount("");
+                }
+                setShowSavingsModal(true);
               }}
-              className={`pb-3 text-sm font-semibold transition-all border-b-2 bg-transparent cursor-pointer flex items-center gap-2 border-0 ${activeTab === "payments"
-                ? "border-b-2 border-[#2478b8] text-[#2478b8] font-bold"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-900"
-                }`}
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Payment History</span>
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === "payments"
-                  ? "bg-[#2478b8]/10 text-[#2478b8]"
-                  : "bg-slate-100 text-slate-600"
-                  }`}
-              >
-                {allTransactions.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
+              <PiggyBank className="w-3.5 h-3.5" />
+              <span>Set Ekaze Wallet Savings</span>
+            </Button>
+          ) : (
+            <Button
+              size="sm"
               onClick={() => {
-                setActiveTab("savings");
-                setCurrentPage(1);
+                setWithdrawAmount("");
+                setWithdrawOtpCode("");
+                setWithdrawError("");
+                setWithdrawalStatus("idle");
+                if (!withdrawPhone && user?.phone) {
+                  setWithdrawPhone(user.phone);
+                }
+                setShowWithdrawModal(true);
               }}
-              className={`pb-3 text-sm font-semibold transition-all border-b-2 bg-transparent cursor-pointer flex items-center gap-2 border-0 ${activeTab === "savings"
-                ? "border-b-2 border-[#2478b8] text-[#2478b8] font-bold"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-900"
-                }`}
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Savings</span>
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full font-bold ${savingsConfig.enabled
-                  ? "bg-slate-100 text-slate-700"
-                  : "bg-slate-100 text-slate-600"
-                  }`}
-              >
-                {savingsConfig.enabled ? "Active" : "Paused"}
-              </span>
-            </button>
-          </div>
-
-          {/* Quick Action Button */}
-          <div className="pb-2">
-            {activeTab === "savings" ? (
-              <Button
-                size="sm"
-                onClick={() => {
-                  if (savingsConfig.enabled && Number(savingsConfig.amount) > 0) {
-                    setSavingsInputAmount(Number(savingsConfig.amount));
-                  } else {
-                    setSavingsInputAmount("");
-                  }
-                  setShowSavingsModal(true);
-                }}
-                className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
-              >
-                <PiggyBank className="w-3.5 h-3.5" />
-                <span>Set Ekaze Wallet Savings</span>
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => {
-                  setWithdrawAmount("");
-                  setWithdrawOtpCode("");
-                  setWithdrawError("");
-                  setWithdrawalStatus("idle");
-                  if (!withdrawPhone && user?.phone) {
-                    setWithdrawPhone(user.phone);
-                  }
-                  setShowWithdrawModal(true);
-                }}
-                className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
-              >
-                <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Withdraw Funds</span>
-              </Button>
-            )}
-          </div>
+              <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Withdraw Funds</span>
+            </Button>
+          )}
         </div>
       </div>
 
+      {/* Main Content Layout */}
+      <div className="w-full bg-white border-t border-slate-200">
+        {/* ── Underline Tabs (Matching Incident Management Style) ── */}
+        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("payments");
+              setCurrentPage(1);
+            }}
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
+              activeTab === "payments"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>Payment History</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                activeTab === "payments" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {allTransactions.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("savings");
+              setCurrentPage(1);
+            }}
+            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
+              activeTab === "savings"
+                ? "border-[#2478b8] text-[#2478b8]"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span>Savings</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
+                activeTab === "savings" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {savingsConfig.enabled ? "Active" : "Paused"}
+            </span>
+          </button>
+        </div>
+
       {/* TAB 1: PAYMENT HISTORY */}
       {activeTab === "payments" ? (
-        <div className="w-full bg-white border-t border-slate-200">
+        <div className="w-full bg-white">
           <StudioFilterBar
             categories={[
               {
@@ -1160,7 +1160,7 @@ const Wallet = () => {
         </div>
       ) : (
         /* TAB 2: SAVINGS (MTN MoKash) */
-        <div className="w-full bg-white border-t border-slate-200">
+        <div className="w-full bg-white">
           <StudioFilterBar
             categories={[
               {
@@ -1391,6 +1391,7 @@ const Wallet = () => {
           )}
         </div>
       )}
+      </div>
 
       {/* WITHDRAW FUNDS MODAL â€” Matching Screenshot 1 (#226e9f Blue Theme) */}
       {showWithdrawModal && (

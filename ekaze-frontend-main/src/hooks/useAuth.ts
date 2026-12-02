@@ -90,9 +90,10 @@ export const useLogin = () => {
         return;
       }
 
-      // Reset session flag so popup will show if user hasn't set MFA
+      // Reset session flags so MFA prompt shows once after fresh login if needed
       try {
         sessionStorage.removeItem('mfa_post_login_shown_' + user.id);
+        sessionStorage.removeItem('mfa_prompt_skipped');
       } catch (e) {}
 
       // Store token and user data safely without throwing quota exceeded error
@@ -186,7 +187,7 @@ export const useGoogleLogin = () => {
         try {
           sessionStorage.setItem("pending_mfa_challenge", JSON.stringify(data));
         } catch (e) {}
-        window.dispatchEvent(new CustomEvent("open-login-dropdown"));
+        navigate(ROUTES.HOME, { replace: true });
         toast({
           title: "MFA Verification Required",
           description: "Please enter your 6-digit authenticator code to complete login.",
@@ -208,6 +209,7 @@ export const useGoogleLogin = () => {
 
       try {
         sessionStorage.removeItem('mfa_post_login_shown_' + user.id);
+        sessionStorage.removeItem('mfa_prompt_skipped');
       } catch (e) {}
 
       // Store token and user data safely
@@ -267,9 +269,10 @@ export const useLogout = () => {
       localStorage.removeItem('user');
       sessionStorage.removeItem('auth_token');
       sessionStorage.removeItem('user');
+      sessionStorage.removeItem('pending_mfa_challenge');
+      sessionStorage.removeItem('mfa_prompt_skipped');
 
-      navigate('/?login=true', { state: { openLogin: true }, replace: true });
-      window.dispatchEvent(new CustomEvent('open-login-dropdown'));
+      navigate(ROUTES.HOME, { replace: true });
     },
     onError: () => {
       // Even if API call fails, clear storage and redirect
@@ -277,9 +280,10 @@ export const useLogout = () => {
       localStorage.removeItem('user');
       sessionStorage.removeItem('auth_token');
       sessionStorage.removeItem('user');
+      sessionStorage.removeItem('pending_mfa_challenge');
+      sessionStorage.removeItem('mfa_prompt_skipped');
       queryClient.clear();
-      navigate('/?login=true', { state: { openLogin: true }, replace: true });
-      window.dispatchEvent(new CustomEvent('open-login-dropdown'));
+      navigate(ROUTES.HOME, { replace: true });
     },
   });
 };

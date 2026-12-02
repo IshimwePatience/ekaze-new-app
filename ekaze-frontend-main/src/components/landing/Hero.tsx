@@ -52,20 +52,26 @@ const Hero = () => {
   const { mutate: sendForgotOtp, isPending: isSendingForgotOtp } = useForgotPassword();
   const { mutate: resetPassword, isPending: isResettingPassword } = useResetPassword();
 
-  // Preserve pending MFA challenge across refresh
+  // Preserve pending MFA challenge across refresh and Google OAuth MFA handoff
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem("pending_mfa_challenge");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.temp_token) {
-          setMfaChallenge(parsed);
-          setViewMode("mfa");
+    const syncPendingMfa = () => {
+      try {
+        const saved = sessionStorage.getItem("pending_mfa_challenge");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.temp_token) {
+            setMfaChallenge(parsed);
+            setViewMode("mfa");
+          }
         }
+      } catch {
+        // Ignore invalid sessionStorage data
       }
-    } catch {
-      // Ignore invalid sessionStorage data
-    }
+    };
+
+    syncPendingMfa();
+    window.addEventListener("mfa-challenge-updated", syncPendingMfa);
+    return () => window.removeEventListener("mfa-challenge-updated", syncPendingMfa);
   }, []);
 
   const handleGoogleClick = () => {
