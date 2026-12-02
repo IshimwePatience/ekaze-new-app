@@ -96,7 +96,7 @@ const Features = () => {
   return (
     <section
       id="features"
-      className="py-16 sm:py-24 bg-white scroll-mt-20 overflow-hidden"
+      className="pt-4 sm:pt-6 pb-14 sm:pb-20 bg-white scroll-mt-20 overflow-hidden"
       style={{
         fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}

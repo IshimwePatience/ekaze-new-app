@@ -265,200 +265,116 @@ const Header = () => {
 
   return (
     <>
-      {/* Flat Minimal Navbar — remove.bg style */}
-      <header
-        className={`sticky top-0 z-50 w-full bg-white border-b border-slate-200 transition-shadow duration-300 ${
-          scrolled ? "shadow-xs" : ""
-        }`}
-      >
-        <div className="w-full max-w-full px-4 sm:px-8 lg:px-12">
-          <div className="flex items-center justify-between h-[64px] sm:h-[68px]">
-            {/* Left: Logo + Nav Links */}
-            <div className="flex items-center gap-6 lg:gap-10">
+      {/* Clean Borderless Navbar */}
+      <header className="sticky top-0 z-50 w-full bg-white">
+        <div className="w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+          <div className="flex items-center justify-between h-[68px] sm:h-[76px]">
+            {/* Left: Ekaze Logo */}
+            <div className="flex items-center">
               <a
                 href="/"
-                onClick={(e) => handleNavClick(e, "#hero")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (location.pathname !== "/") {
+                    navigate("/");
+                  } else {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
                 className="flex items-center shrink-0 hover:opacity-85 transition-opacity cursor-pointer"
               >
-                <img src={logo} alt="Ekaze" className="h-7 md:h-8 w-auto" />
+                <img src={logo} alt="Ekaze" className="h-7 sm:h-8 w-auto" />
               </a>
-
-              {/* Desktop Nav Links */}
-              <nav className="hidden md:flex items-center gap-5 lg:gap-7">
-                {navLinks.map((link) => {
-                  const active = isActiveLink(link.href);
-                  return (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      onClick={(e) => handleNavClick(e, link.href)}
-                      className={`text-[14px] transition-colors cursor-pointer ${
-                        active
-                          ? "text-slate-900 font-semibold"
-                          : "text-slate-600 hover:text-slate-900 font-medium"
-                      }`}
-                    >
-                      {link.label}
-                    </a>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => navigate("/who-we-are")}
-                  className="text-[14px] font-medium transition-colors cursor-pointer bg-transparent border-0 p-0 text-slate-600 hover:text-slate-900"
-                >
-                  {language === "kin" ? "Ibiciro" : "Pricing"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsHelpOpen(true)}
-                  className="text-[14px] font-medium transition-colors cursor-pointer bg-transparent border-0 p-0 text-slate-600 hover:text-slate-900"
-                >
-                  {language === "kin" ? "Ubufasha" : "Support"}
-                </button>
-              </nav>
             </div>
 
-            {/* Right: Language + Auth */}
+            {/* Right: Language Switcher (+ Auth controls when needed) */}
             <div className="flex items-center gap-3 sm:gap-4">
               {/* Language Selector */}
               <CustomDropdown
-                widthClass="w-28 min-w-[7rem]"
+                widthClass="w-32 min-w-[8rem]"
                 trigger={
-                  <button className="bg-transparent hover:text-[#005973] transition-all cursor-pointer flex items-center gap-1.5 px-2 py-1 border-0 shadow-none outline-none text-slate-600">
-                    <Languages className="w-3.5 h-3.5 text-[#005973]" />
-                    <span className="text-xs font-bold tracking-tight">
+                  <button
+                    type="button"
+                    className="bg-transparent hover:bg-slate-100/80 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-0 shadow-none outline-none"
+                  >
+                    <Languages className="w-4 h-4 text-slate-700" />
+                    <span className="text-xs sm:text-[13px] font-semibold tracking-tight">
                       {currentLanguage?.short || (language === "kin" ? "KIN" : "EN")}
                     </span>
-                    <span className="text-[#005973] text-[9px] transform scale-y-75 font-bold">▼</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
                   </button>
                 }
                 items={languages.map((lang) => ({
-                  label: lang.short,
+                  label: lang.label,
                   active: language === lang.code,
                   onClick: () => setLanguage(lang.code),
                 }))}
               />
 
-              {/* Auth Controls — Desktop */}
-              <div className="hidden md:flex items-center gap-3">
-                {isAuthenticated ? (
-                  <CustomDropdown
-                    widthClass="w-48"
-                    trigger={
-                      <Button
-                        variant="ghost"
-                        className="h-9 gap-2 px-3 rounded-full transition-all shadow-none hover:bg-slate-100 text-slate-700 cursor-pointer"
-                      >
-                        <div className="h-6 w-6 rounded-full bg-[#2478b8] flex items-center justify-center">
-                          <span className="text-[10px] font-bold text-white">{getUserInitials()}</span>
-                        </div>
-                        <span className="text-xs font-semibold">{user?.name}</span>
-                        <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-                      </Button>
-                    }
-                    items={[
-                      {
-                        label: t("auth.dashboard"),
-                        onClick: () => navigate(getDashboardRoute()),
-                      },
-                      "separator",
-                      {
-                        label: isLoggingOut ? t("auth.loggingOut") : t("auth.logout"),
-                        danger: true,
-                        disabled: isLoggingOut,
-                        onClick: () => logout(),
-                      },
-                    ]}
-                  />
-                ) : (
-                  <div className="relative flex items-center">
+              {/* Auth Controls */}
+              {isAuthenticated ? (
+                <CustomDropdown
+                  widthClass="w-48"
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      className="h-9 gap-2 px-3 rounded-full transition-all shadow-none hover:bg-slate-100 text-slate-700 cursor-pointer"
+                    >
+                      <div className="h-6 w-6 rounded-full bg-[#2478b8] flex items-center justify-center">
+                        <span className="text-[10px] font-bold text-white">{getUserInitials()}</span>
+                      </div>
+                      <span className="text-xs font-semibold hidden sm:inline">{user?.name}</span>
+                      <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                    </Button>
+                  }
+                  items={[
+                    {
+                      label: t("auth.dashboard"),
+                      onClick: () => navigate(getDashboardRoute()),
+                    },
+                    "separator",
+                    {
+                      label: isLoggingOut ? t("auth.loggingOut") : t("auth.logout"),
+                      danger: true,
+                      disabled: isLoggingOut,
+                      onClick: () => logout(),
+                    },
+                  ]}
+                />
+              ) : (
+                <div className="relative flex items-center">
+                  {!isHomePage && (
                     <button
                       type="button"
                       onClick={() => setIsLoginDropdownOpen(!isLoginDropdownOpen)}
-                      className="text-[13.5px] font-medium text-slate-800 bg-[#ebedf0] hover:bg-[#dfe2e7] px-4 py-1.5 rounded-full transition-all cursor-pointer"
+                      className="text-xs sm:text-[13.5px] font-semibold text-white bg-[#005973] hover:bg-[#00475d] px-4 py-1.5 rounded-lg transition-colors cursor-pointer"
                     >
-                      Log in
+                      {language === "kin" ? "Injira" : "Log in"}
                     </button>
+                  )}
 
-                    {/* Login Dropdown Card */}
-                    <LoginDropdown
-                      isOpen={isLoginDropdownOpen}
-                      onClose={() => {
-                        setIsLoginDropdownOpen(false);
-                        if (location.search.includes("login=true")) {
-                          const params = new URLSearchParams(location.search);
-                          params.delete("login");
-                          const remaining = params.toString();
-                          navigate(remaining ? `${location.pathname}?${remaining}` : location.pathname, { replace: true });
-                        }
-                      }}
-                      onOpenRegister={() => {
-                        setIsLoginDropdownOpen(false);
-                        setIsRegisterDropdownOpen(true);
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Mobile Menu Button */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden h-9 w-9 rounded-lg text-slate-700 hover:bg-slate-100"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-              >
-                {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </Button>
+                  {/* Login Dropdown Card (kept for subpages & open-login-dropdown events) */}
+                  <LoginDropdown
+                    isOpen={isLoginDropdownOpen}
+                    onClose={() => {
+                      setIsLoginDropdownOpen(false);
+                      if (location.search.includes("login=true")) {
+                        const params = new URLSearchParams(location.search);
+                        params.delete("login");
+                        const remaining = params.toString();
+                        navigate(remaining ? `${location.pathname}?${remaining}` : location.pathname, { replace: true });
+                      }
+                    }}
+                    onOpenRegister={() => {
+                      setIsLoginDropdownOpen(false);
+                      setIsRegisterDropdownOpen(true);
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
-
-        {/* Mobile Dropdown */}
-        {isMenuOpen && (
-          <div className="md:hidden border-t border-slate-100 px-4 py-3 space-y-1 bg-white shadow-lg">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className={`block text-sm py-2.5 px-3.5 rounded-lg cursor-pointer transition-colors ${
-                  isActiveLink(link.href)
-                    ? "bg-slate-100 text-[#1a1a2e] font-semibold"
-                    : "text-[#5a6068] hover:text-[#1a1a2e] hover:bg-slate-50 font-medium"
-                }`}
-              >
-                {link.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={() => { navigate("/who-we-are"); setIsMenuOpen(false); }}
-              className="block w-full text-left text-sm py-2.5 px-3.5 rounded-lg cursor-pointer transition-colors bg-transparent border-0 text-[#5a6068] hover:text-[#1a1a2e] hover:bg-slate-50 font-medium"
-            >
-              {language === "kin" ? "Ibiciro" : "Pricing"}
-            </button>
-            <button
-              type="button"
-              onClick={() => { setIsHelpOpen(true); setIsMenuOpen(false); }}
-              className="block w-full text-left text-sm py-2.5 px-3.5 rounded-lg cursor-pointer transition-colors bg-transparent border-0 text-[#5a6068] hover:text-[#1a1a2e] hover:bg-slate-50 font-medium"
-            >
-              {language === "kin" ? "Ubufasha" : "Support"}
-            </button>
-            {!isAuthenticated && (
-              <div className="pt-2 border-t border-slate-100 flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => { setIsLoginDropdownOpen(true); setIsMenuOpen(false); }}
-                  className="text-center text-sm font-medium py-2 px-4 rounded-full bg-[#ebedf0] text-slate-800 hover:bg-[#dfe2e7] cursor-pointer"
-                >
-                  Log in
-                </button>
-              </div>
-            )}
-          </div>
-        )}
       </header>
 
       {/* Two-Column Support Modal: Exact Clone of LoginDropdown Layout */}
