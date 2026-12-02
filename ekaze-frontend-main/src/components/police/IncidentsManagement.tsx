@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TableTabs } from "@/components/common/TableTabs";
 import {
   Select,
   SelectContent,
@@ -357,36 +358,16 @@ const IncidentsManagement = () => {
       {pageView === "overview" && (
         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-400">
           {/* Tabs bar */}
-          <div className="border-b border-slate-200 bg-white">
-            <div className="flex items-center space-x-6 overflow-x-auto no-scrollbar">
-              {[
-                { id: "all", label: t("police.incidentsManagement.all"), count: pagination.total },
-                { id: "pending", label: t("police.incidentsManagement.pending_tab"), count: pendingCount },
-                { id: "investigating", label: t("police.incidentsManagement.investigating_tab"), count: investigatingCount },
-                { id: "resolved", label: t("police.incidentsManagement.resolved_tab"), count: resolvedCount },
-              ].map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => handleTabChange(tab.id)}
-                    className={`flex items-center space-x-2 py-3 border-b-2 font-medium text-xs transition-colors whitespace-nowrap ${
-                      isActive
-                        ? "border-[#2478b8] text-[#2478b8]"
-                        : "border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300"
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                      isActive ? "bg-[#2478b8]/10 text-[#2478b8] font-semibold" : "bg-slate-100 text-slate-600"
-                    }`}>
-                      {tab.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <TableTabs
+            activeTab={activeTab}
+            onChange={(id) => handleTabChange(id)}
+            tabs={[
+              { key: "all", label: t("police.incidentsManagement.all"), count: pagination.total },
+              { key: "pending", label: t("police.incidentsManagement.pending_tab"), count: pendingCount },
+              { key: "investigating", label: t("police.incidentsManagement.investigating_tab"), count: investigatingCount },
+              { key: "resolved", label: t("police.incidentsManagement.resolved_tab"), count: resolvedCount },
+            ]}
+          />
 
           {/* Search Bar */}
           <div className="w-full bg-white p-2 border-t border-b border-slate-200">

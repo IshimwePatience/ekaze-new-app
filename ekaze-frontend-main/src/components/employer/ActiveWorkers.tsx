@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { TableTabs } from "@/components/common/TableTabs";
 import SetWorkerLocationModal from "./SetWorkerLocationModal";
 import { useEmployerWorkerLocations } from "@/hooks/useWorkerLocations";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -405,65 +406,16 @@ const ActiveWorkers = () => {
 
       {/* Main Studio Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* ── Underline Tabs (Matching Incident Management Style) ── */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => setWorkerTab("not_signed")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              workerTab === "not_signed"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Not Yet Signed</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                workerTab === "not_signed" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {notSignedWorkers.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setWorkerTab("hired")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              workerTab === "hired"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Hired</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                workerTab === "hired" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {hiredWorkers.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setWorkerTab("history")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              workerTab === "history"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>History</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                workerTab === "history" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {historyWorkers.length}
-            </span>
-          </button>
-        </div>
+        {/* ── Pill Tabs ── */}
+        <TableTabs
+          activeTab={workerTab}
+          onChange={setWorkerTab}
+          tabs={[
+            { key: "not_signed", label: "Not Yet Signed", count: notSignedWorkers.length },
+            { key: "hired", label: "Hired", count: hiredWorkers.length },
+            { key: "history", label: "History", count: historyWorkers.length },
+          ]}
+        />
         <StudioFilterBar
           categories={[
             {

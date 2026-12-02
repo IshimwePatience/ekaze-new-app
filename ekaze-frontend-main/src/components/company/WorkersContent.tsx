@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { TableTabs } from "@/components/common/TableTabs";
 import {
   Table,
   TableBody,
@@ -627,58 +628,27 @@ const WorkersContent = () => {
 
       {/* Main Tab Bar + Studio Filter & Table Container */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* Two Tabs: Current & Suspended (Matching Incident Management Style) */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("current");
-              setCurrentPage(1);
-              setSelectedIds(new Set());
-            }}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "current"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Current</span>
-            {currentWorkersCount > 0 && (
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === "current" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {currentWorkersCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("suspended");
-              setCurrentPage(1);
-              setSelectedIds(new Set());
-            }}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "suspended"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Suspended</span>
-            {suspendedWorkersCount > 0 && (
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === "suspended" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {suspendedWorkersCount}
-              </span>
-            )}
-          </button>
-        </div>
+        {/* Two Tabs: Current & Suspended */}
+        <TableTabs
+          activeTab={activeTab}
+          onChange={(tab) => {
+            setActiveTab(tab);
+            setCurrentPage(1);
+            setSelectedIds(new Set());
+          }}
+          tabs={[
+            {
+              key: "current",
+              label: "Current",
+              count: currentWorkersCount > 0 ? currentWorkersCount : undefined,
+            },
+            {
+              key: "suspended",
+              label: "Suspended",
+              count: suspendedWorkersCount > 0 ? suspendedWorkersCount : undefined,
+            },
+          ]}
+        />
 
         {/* Studio Filter Bar or Contextual Bulk Action Bar */}
         {selectedIds.size === 0 ? (

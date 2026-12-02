@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { TableTabs } from "@/components/common/TableTabs";
 import {
   Table,
   TableBody,
@@ -526,46 +527,23 @@ const UserManagement = () => {
 
       {/* Main YouTube Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* Two Tabs: Companies & Drivers (Matching Incident Management Style) */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleTabChange("companies")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "companies"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Companies</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                activeTab === "companies" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {companiesData?.data?.total ?? statisticsData?.data?.roles?.company ?? 0}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("workers")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "workers"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Drivers</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                activeTab === "workers" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {workersData?.data?.total ?? statisticsData?.data?.roles?.worker ?? 0}
-            </span>
-          </button>
-        </div>
+        {/* Two Tabs: Companies & Drivers */}
+        <TableTabs
+          activeTab={activeTab}
+          onChange={handleTabChange}
+          tabs={[
+            {
+              key: "companies",
+              label: "Companies",
+              count: companiesData?.data?.total ?? statisticsData?.data?.roles?.company ?? 0,
+            },
+            {
+              key: "workers",
+              label: "Drivers",
+              count: workersData?.data?.total ?? statisticsData?.data?.roles?.worker ?? 0,
+            },
+          ]}
+        />
 
         {/* YouTube Studio Filter & Active Chips Line (White & Blue) */}
         {selectedUserIds.length === 0 ? (

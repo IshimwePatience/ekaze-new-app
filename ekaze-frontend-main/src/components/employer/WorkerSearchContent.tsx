@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { tableTabListClass, tableTabTriggerClass } from "@/components/common/TableTabs";
 import {
   Select,
   SelectContent,
@@ -835,14 +836,14 @@ const handleOpenDetailsAfterPayment = () => {
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
             <CardHeader className="pb-0 border-b border-border/50">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <TabsList className="grid w-full sm:w-auto grid-cols-2 bg-transparent p-0">
-                  <TabsTrigger value="public" className="text-[10px]">
-                    <Users className="w-3.5 h-3.5 mr-0 sm:mr-1.5" />
-                    <span className="hidden sm:inline">{t("employer.workerSearch.publicSearch")}</span>
+                <TabsList className={tableTabListClass}>
+                  <TabsTrigger value="public" className={tableTabTriggerClass}>
+                    <Users className="w-3.5 h-3.5" />
+                    <span>{t("employer.workerSearch.publicSearch")}</span>
                   </TabsTrigger>
-                  <TabsTrigger value="authenticated" className="text-[10px]">
-                    <CheckCircle2 className="w-3.5 h-3.5 mr-0 sm:mr-1.5" />
-                    <span className="hidden sm:inline">{t("employer.workerSearch.mySearch")}</span>
+                  <TabsTrigger value="authenticated" className={tableTabTriggerClass}>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{t("employer.workerSearch.mySearch")}</span>
                   </TabsTrigger>
                 </TabsList>
 

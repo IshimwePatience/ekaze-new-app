@@ -171,14 +171,150 @@ export const WorkerCardsPrintPage: React.FC = () => {
           pdf.addPage([pageWidth, pageHeight], 'landscape');
         }
         const cardEl = cardElements[i] as HTMLElement;
-        const canvas = await html2canvas(cardEl, {
-          scale: 3,
-          useCORS: true,
-          logging: false,
-          backgroundColor: '#ffffff',
-          width: 460,
-          height: 290,
+
+        // html2canvas ignores CSS object-fit/object-position; pre-crop covered photos
+        // onto a high-DPI canvas (or fall back to explicit cover dimensions in onclone)
+        // and lock exact contained dimensions on logos so neither gets stretched.
+        const renderCoveredDataUrl = async (img: HTMLImageElement, boxW: number, boxH: number): Promise<string | null> => {
+          const loadCorsImage = (src: string) =>
+            new Promise<HTMLImageElement | null>((resolve) => {
+              const probe = new Image();
+              if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+                probe.crossOrigin = 'anonymous';
+              }
+              const timer = window.setTimeout(() => resolve(null), 4000);
+              probe.onload = () => {
+                window.clearTimeout(timer);
+                resolve(probe);
+              };
+              probe.onerror = () => {
+                window.clearTimeout(timer);
+                resolve(null);
+              };
+              probe.src = src;
+            });
+
+          const drawCovered = (source: HTMLImageElement) => {
+            const natW = source.naturalWidth;
+            const natH = source.naturalHeight;
+            if (!natW || !natH) return null;
+
+            const scale = 3;
+            const outW = Math.round(boxW * scale);
+            const outH = Math.round(boxH * scale);
+            const offscreen = document.createElement('canvas');
+            offscreen.width = outW;
+            offscreen.height = outH;
+            const ctx = offscreen.getContext('2d');
+            if (!ctx) return null;
+
+            // Source crop matching CSS: object-fit: cover; object-position: top center
+            const coverScale = Math.max(boxW / natW, boxH / natH);
+            const srcCropW = boxW / coverScale;
+            const srcCropH = boxH / coverScale;
+            const sx = Math.max(0, (natW - srcCropW) / 2);
+            const sy = 0;
+
+            ctx.drawImage(source, sx, sy, srcCropW, srcCropH, 0, 0, outW, outH);
+            try {
+              return offscreen.toDataURL('image/png');
+            } catch {
+              return null;
+            }
+          };
+
+          const loaded = (await loadCorsImage(img.currentSrc || img.src)) || img;
+          return drawCovered(loaded);
+        };
+
+        const photoMetrics = await Promise.all(
+          Array.from(cardEl.querySelectorAll<HTMLImageElement>('[data-card-photo="true"]')).map(async (img) => {
+            const box = img.parentElement;
+            const boxW = box?.clientWidth || 110;
+            const boxH = box?.clientHeight || 110;
+            const natW = img.naturalWidth || boxW;
+            const natH = img.naturalHeight || boxH;
+            const coverScale = Math.max(boxW / natW, boxH / natH);
+            const drawW = natW * coverScale;
+            const drawH = natH * coverScale;
+            const croppedDataUrl = await renderCoveredDataUrl(img, boxW, boxH);
+            return {
+              left: (boxW - drawW) / 2,
+              top: 0,
+              drawW,
+              drawH,
+              croppedDataUrl,
+            };
+          })
+        );
+
+        const logoMetrics = Array.from(cardEl.querySelectorAll<HTMLImageElement>('[data-card-logo="true"]')).map((img) => {
+          const rect = img.getBoundingClientRect();
+          const maxW = rect.width || 72;
+          const maxH = rect.height || 36;
+          const natW = img.naturalWidth || maxW;
+          const natH = img.naturalHeight || maxH;
+          const containScale = Math.min(maxW / natW, maxH / natH);
+          return {
+            drawW: natW * containScale,
+            drawH: natH * containScale,
+          };
         });
+
+        cardEl.setAttribute('data-capture-card', 'true');
+        let canvas: HTMLCanvasElement;
+        try {
+          canvas = await html2canvas(cardEl, {
+            scale: 3,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff',
+            width: 460,
+            height: 290,
+            onclone: (clonedDoc) => {
+              const clonedCard = clonedDoc.querySelector<HTMLElement>('[data-capture-card="true"]');
+              if (!clonedCard) return;
+
+              clonedCard.querySelectorAll<HTMLImageElement>('[data-card-photo="true"]').forEach((clonedImg, idx) => {
+                const metric = photoMetrics[idx];
+                if (!metric) return;
+                if (metric.croppedDataUrl) {
+                  clonedImg.src = metric.croppedDataUrl;
+                  clonedImg.style.width = '100%';
+                  clonedImg.style.height = '100%';
+                  clonedImg.style.objectFit = 'fill';
+                  return;
+                }
+                const box = clonedImg.parentElement as HTMLElement | null;
+                if (box) {
+                  box.style.position = 'relative';
+                  box.style.display = 'block';
+                  box.style.overflow = 'hidden';
+                }
+                clonedImg.style.position = 'absolute';
+                clonedImg.style.left = `${metric.left}px`;
+                clonedImg.style.top = `${metric.top}px`;
+                clonedImg.style.width = `${metric.drawW}px`;
+                clonedImg.style.height = `${metric.drawH}px`;
+                clonedImg.style.maxWidth = 'none';
+                clonedImg.style.maxHeight = 'none';
+                clonedImg.style.objectFit = 'fill';
+              });
+
+              clonedCard.querySelectorAll<HTMLImageElement>('[data-card-logo="true"]').forEach((clonedImg, idx) => {
+                const metric = logoMetrics[idx];
+                if (!metric) return;
+                clonedImg.style.width = `${metric.drawW}px`;
+                clonedImg.style.height = `${metric.drawH}px`;
+                clonedImg.style.maxWidth = 'none';
+                clonedImg.style.maxHeight = 'none';
+                clonedImg.style.objectFit = 'fill';
+              });
+            },
+          });
+        } finally {
+          cardEl.removeAttribute('data-capture-card');
+        }
         const imgData = canvas.toDataURL('image/png');
         pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
       }
@@ -383,6 +519,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
                         <div className="absolute left-1 top-0 flex items-center justify-start h-9 shrink-0">
                           {worker.company_logo ? (
                             <img
+                              data-card-logo="true"
                               src={getFullPhotoUrl(worker.company_logo)}
                               alt={worker.company}
                               className="h-9 w-auto max-w-[72px] object-contain object-left"
@@ -391,7 +528,12 @@ export const WorkerCardsPrintPage: React.FC = () => {
                               }}
                             />
                           ) : (
-                            <img src={logo} alt="Ekaze" className="h-7 w-auto max-w-[72px] object-contain object-left" />
+                            <img
+                              data-card-logo="true"
+                              src={logo}
+                              alt="Ekaze"
+                              className="h-7 w-auto max-w-[72px] object-contain object-left"
+                            />
                           )}
                         </div>
 
@@ -404,8 +546,9 @@ export const WorkerCardsPrintPage: React.FC = () => {
                       {/* Middle Content: Photo on Left, Details on Right (No Location) */}
                       <div className="flex items-start gap-3 px-1 z-10 -mt-1">
                         {/* Photo with rounded rectangular border */}
-                        <div className="w-[114px] h-[114px] rounded-[16px] border-[2px] border-slate-900 overflow-hidden shrink-0 bg-slate-100 shadow-sm flex items-center justify-center">
+                        <div className="relative w-[114px] h-[114px] rounded-[16px] border-[2px] border-slate-900 overflow-hidden shrink-0 bg-slate-100 shadow-sm flex items-center justify-center">
                           <img
+                            data-card-photo="true"
                             src={getFullPhotoUrl(worker.photo)}
                             alt={worker.name}
                             className="w-full h-full object-cover object-top"

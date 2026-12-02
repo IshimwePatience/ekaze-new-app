@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { TableTabs } from "@/components/common/TableTabs";
 import {
   Table,
   TableBody,
@@ -192,57 +193,26 @@ const HiringRequests = () => {
       {/* Main YouTube Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
         {/* Two Tabs: New Requests & History (Matching Incident Management Style) */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("new");
-              setCurrentPage(1);
-              setSelectedIds(new Set());
-            }}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "new"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>New Requests</span>
-            {stats && typeof stats.pending === "number" && stats.pending > 0 && (
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === "new" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {stats.pending}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("history");
-              setCurrentPage(1);
-              setSelectedIds(new Set());
-            }}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "history"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>History</span>
-            {stats && typeof stats.accepted === "number" && (
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs ${
-                  activeTab === "history" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {(stats.accepted || 0) + (stats.rejected || 0)}
-              </span>
-            )}
-          </button>
-        </div>
+        <TableTabs
+          activeTab={activeTab}
+          onChange={(tab) => {
+            setActiveTab(tab);
+            setCurrentPage(1);
+            setSelectedIds(new Set());
+          }}
+          tabs={[
+            {
+              key: "new",
+              label: "New Requests",
+              count: stats && typeof stats.pending === "number" && stats.pending > 0 ? stats.pending : undefined,
+            },
+            {
+              key: "history",
+              label: "History",
+              count: stats && typeof stats.accepted === "number" ? (stats.accepted || 0) + (stats.rejected || 0) : undefined,
+            },
+          ]}
+        />
 
         {/* Studio Filter Bar or Contextual Bulk Action Bar */}
         {selectedIds.size === 0 ? (

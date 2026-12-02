@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { TableTabs } from "@/components/common/TableTabs";
 import IncidentGeoMap from "./IncidentGeoMap";
 import { Map } from "lucide-react";
 import {
@@ -578,34 +579,16 @@ trend: (statistics?.by_status.escalated || 0) > 0 ? "down" : "up",
 
       {/* Main Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* Navigation Tabs - Exactly Two Tabs: All Incidents and Geo Map */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          {tabsConfig.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => handleTabChange(tab.key)}
-                className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer ${
-                  isActive
-                    ? "border-[#2478b8] text-[#2478b8]"
-                    : "border-transparent text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {tab.label}
-                {tab.count !== undefined && (
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-xs ${
-                      isActive ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {/* Navigation Tabs */}
+        <TableTabs
+          activeTab={activeTab}
+          onChange={(key) => handleTabChange(key)}
+          tabs={tabsConfig.map((tab) => ({
+            key: tab.key,
+            label: tab.label,
+            count: tab.count,
+          }))}
+        />
 
         {/* Filter Bar with Status & Incident Type filters and Search */}
         <StudioFilterBar

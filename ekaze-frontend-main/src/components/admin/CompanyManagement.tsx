@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { tableTabBadgeClass, tableTabListClass, tableTabTriggerClass } from "@/components/common/TableTabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -689,25 +690,17 @@ const CompanyManagement = () => {
         {currentPath === "company-detail" && (
           <div className="space-y-4">
             <Tabs value={companyActiveTab} onValueChange={(v) => { setCompanyActiveTab(v as any); setTabSearchQuery(""); }} className="w-full space-y-4">
-              {/* Clean Incident Management Tabs Header */}
-              <TabsList className="bg-transparent p-0 h-auto border-b border-slate-200 w-full justify-start rounded-none space-x-8">
-                <TabsTrigger
-                  value="workers"
-                  className="bg-transparent p-0 pb-2.5 rounded-none text-sm font-medium text-slate-600 hover:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:text-[#2478b8] data-[state=active]:font-semibold data-[state=active]:border-b-2 data-[state=active]:border-[#2478b8] data-[state=active]:shadow-none -mb-px transition-colors cursor-pointer"
-                >
-                  Workers ({companyFullData?.data?.workers?.length || 0})
+              <TabsList className={tableTabListClass}>
+                <TabsTrigger value="workers" className={tableTabTriggerClass}>
+                  <span>Workers</span>
+                  <span className={tableTabBadgeClass}>{companyFullData?.data?.workers?.length || 0}</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="employers"
-                  className="bg-transparent p-0 pb-2.5 rounded-none text-sm font-medium text-slate-600 hover:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:text-[#2478b8] data-[state=active]:font-semibold data-[state=active]:border-b-2 data-[state=active]:border-[#2478b8] data-[state=active]:shadow-none -mb-px transition-colors cursor-pointer"
-                >
-                  Employers ({companyFullData?.data?.employers?.length || 0})
+                <TabsTrigger value="employers" className={tableTabTriggerClass}>
+                  <span>Employers</span>
+                  <span className={tableTabBadgeClass}>{companyFullData?.data?.employers?.length || 0}</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="subscriptions"
-                  className="bg-transparent p-0 pb-2.5 rounded-none text-sm font-medium text-slate-600 hover:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:text-[#2478b8] data-[state=active]:font-semibold data-[state=active]:border-b-2 data-[state=active]:border-[#2478b8] data-[state=active]:shadow-none -mb-px transition-colors cursor-pointer"
-                >
-                  Subscriptions & Fees
+                <TabsTrigger value="subscriptions" className={tableTabTriggerClass}>
+                  <span>Subscriptions &amp; Fees</span>
                 </TabsTrigger>
               </TabsList>
 
@@ -1047,25 +1040,17 @@ const CompanyManagement = () => {
         {currentPath === "employer-detail" && (
           <div className="space-y-4">
             <Tabs value={employerActiveTab} onValueChange={(v) => { setEmployerActiveTab(v as any); setTabSearchQuery(""); }} className="w-full space-y-4">
-              {/* Clean Incident Management Tabs Header */}
-              <TabsList className="bg-transparent p-0 h-auto border-b border-slate-200 w-full justify-start rounded-none space-x-8">
-                <TabsTrigger
-                  value="hired-workers"
-                  className="bg-transparent p-0 pb-2.5 rounded-none text-sm font-medium text-slate-600 hover:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:text-[#2478b8] data-[state=active]:font-semibold data-[state=active]:border-b-2 data-[state=active]:border-[#2478b8] data-[state=active]:shadow-none -mb-px transition-colors cursor-pointer"
-                >
-                  Hired Workers ({employerFullData?.data?.hired_workers?.length || 0})
+              <TabsList className={tableTabListClass}>
+                <TabsTrigger value="hired-workers" className={tableTabTriggerClass}>
+                  <span>Hired Workers</span>
+                  <span className={tableTabBadgeClass}>{employerFullData?.data?.hired_workers?.length || 0}</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="companies"
-                  className="bg-transparent p-0 pb-2.5 rounded-none text-sm font-medium text-slate-600 hover:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:text-[#2478b8] data-[state=active]:font-semibold data-[state=active]:border-b-2 data-[state=active]:border-[#2478b8] data-[state=active]:shadow-none -mb-px transition-colors cursor-pointer"
-                >
-                  Companies ({employerFullData?.data?.companies?.length || 0})
+                <TabsTrigger value="companies" className={tableTabTriggerClass}>
+                  <span>Companies</span>
+                  <span className={tableTabBadgeClass}>{employerFullData?.data?.companies?.length || 0}</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="subscriptions"
-                  className="bg-transparent p-0 pb-2.5 rounded-none text-sm font-medium text-slate-600 hover:text-slate-900 data-[state=active]:bg-transparent data-[state=active]:text-[#2478b8] data-[state=active]:font-semibold data-[state=active]:border-b-2 data-[state=active]:border-[#2478b8] data-[state=active]:shadow-none -mb-px transition-colors cursor-pointer"
-                >
-                  Subscriptions & Fees
+                <TabsTrigger value="subscriptions" className={tableTabTriggerClass}>
+                  <span>Subscriptions &amp; Fees</span>
                 </TabsTrigger>
               </TabsList>
 

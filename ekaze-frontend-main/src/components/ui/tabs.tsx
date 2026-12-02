@@ -12,7 +12,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-start w-full bg-muted/30 border-b border-border",
+      "inline-flex items-center justify-start gap-2 w-full bg-white py-2.5 border-b border-slate-200",
       className
     )}
     {...props}
@@ -27,12 +27,10 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-4 text-sm font-semibold transition-all relative group",
-      "text-muted-foreground hover:text-foreground",
-      "data-[state=active]:text-[#2478b8] data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-0.5 data-[state=active]:after:bg-[#2478b8] data-[state=active]:after:rounded-t-full",
+      "inline-flex items-center justify-center gap-2 whitespace-nowrap px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors relative group cursor-pointer",
+      "text-slate-600 hover:text-slate-900 hover:bg-slate-50",
+      "data-[state=active]:bg-[#eef1f5] data-[state=active]:text-slate-900 data-[state=active]:font-semibold",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-      "[&>svg]:transition-all",
-      "data-[state=active]:[&>svg]:bg-[#2478b8]/10 data-[state=active]:[&>svg]:border data-[state=active]:[&>svg]:border-[#2478b8]/20 data-[state=active]:[&>svg]:rounded-md data-[state=active]:[&>svg]:p-1",
       className
     )}
     {...props}

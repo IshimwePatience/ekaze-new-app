@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { tableTabListClass, tableTabTriggerClass } from "@/components/common/TableTabs";
 import {
   Briefcase,
   Calendar,
@@ -107,17 +108,17 @@ const WorkerEmployments = () => {
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
           <CardHeader className="pb-0 border-b border-border/50">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <TabsList className="grid w-full sm:w-auto grid-cols-3 bg-transparent p-0">
-                <TabsTrigger value="all" className="text-[10px]">
+              <TabsList className={tableTabListClass}>
+                <TabsTrigger value="all" className={tableTabTriggerClass}>
                   All Employments
                 </TabsTrigger>
-                <TabsTrigger value="active" className="text-[10px]">
-                  <Briefcase className="w-3.5 h-3.5 mr-0 sm:mr-1.5" />
-                  <span className="hidden sm:inline">Active</span>
+                <TabsTrigger value="active" className={tableTabTriggerClass}>
+                  <Briefcase className="w-3.5 h-3.5" />
+                  <span>Active</span>
                 </TabsTrigger>
-                <TabsTrigger value="completed" className="text-[10px]">
-                  <CheckCircle2 className="w-3.5 h-3.5 mr-0 sm:mr-1.5" />
-                  <span className="hidden sm:inline">Completed</span>
+                <TabsTrigger value="completed" className={tableTabTriggerClass}>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Completed</span>
                 </TabsTrigger>
               </TabsList>
 

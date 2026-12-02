@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
+import { TableTabs } from "@/components/common/TableTabs";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
@@ -868,52 +869,18 @@ const Wallet = () => {
 
       {/* Main Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* ── Underline Tabs (Matching Incident Management Style) ── */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("payments");
-              setCurrentPage(1);
-            }}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "payments"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Payment History</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                activeTab === "payments" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {allTransactions.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("savings");
-              setCurrentPage(1);
-            }}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              activeTab === "savings"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Savings</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                activeTab === "savings" ? "bg-[#2478b8]/10 text-[#2478b8]" : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {savingsConfig.enabled ? "Active" : "Paused"}
-            </span>
-          </button>
-        </div>
+        {/* ── Pill Tabs ── */}
+        <TableTabs
+          activeTab={activeTab}
+          onChange={(tab) => {
+            setActiveTab(tab);
+            setCurrentPage(1);
+          }}
+          tabs={[
+            { key: "payments", label: "Payment History", count: allTransactions.length },
+            { key: "savings", label: "Savings", count: savingsConfig.enabled ? "Active" : "Paused" },
+          ]}
+        />
 
       {/* TAB 1: PAYMENT HISTORY */}
       {activeTab === "payments" ? (

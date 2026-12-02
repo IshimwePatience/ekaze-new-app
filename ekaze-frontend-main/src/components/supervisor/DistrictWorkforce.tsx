@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
+import { TableTabs } from "@/components/common/TableTabs";
 import {
   Table,
   TableBody,
@@ -195,50 +196,15 @@ export const DistrictWorkforce = () => {
 
       {/* Main Studio Styled Table & Filters */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* ── Underline Tabs (Matching Incident Management Style) ── */}
-        <div className="border-b border-slate-200 px-0 bg-white flex items-center gap-6 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleTabChange("hired")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              workerTab === "hired"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Currently Hired</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                workerTab === "hired"
-                  ? "bg-[#2478b8]/10 text-[#2478b8]"
-                  : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {tabCounts.hired}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("terminated")}
-            className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 cursor-pointer bg-transparent ${
-              workerTab === "terminated"
-                ? "border-[#2478b8] text-[#2478b8]"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span>Contract Terminated</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                workerTab === "terminated"
-                  ? "bg-[#2478b8]/10 text-[#2478b8]"
-                  : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {tabCounts.terminated}
-            </span>
-          </button>
-        </div>
+        {/* ── Pill Tabs ── */}
+        <TableTabs
+          activeTab={workerTab}
+          onChange={handleTabChange}
+          tabs={[
+            { key: "hired", label: "Currently Hired", count: tabCounts.hired },
+            { key: "terminated", label: "Contract Terminated", count: tabCounts.terminated },
+          ]}
+        />
         {selectedWorkerIds.length === 0 ? (
           <StudioFilterBar
             categories={[
