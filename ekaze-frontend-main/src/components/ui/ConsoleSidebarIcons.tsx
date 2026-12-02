@@ -92,10 +92,17 @@ export const ConsoleCpuIcon: React.FC<IconProps> = ({ className = "w-5 h-5" }) =
   </svg>
 );
 
-// 11. Company / Building icon
+// 11. Company / Workspace Drive-style icon
 export const ConsoleBuildingIcon: React.FC<IconProps> = ({ className = "w-5 h-5" }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-    <path d="M3 21h18v-2H3v2zm2-4h14V3H5v14zm3-12h2v2H8V5zm0 4h2v2H8V9zm0 4h2v2H8v-2zm6-8h2v2h-2V5zm0 4h2v2h-2V9zm0 4h2v2h-2v-2z" />
+  <svg viewBox="0 0 24 24" className={className} fill="none">
+    <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" strokeWidth="2.1" />
+    <path d="M3.5 16.5h17" stroke="currentColor" strokeWidth="2" />
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M10.9 6.9Q12 5.0 13.1 6.9L16.1 12.1Q17.1 13.8 15.1 13.8H8.9Q6.9 13.8 7.9 12.1ZM10.4 9.8H13.6L12 12.2Z"
+    />
   </svg>
 );
 

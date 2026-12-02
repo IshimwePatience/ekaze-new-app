@@ -153,6 +153,7 @@ const RegisteredWorkers = () => {
           activeFilters={{ status: statusFilter }}
           onFilterChange={(_, val) => setStatusFilter(val)}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Registered Drivers..."
           onSearchChange={setSearchTerm}
           onClearAll={() => {
             setSearchTerm("");

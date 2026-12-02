@@ -38,7 +38,7 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
   searchTerm,
   searchValue,
   onSearchChange,
-  searchPlaceholder = "Type to filter...",
+  searchPlaceholder = "Search in this table...",
   onClearAll,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -184,7 +184,7 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
       </div>
 
       {/* Inline Direct Search Input */}
-      <div className="flex-1 min-w-[150px] max-w-xs">
+      <div className="flex-1 min-w-[200px] max-w-md">
         <input
           type="text"
           value={term}
@@ -198,7 +198,7 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
       <div className="flex items-center flex-wrap gap-2">
         {term.trim() !== "" && (
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-2xl text-xs font-medium bg-[#212121] text-white shadow-sm border border-slate-700 animate-in fade-in duration-150">
-            <span>Filter &apos;{term}&apos;</span>
+            <span>Search &apos;{term}&apos;</span>
             <button
               onClick={() => onSearchChange("")}
               className="hover:text-red-400 transition-colors ml-0.5"

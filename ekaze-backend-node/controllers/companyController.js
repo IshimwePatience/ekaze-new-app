@@ -724,6 +724,16 @@ const generateBusinessCards = async (req, res, next) => {
       }
 
       // Step 2: push MTN MoMo prompt; cards are unlocked when MoMo confirms (callback or status poll)
+      const targetCompanyId =
+        (company && company.id) ||
+        unpaidWorkers.find((w) => w.company_id)?.company_id ||
+        workers.find((w) => w.company_id)?.company_id ||
+        null;
+      const unpaidWorkerNames = unpaidWorkers.map((w) => w.user?.name || `Driver #${w.id}`);
+      const paidByName = company
+        ? (company.company_name || req.user.name || 'Company')
+        : (req.user.name || 'System Admin');
+
       const payment = await paymentService.initiatePayment({
         userId: req.user.id,
         type: 'card_payment',
@@ -731,9 +741,12 @@ const generateBusinessCards = async (req, res, next) => {
         phoneNumber: payPhone,
         metadata: {
           purpose: 'company_card_generation',
-          company_id: company ? company.id : null,
+          company_id: targetCompanyId,
           worker_ids: unpaidIds,
           requested_worker_ids: workerIds,
+          worker_names: unpaidWorkerNames,
+          paid_by_name: paidByName,
+          paid_by_role: req.user.role || (company ? 'company' : 'admin'),
           fee_per_card: feePerCard,
           cards_count: unpaidIds.length
         }
@@ -1026,7 +1039,7 @@ const getCompanyFullDetails = async (req, res, next) => {
     // 1. Fetch Company Workers / Users
     const workers = await Worker.findAll({
       where: { company_id: id },
-      include: [{ model: User, as: 'user', attributes: ['id', 'name', 'email', 'phone', 'status', 'created_at', 'district', 'gender', 'profile_photo'] }]
+      include: [{ model: User, as: 'user', attributes: ['id', 'name', 'email', 'phone', 'status', 'is_verified', 'created_at', 'updated_at', 'district', 'gender', 'profile_photo'] }]
     }).catch(() => []);
 
     // 2. Fetch Employers & Employments for this company
@@ -1089,11 +1102,103 @@ const getCompanyFullDetails = async (req, res, next) => {
     });
     const employersList = Array.from(employersMap.values());
 
-    // 3. Real Database Transactions & Subscriptions
-    const transactions = await Transaction.findAll({
+    // 3. Real Database Transactions & Subscriptions (including admin-paid card fees for this company's workers)
+    const companyOwnedTxns = await Transaction.findAll({
       where: { user_id: company.user_id },
       order: [['created_at', 'DESC']]
     }).catch(() => []);
+
+    const workerNameMap = new Map();
+    const companyWorkerIdSet = new Set();
+    workers.forEach((w) => {
+      const wid = Number(w.id);
+      companyWorkerIdSet.add(wid);
+      workerNameMap.set(wid, w.user?.name || `Driver #${wid}`);
+    });
+
+    const allCardTxns = await Transaction.findAll({
+      where: { type: 'card_payment' },
+      order: [['created_at', 'DESC']]
+    }).catch(() => []);
+
+    const parseMeta = (rawMeta) => {
+      if (!rawMeta) return {};
+      if (typeof rawMeta === 'string') {
+        try { return JSON.parse(rawMeta); } catch { return {}; }
+      }
+      return rawMeta;
+    };
+
+    const mergedTxnsMap = new Map();
+    companyOwnedTxns.forEach((t) => mergedTxnsMap.set(t.id, t));
+    allCardTxns.forEach((t) => {
+      if (mergedTxnsMap.has(t.id)) return;
+      const meta = parseMeta(t.metadata);
+      const metaCompanyMatch = meta.company_id != null && Number(meta.company_id) === Number(company.id);
+      const rawIds = Array.isArray(meta.worker_ids)
+        ? meta.worker_ids
+        : Array.isArray(meta.requested_worker_ids)
+          ? meta.requested_worker_ids
+          : [];
+      const workerMatch = rawIds.some((wid) => companyWorkerIdSet.has(Number(wid)));
+      if (metaCompanyMatch || workerMatch) {
+        mergedTxnsMap.set(t.id, t);
+      }
+    });
+
+    const rawTransactions = Array.from(mergedTxnsMap.values()).sort(
+      (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
+
+    const payerUserIds = Array.from(
+      new Set(rawTransactions.map((t) => Number(t.user_id)).filter((uid) => !Number.isNaN(uid)))
+    );
+    const payerUsers = payerUserIds.length
+      ? await User.findAll({
+          where: { id: payerUserIds },
+          attributes: ['id', 'name', 'role', 'phone']
+        }).catch(() => [])
+      : [];
+    const payerMap = new Map();
+    payerUsers.forEach((u) => payerMap.set(Number(u.id), u));
+
+    const transactions = rawTransactions.map((t) => {
+      const plain = t.get ? t.get({ plain: true }) : t;
+      const meta = parseMeta(plain.metadata);
+      const payer = payerMap.get(Number(plain.user_id));
+
+      const payerRole = payer?.role || meta.paid_by_role || (Number(plain.user_id) === Number(company.user_id) ? 'company' : '');
+      const paidByName =
+        payerRole === 'company'
+          ? (company.company_name || payer?.name || meta.paid_by_name || 'Company')
+          : (payer?.name || meta.paid_by_name || (payerRole === 'admin' ? 'System Admin' : 'User'));
+
+      const metaIds = Array.isArray(meta.worker_ids)
+        ? meta.worker_ids
+        : Array.isArray(meta.requested_worker_ids)
+          ? meta.requested_worker_ids
+          : [];
+      const fallbackNames = Array.isArray(meta.worker_names) ? meta.worker_names : [];
+
+      let paidForNames = metaIds.map((wid, idx) =>
+        workerNameMap.get(Number(wid)) || fallbackNames[idx] || `Driver #${wid}`
+      );
+      if (paidForNames.length === 0 && fallbackNames.length > 0) {
+        paidForNames = fallbackNames;
+      }
+      if (paidForNames.length === 0) {
+        paidForNames = [company.company_name || 'Company Account'];
+      }
+
+      return {
+        ...plain,
+        paid_by_name: paidByName,
+        paid_by_role: payerRole,
+        paid_by_phone: plain.phone_number || payer?.phone || null,
+        paid_for_names: paidForNames,
+        paid_for_label: paidForNames.join(', '),
+      };
+    });
 
     const subscriptionInfo = {
       company_id: company.id,

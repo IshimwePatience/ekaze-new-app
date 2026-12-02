@@ -916,6 +916,7 @@ const Wallet = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder="Search in Payment History..."
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);
@@ -1159,6 +1160,7 @@ const Wallet = () => {
               setSavingsCurrentPage(1);
             }}
             searchTerm={savingsSearchTerm}
+            searchPlaceholder="Search in Savings..."
             onSearchChange={(val) => {
               setSavingsSearchTerm(val);
               setSavingsCurrentPage(1);

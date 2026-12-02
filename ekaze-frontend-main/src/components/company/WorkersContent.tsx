@@ -685,6 +685,7 @@ const WorkersContent = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder={activeTab === "current" ? "Search in Current..." : "Search in Suspended..."}
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);

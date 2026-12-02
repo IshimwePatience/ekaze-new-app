@@ -228,6 +228,7 @@ const WorkerIncidentManagement = () => {
             setCurrentPage(1);
           }}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Incident Reports..."
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

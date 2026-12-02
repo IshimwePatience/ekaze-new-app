@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { helpFeedbackService, HelpFeedbackItem } from '@/api/helpFeedbackService';
 import { PageHeaderBreadcrumb } from '@/components/common/PageHeaderBreadcrumb';
+import { TableTabs } from '@/components/common/TableTabs';
 
 export const AdminHelpCenter: React.FC = () => {
   const [tickets, setTickets] = useState<HelpFeedbackItem[]>([]);
@@ -89,43 +90,18 @@ export const AdminHelpCenter: React.FC = () => {
         <PageHeaderBreadcrumb title="Help & Feedback Center" />
       </div>
 
-      <div className="w-full bg-white border-t border-slate-200 pt-5 pb-12">
+      <div className="w-full bg-white border-t border-slate-200 pt-2 pb-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-          {/* 2. Sub-Filter Pills */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('OPEN')}
-              className={`px-4 py-1.5 text-xs font-normal rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${statusFilter === 'OPEN'
-                  ? 'bg-[#2478b8] text-white shadow-xs'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
-                }`}
-            >
-              Open <span className="text-[11px] font-normal">{openCount}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setStatusFilter('RESOLVED')}
-              className={`px-4 py-1.5 text-xs font-normal rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${statusFilter === 'RESOLVED'
-                  ? 'bg-[#2478b8] text-white shadow-xs'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
-                }`}
-            >
-              Resolved <span className="text-[11px] font-normal">{resolvedCount}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setStatusFilter('ALL')}
-              className={`px-4 py-1.5 text-xs font-normal rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${statusFilter === 'ALL'
-                  ? 'bg-[#2478b8] text-white shadow-xs'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
-                }`}
-            >
-              All <span className="text-[11px] font-normal">{allCount}</span>
-            </button>
-          </div>
+          {/* 2. Sub-Filter Tabs */}
+          <TableTabs
+            activeTab={statusFilter}
+            onChange={setStatusFilter}
+            tabs={[
+              { key: 'OPEN', label: 'Open', count: openCount },
+              { key: 'RESOLVED', label: 'Resolved', count: resolvedCount },
+              { key: 'ALL', label: 'All', count: allCount },
+            ]}
+          />
 
           {/* 3. Feedback Reports List */}
           {loading ? (

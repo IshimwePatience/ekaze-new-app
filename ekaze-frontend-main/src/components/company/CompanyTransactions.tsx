@@ -151,6 +151,7 @@ const CompanyTransactions = () => {
               setSelectedIds([]);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder="Search in Transactions..."
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);

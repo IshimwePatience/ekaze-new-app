@@ -240,6 +240,7 @@ const HiringRequests = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder={activeTab === "new" ? "Search in New Requests..." : "Search in History..."}
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);

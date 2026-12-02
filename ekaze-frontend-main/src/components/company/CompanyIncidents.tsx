@@ -226,6 +226,7 @@ const CompanyIncidents = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder="Search in Incidents..."
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);

@@ -637,6 +637,7 @@ trend: (statistics?.by_status.escalated || 0) > 0 ? "down" : "up",
             }
           }}
           searchTerm={searchTerm}
+          searchPlaceholder={activeTab === "map" ? "Search in Geo Map..." : "Search in All Incidents..."}
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

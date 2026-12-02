@@ -615,6 +615,7 @@ const WorkerManagement = () => {
             if (catId === "group") setGroupBy(val as typeof groupBy);
           }}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Workers..."
           onSearchChange={setSearchTerm}
           onClearAll={() => {
             setSearchTerm("");

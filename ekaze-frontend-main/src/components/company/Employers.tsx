@@ -306,6 +306,7 @@ const Employers = () => {
         <StudioFilterBar
           categories={[]}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Client Employers..."
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

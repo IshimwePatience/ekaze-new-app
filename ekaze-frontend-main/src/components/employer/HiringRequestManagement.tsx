@@ -151,6 +151,7 @@ const HiringRequestManagement = () => {
             setCurrentPage(1);
           }}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Hiring Requests..."
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

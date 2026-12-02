@@ -226,6 +226,11 @@ export const DistrictWorkforce = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder={
+              workerTab === "hired"
+                ? "Search in Currently Hired..."
+                : "Search in Contract Terminated..."
+            }
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);

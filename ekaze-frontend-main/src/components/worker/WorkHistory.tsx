@@ -243,6 +243,7 @@ const WorkHistory = () => {
             setCurrentPage(1);
           }}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Work History..."
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

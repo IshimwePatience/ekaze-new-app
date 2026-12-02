@@ -2,11 +2,18 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
-import { tableTabBadgeClass, tableTabListClass, tableTabTriggerClass } from "@/components/common/TableTabs";
+import { TableTabs, tableTabBadgeClass, tableTabListClass, tableTabTriggerClass } from "@/components/common/TableTabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
+import {
+  CardPaymentModal,
+  formatCardValidityRange,
+} from "@/components/common/CardPaymentModal";
+import { useCardPaymentFlow, isDriverCardPaid } from "@/hooks/useCardPaymentFlow";
 import {
   Dialog,
   DialogContent,
@@ -48,6 +55,9 @@ import {
   Download,
   FileText,
   Activity,
+  X,
+  XCircle,
+  Loader2,
 } from "lucide-react";
 import UserDetailsModal from "./UserDetailsModal";
 import {
@@ -102,13 +112,28 @@ const CompanyManagement = () => {
   const [currentPath, setCurrentPath] = useState<ViewPath>("root");
   const [selectedCompanyId, setSelectedCompanyId] = useState<number | null>(null);
   const [selectedCompanyName, setSelectedCompanyName] = useState<string>("");
+  const [selectedCompanyWorkersCount, setSelectedCompanyWorkersCount] = useState<number>(0);
 
   const [selectedEmployerId, setSelectedEmployerId] = useState<number | null>(null);
   const [selectedEmployerName, setSelectedEmployerName] = useState<string>("");
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [companyActiveTab, setCompanyActiveTab] = useState<"workers" | "employers" | "subscriptions">("workers");
+  const [companyActiveTab, setCompanyActiveTab] = useState<"workers" | "subscriptions">("workers");
   const [employerActiveTab, setEmployerActiveTab] = useState<"hired-workers" | "companies" | "subscriptions">("hired-workers");
+  const [selectedWorkerIds, setSelectedWorkerIds] = useState<number[]>([]);
+
+  const {
+    cardPayment,
+    closeCardPayment,
+    cardPayPhone,
+    setCardPayPhone,
+    cardPayStatus,
+    cardPayMessage,
+    isGeneratingCards,
+    openPrintCards,
+    requestCards,
+    handlePayForCards,
+  } = useCardPaymentFlow(() => setSelectedWorkerIds([]));
 
   const [selectedInvoice, setSelectedInvoice] = useState<{
     invoiceNo: string;
@@ -294,23 +319,13 @@ const CompanyManagement = () => {
   const companyWorkerCategories: FilterCategory[] = [
     {
       id: "status",
-      label: "Availability",
-      options: [
-        { value: "all", label: "All Availability" },
-        { value: "available", label: "Available" },
-        { value: "placed", label: "Placed" },
-      ],
-    },
-  ];
-
-  const companyEmployerCategories: FilterCategory[] = [
-    {
-      id: "status",
-      label: "Partnership Status",
+      label: "Status",
       options: [
         { value: "all", label: "All Status" },
-        { value: "active", label: "Active Partnership" },
+        { value: "active", label: "Active" },
         { value: "pending", label: "Pending" },
+        { value: "suspended", label: "Suspended" },
+        { value: "inactive", label: "Inactive" },
       ],
     },
   ];
@@ -371,6 +386,9 @@ const CompanyManagement = () => {
   const handleOpenCompany = (company: Company) => {
     setSelectedCompanyId(company.id);
     setSelectedCompanyName(company.business_name || company.company_name || "Company");
+    setSelectedCompanyWorkersCount(company.total_workers ?? 0);
+    setCompanyActiveTab("workers");
+    setSelectedWorkerIds([]);
     setCurrentPath("company-detail");
     handleClearAllFilters();
   };
@@ -420,10 +438,25 @@ const CompanyManagement = () => {
 
     const displayStatus = txn.status === "successful" ? "Paid & Verified" : (txn.status || "Pending");
 
+    const paidForNames: string[] = Array.isArray(txn.paid_for_names)
+      ? txn.paid_for_names
+      : [];
+    const paidForLabel: string =
+      txn.paid_for_label ||
+      (paidForNames.length > 0 ? paidForNames.join(", ") : clientName);
+    const paidByName: string = txn.paid_by_name || clientName;
+    const paidByRole: string = txn.paid_by_role || "";
+    const paidByPhone: string = txn.paid_by_phone || txn.phone_number || "";
+
     return {
       invoiceNo: txn.reference_id || `REF-${txn.id}`,
       transactionRef: txn.reference_id || `TXN-${txn.id}`,
       item: feeType,
+      paidByName,
+      paidByRole,
+      paidByPhone,
+      paidForNames,
+      paidForLabel,
       amount: `${Number(txn.amount || 0).toLocaleString()} RWF`,
       paymentChannel: channel,
       date: formattedDate,
@@ -512,7 +545,7 @@ const CompanyManagement = () => {
       </div>
 
       {/* Main Content Layout Container */}
-      <div className="w-full bg-white space-y-4">
+      <div className="w-full bg-white border-t border-slate-200 space-y-4">
         {/* ========================================================================= */}
         {/* LEVEL 0: ROOT VIEW - FOLDERS (Companies) */}
         {/* ========================================================================= */}
@@ -685,112 +718,235 @@ const CompanyManagement = () => {
         )}
 
         {/* ========================================================================= */}
-        {/* LEVEL 2: SPECIFIC COMPANY DETAIL VIEW - INCIDENT MANAGEMENT STYLE TABS */}
+        {/* LEVEL 2: SPECIFIC COMPANY DETAIL VIEW - TABLE TABS */}
         {/* ========================================================================= */}
-        {currentPath === "company-detail" && (
-          <div className="space-y-4">
-            <Tabs value={companyActiveTab} onValueChange={(v) => { setCompanyActiveTab(v as any); setTabSearchQuery(""); }} className="w-full space-y-4">
-              <TabsList className={tableTabListClass}>
-                <TabsTrigger value="workers" className={tableTabTriggerClass}>
-                  <span>Workers</span>
-                  <span className={tableTabBadgeClass}>{companyFullData?.data?.workers?.length || 0}</span>
-                </TabsTrigger>
-                <TabsTrigger value="employers" className={tableTabTriggerClass}>
-                  <span>Employers</span>
-                  <span className={tableTabBadgeClass}>{companyFullData?.data?.employers?.length || 0}</span>
-                </TabsTrigger>
-                <TabsTrigger value="subscriptions" className={tableTabTriggerClass}>
-                  <span>Subscriptions &amp; Fees</span>
-                </TabsTrigger>
-              </TabsList>
+        {currentPath === "company-detail" && (() => {
+          const allCompanyWorkers: any[] = Array.isArray(companyFullData?.data?.workers)
+            ? companyFullData.data.workers
+            : [];
+          const filteredWorkers = allCompanyWorkers.filter((w: any) => {
+            const name = w.user?.name || "";
+            const email = w.user?.email || "";
+            const phone = w.user?.phone || "";
+            const matchesSearch =
+              !tabSearchQuery ||
+              name.toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
+              email.toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
+              phone.toLowerCase().includes(tabSearchQuery.toLowerCase());
+            const workerStatus = (w.user?.status || "active").toLowerCase();
+            const matchesStatus =
+              !activeFilters.status ||
+              activeFilters.status === "all" ||
+              workerStatus === activeFilters.status.toLowerCase();
+            return matchesSearch && matchesStatus;
+          });
+          const selectedWorkers = filteredWorkers.filter((w: any) => selectedWorkerIds.includes(Number(w.id)));
+          const allSelectedPaid = selectedWorkers.length > 0 && selectedWorkers.every(isDriverCardPaid);
 
-              {/* StudioFilterBar matching App-Wide Consistent Design */}
+          return (
+          <div className="w-full bg-white space-y-0">
+            <TableTabs
+              activeTab={companyActiveTab}
+              onChange={(v) => {
+                setCompanyActiveTab(v);
+                setSelectedWorkerIds([]);
+                setTabSearchQuery("");
+                setActiveFilters({});
+              }}
+              tabs={[
+                {
+                  key: "workers",
+                  label: "Workers",
+                  count: companyFullData?.data?.workers?.length ?? selectedCompanyWorkersCount,
+                },
+                {
+                  key: "subscriptions",
+                  label: "Subscriptions & Fees",
+                },
+              ]}
+            />
+
+            {/* Contextual Bulk Action Bar or StudioFilterBar */}
+            {companyActiveTab === "workers" && selectedWorkerIds.length > 0 ? (
+              <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setSelectedWorkerIds([])}
+                    className="p-1 hover:bg-slate-200 rounded-full text-slate-500 transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  <span className="text-xs font-semibold text-slate-700 font-sans">
+                    {selectedWorkerIds.length} selected
+                  </span>
+                </div>
+
+                <Button
+                  size="sm"
+                  onClick={
+                    allSelectedPaid
+                      ? () => openPrintCards(selectedWorkerIds)
+                      : () => requestCards(selectedWorkerIds, true)
+                  }
+                  disabled={isGeneratingCards}
+                  className="h-7 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded font-medium flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isGeneratingCards ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <CreditCard className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {allSelectedPaid ? "Get Business Cards" : "Generate Business Cards"} ({selectedWorkerIds.length})
+                  </span>
+                </Button>
+              </div>
+            ) : (
               <StudioFilterBar
                 categories={
                   companyActiveTab === "workers"
                     ? companyWorkerCategories
-                    : companyActiveTab === "employers"
-                      ? companyEmployerCategories
-                      : subscriptionCategories
+                    : subscriptionCategories
                 }
                 activeFilters={activeFilters}
                 onFilterSelect={handleFilterSelect}
                 onRemoveFilter={handleRemoveFilter}
                 searchTerm={tabSearchQuery}
+                searchPlaceholder={
+                  companyActiveTab === "workers"
+                    ? "Search in Workers..."
+                    : "Search in Subscriptions & Fees..."
+                }
                 onSearchChange={(val) => setTabSearchQuery(val)}
                 onClearAll={handleClearAllFilters}
               />
+            )}
 
-              {/* TAB 1: WORKERS TAB */}
-              <TabsContent value="workers" className="mt-2">
-                {isLoadingCompanyDetails ? (
-                  <div className="p-6 space-y-3">
-                    <Skeleton className="h-8 w-full" />
-                    {[...Array(3)].map((_, i) => (
-                      <Skeleton key={i} className="h-10 w-full" />
-                    ))}
-                  </div>
-                ) : !companyFullData?.data?.workers || companyFullData.data.workers.length === 0 ? (
-                  <CharacterIllustration
-                    type="workers"
-                    title="No Workers Associated"
-                    description="No registered workers under this company."
-                  />
-                ) : (
-                  <Table>
+            {/* TAB 1: WORKERS TAB (Matched with User Management Drivers Table) */}
+            <div className={companyActiveTab === "workers" ? "block mt-2" : "hidden"}>
+              {isLoadingCompanyDetails ? (
+                <div className="p-6 space-y-3">
+                  <Skeleton className="h-8 w-full" />
+                  {[...Array(3)].map((_, i) => (
+                    <Skeleton key={i} className="h-10 w-full" />
+                  ))}
+                </div>
+              ) : filteredWorkers.length === 0 ? (
+                <CharacterIllustration
+                  type="workers"
+                  title="No Workers Associated"
+                  description="No registered workers under this company."
+                />
+              ) : (
+                <div className="overflow-x-auto w-full">
+                  <Table className="w-full min-w-[750px] border-collapse">
                     <TableHeader className="bg-transparent border-b border-slate-200">
                       <TableRow className="hover:bg-transparent border-b border-slate-200">
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Worker Name</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Email</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Phone</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Job Title / Specialty</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Availability</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Status</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3 text-right">Actions</TableHead>
+                        <TableHead className="w-10 pl-2">
+                          <Checkbox
+                            checked={filteredWorkers.length > 0 && filteredWorkers.every((w: any) => selectedWorkerIds.includes(Number(w.id)))}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedWorkerIds(filteredWorkers.map((w: any) => Number(w.id)));
+                              } else {
+                                setSelectedWorkerIds([]);
+                              }
+                            }}
+                            className="border-slate-400 rounded-[3px]"
+                          />
+                        </TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Driver</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Email</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Contact</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Company</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Card Generated</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Status</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Verified</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans">Location</TableHead>
+                        <TableHead className="text-xs font-semibold text-slate-900 font-sans text-right pr-2">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {companyFullData.data.workers
-                        .filter((w: any) => {
-                          const matchesSearch =
-                            !tabSearchQuery ||
-                            (w.user?.name || "").toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
-                            (w.job_title || "").toLowerCase().includes(tabSearchQuery.toLowerCase());
-                          const matchesStatus =
-                            !activeFilters.status ||
-                            activeFilters.status === "all" ||
-                            (w.availability_status || "").toLowerCase() === activeFilters.status.toLowerCase();
-                          return matchesSearch && matchesStatus;
-                        })
-                        .map((w: any) => (
-                          <TableRow key={w.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900">
+                      {filteredWorkers.map((w: any) => {
+                        const workerId = Number(w.id);
+                        const isSelected = selectedWorkerIds.includes(workerId);
+                        const isPaid = isDriverCardPaid(w);
+                        return (
+                          <TableRow
+                            key={workerId}
+                            className={`border-b border-slate-200 hover:bg-slate-50 transition-colors ${isSelected ? "bg-blue-50/50" : ""}`}
+                          >
+                            <TableCell className="pl-2">
+                              <Checkbox
+                                checked={isSelected}
+                                onCheckedChange={() =>
+                                  setSelectedWorkerIds((prev) =>
+                                    prev.includes(workerId)
+                                      ? prev.filter((item) => item !== workerId)
+                                      : [...prev, workerId]
+                                  )
+                                }
+                                className="border-slate-400 rounded-[3px]"
+                              />
+                            </TableCell>
+                            <TableCell className="py-3">
                               <div className="flex items-center gap-3">
-                                <Avatar className="w-7 h-7">
-                                  {w.user?.profile_photo ? (
-                                    <AvatarImage src={w.user.profile_photo} alt={w.user?.name || "Worker"} className="object-cover" />
-                                  ) : null}
-                                  <AvatarFallback className="bg-slate-100 text-slate-700 text-xs font-bold">
-                                    {w.user?.name ? w.user.name.charAt(0).toUpperCase() : "W"}
+                                <Avatar className="h-8 w-8 border border-slate-200">
+                                  <AvatarImage src={w.user?.profile_photo || undefined} />
+                                  <AvatarFallback className="p-0 bg-transparent border-none">
+                                    <DefaultAvatarSVG className="w-full h-full" />
                                   </AvatarFallback>
                                 </Avatar>
-                                <span>{w.user?.name || "Worker"}</span>
+                                <p className="text-xs font-semibold text-slate-900 font-sans">
+                                  {w.user?.name || "Driver"}
+                                </p>
                               </div>
                             </TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900 font-sans">{w.user?.email || "N/A"}</TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900 font-sans">{w.user?.phone || "N/A"}</TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900 font-sans">{w.job_title || (Array.isArray(w.professions) ? w.professions.join(', ') : w.professions) || "Worker"}</TableCell>
-                            <TableCell className="py-3 text-xs">
-                              <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize">
-                                {w.availability_status || "available"}
+                            <TableCell className="py-3">
+                              <p className="text-xs font-normal text-slate-700 font-sans">{w.user?.email || "—"}</p>
+                            </TableCell>
+                            <TableCell className="py-3">
+                              <p className="text-xs font-normal text-slate-700 font-sans">{w.user?.phone || "—"}</p>
+                            </TableCell>
+                            <TableCell className="py-3">
+                              <span className="text-xs font-normal text-slate-700 font-sans">
+                                {selectedCompanyName || companyFullData?.data?.company?.company_name || "—"}
                               </span>
                             </TableCell>
-                            <TableCell className="py-3 text-xs">
+                            <TableCell className="py-3 whitespace-nowrap">
+                              {isPaid ? (
+                                <div className="text-xs font-sans">
+                                  <div className="font-medium text-slate-800">Yes</div>
+                                  <div className="text-[11px] text-slate-500">
+                                    Valid: {formatCardValidityRange(w.card_paid_at, w.updated_at || w.created_at)}
+                                  </div>
+                                </div>
+                              ) : (
+                                <span className="text-xs font-normal text-slate-700 font-sans">No</span>
+                              )}
+                            </TableCell>
+                            <TableCell className="py-3">
                               <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize">
                                 {w.user?.status || "active"}
                               </span>
                             </TableCell>
-                            <TableCell className="py-3 pr-2 text-right">
+                            <TableCell className="py-3">
+                              {w.user?.is_verified ? (
+                                <div className="flex items-center gap-1 text-slate-900 font-semibold text-xs font-sans">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-slate-700" />
+                                  <span>{t("admin.userManagement.verified_yes")}</span>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1 text-slate-500 font-semibold text-xs font-sans">
+                                  <XCircle className="w-3.5 h-3.5 text-slate-400" />
+                                  <span>{t("admin.userManagement.verified_no")}</span>
+                                </div>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-xs text-slate-900 font-semibold font-sans py-3">
+                              {w.user?.district || "N/A"}
+                            </TableCell>
+                            <TableCell className="text-right pr-2 py-3">
                               <CustomDropdown
                                 widthClass="w-44"
                                 trigger={
@@ -804,175 +960,71 @@ const CompanyManagement = () => {
                                 }
                                 items={[
                                   {
-                                    label: "View Details",
-                                    onClick: () =>
-                                      setModalItem({
-                                        title: w.user?.name || "Worker Details",
-                                        type: "worker",
-                                        details: w,
-                                      }),
-                                  },
-                                  {
-                                    label: "Logs",
+                                    label: isPaid ? "Get Card" : "Generate Card",
                                     onClick: () => {
-                                      const uId = w.user_id || w.user?.id || w.id;
-                                      window.open(`/user-logs?user_id=${uId}`, "_blank");
+                                      if (isPaid) {
+                                        openPrintCards([workerId]);
+                                      } else {
+                                        requestCards([workerId], false);
+                                      }
                                     },
                                   },
                                 ]}
                               />
                             </TableCell>
                           </TableRow>
-                        ))}
+                        );
+                      })}
                     </TableBody>
                   </Table>
-                )}
-              </TabsContent>
+                </div>
+              )}
+            </div>
 
-              {/* TAB 2: EMPLOYERS TAB */}
-              <TabsContent value="employers" className="mt-2">
-                {isLoadingCompanyDetails ? (
-                  <div className="p-6 space-y-3">
-                    <Skeleton className="h-8 w-full" />
-                    {[...Array(3)].map((_, i) => (
-                      <Skeleton key={i} className="h-10 w-full" />
-                    ))}
-                  </div>
-                ) : !companyFullData?.data?.employers || companyFullData.data.employers.length === 0 ? (
-                  <CharacterIllustration
-                    type="users"
-                    title="No Employer Partnerships Yet"
-                    description="No employers have purchased or requested workers from this company yet."
-                  />
-                ) : (
-                  <Table>
-                    <TableHeader className="bg-transparent border-b border-slate-200">
-                      <TableRow className="hover:bg-transparent border-b border-slate-200">
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Partner Employer</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Contact Email</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Phone</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Worker Requested</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Placement Fee / Salary</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Partnership Status</TableHead>
-                        <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3 text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {companyFullData.data.employers
-                        .filter((emp: any) => {
-                          const matchesSearch =
-                            !tabSearchQuery ||
-                            (emp.name || "").toLowerCase().includes(tabSearchQuery.toLowerCase());
-                          const matchesStatus =
-                            !activeFilters.status ||
-                            activeFilters.status === "all" ||
-                            (emp.status || "").toLowerCase().includes(activeFilters.status.toLowerCase());
-                          return matchesSearch && matchesStatus;
-                        })
-                        .map((emp: any, index: number) => (
-                          <TableRow key={index} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900">
-                              <div className="flex items-center gap-3">
-                                <Avatar className="w-7 h-7">
-                                  {emp.profile_photo ? (
-                                    <AvatarImage src={emp.profile_photo} alt={emp.name || "Employer"} className="object-cover" />
-                                  ) : null}
-                                  <AvatarFallback className="bg-slate-100 text-slate-700 text-xs font-bold">
-                                    {emp.name ? emp.name.charAt(0).toUpperCase() : "E"}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span>{emp.name}</span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900 font-sans">{emp.email}</TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900 font-sans">{emp.phone}</TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900 font-sans">{emp.worker_requested}</TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900">
-                              {emp.offered_salary ? `${Number(emp.offered_salary).toLocaleString()} RWF` : "Standard Placement"}
-                            </TableCell>
-                            <TableCell className="py-3 text-xs">
-                              <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize">
-                                {emp.status}
-                              </span>
-                            </TableCell>
-                            <TableCell className="py-3 pr-2 text-right">
-                              <CustomDropdown
-                                widthClass="w-44"
-                                trigger={
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-8 w-8 p-0 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
-                                  >
-                                    <MoreVertical className="w-4 h-4" />
-                                  </Button>
-                                }
-                                items={[
-                                  {
-                                    label: "View Details",
-                                    onClick: () =>
-                                      setModalItem({
-                                        title: emp.name || "Partner Employer",
-                                        type: "employer",
-                                        details: emp,
-                                      }),
-                                  },
-                                  {
-                                    label: "Logs",
-                                    onClick: () => {
-                                      const uId = emp.user_id || emp.id;
-                                      window.open(`/user-logs?user_id=${uId}`, "_blank");
-                                    },
-                                  },
-                                ]}
-                              />
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </TabsContent>
+            {/* TAB 2: SUBSCRIPTIONS TAB */}
+            <div className={companyActiveTab === "subscriptions" ? "block mt-2" : "hidden"}>
+              {isLoadingCompanyDetails ? (
+                <div className="p-6 space-y-3">
+                  <Skeleton className="h-8 w-full" />
+                  {[...Array(3)].map((_, i) => (
+                    <Skeleton key={i} className="h-10 w-full" />
+                  ))}
+                </div>
+              ) : (() => {
+                const filteredRows = companyTxnRows.filter((row: any) => {
+                  const matchesSearch =
+                    !tabSearchQuery ||
+                    row.invoiceNo.toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
+                    row.item.toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
+                    (row.paidByName || "").toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
+                    (row.paidForLabel || "").toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
+                    row.paymentChannel.toLowerCase().includes(tabSearchQuery.toLowerCase());
+                  const matchesStatus =
+                    !activeFilters.status ||
+                    activeFilters.status === "all" ||
+                    row.status.toLowerCase().includes(activeFilters.status.toLowerCase());
+                  return matchesSearch && matchesStatus;
+                });
 
-              {/* TAB 3: SUBSCRIPTIONS TAB */}
-              <TabsContent value="subscriptions" className="mt-2">
-                {isLoadingCompanyDetails ? (
-                  <div className="p-6 space-y-3">
-                    <Skeleton className="h-8 w-full" />
-                    {[...Array(3)].map((_, i) => (
-                      <Skeleton key={i} className="h-10 w-full" />
-                    ))}
-                  </div>
-                ) : (() => {
-                  const filteredRows = companyTxnRows.filter((row: any) => {
-                    const matchesSearch =
-                      !tabSearchQuery ||
-                      row.invoiceNo.toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
-                      row.item.toLowerCase().includes(tabSearchQuery.toLowerCase()) ||
-                      row.paymentChannel.toLowerCase().includes(tabSearchQuery.toLowerCase());
-                    const matchesStatus =
-                      !activeFilters.status ||
-                      activeFilters.status === "all" ||
-                      row.status.toLowerCase().includes(activeFilters.status.toLowerCase());
-                    return matchesSearch && matchesStatus;
-                  });
-
-                  if (filteredRows.length === 0) {
-                    return (
-                      <CharacterIllustration
-                        type="transactions"
-                        title="No Subscriptions or Fees Yet"
-                        description="No payment transactions or fee records found in the database for this company."
-                      />
-                    );
-                  }
-
+                if (filteredRows.length === 0) {
                   return (
-                    <Table>
+                    <CharacterIllustration
+                      type="transactions"
+                      title="No Subscriptions or Fees Yet"
+                      description="No payment transactions or fee records found in the database for this company."
+                    />
+                  );
+                }
+
+                return (
+                  <div className="overflow-x-auto w-full">
+                    <Table className="w-full min-w-[920px] border-collapse">
                       <TableHeader className="bg-transparent border-b border-slate-200">
                         <TableRow className="hover:bg-transparent border-b border-slate-200">
                           <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Invoice / Ref</TableHead>
                           <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Fee Type / Item</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Paid By</TableHead>
+                          <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Paid For</TableHead>
                           <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Amount (RWF)</TableHead>
                           <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Payment Channel</TableHead>
                           <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">Payment Date</TableHead>
@@ -981,58 +1033,88 @@ const CompanyManagement = () => {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {filteredRows.map((row: any, idx: number) => (
-                          <TableRow key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                            <TableCell className="py-3 text-xs font-mono font-semibold text-slate-800">
-                              {row.invoiceNo}
-                            </TableCell>
-                            <TableCell className="py-3 text-xs font-semibold text-slate-900">
-                              {row.item}
-                            </TableCell>
-                            <TableCell className="py-3 text-xs font-bold text-slate-900">
-                              {row.amount}
-                            </TableCell>
-                            <TableCell className="py-3 text-xs text-slate-600 font-normal">{row.paymentChannel}</TableCell>
-                            <TableCell className="py-3 text-xs text-slate-600 font-normal">{row.date}</TableCell>
-                            <TableCell className="py-3 text-xs">
-                              <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize">
-                                {row.status}
-                              </span>
-                            </TableCell>
-                            <TableCell className="py-3 pr-2 text-right">
-                              <CustomDropdown
-                                widthClass="w-48"
-                                trigger={
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-8 w-8 p-0 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
-                                  >
-                                    <MoreVertical className="w-4 h-4" />
-                                  </Button>
-                                }
-                                items={[
-                                  {
-                                    label: "Download Invoice",
-                                    onClick: () => downloadInvoicePDFDirect(row, "Invoice"),
-                                  },
-                                  {
-                                    label: "Download Receipt",
-                                    onClick: () => downloadInvoicePDFDirect(row, "Receipt"),
-                                  },
-                                ]}
-                              />
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                        {filteredRows.map((row: any, idx: number) => {
+                          const roleLabel =
+                            row.paidByRole === "admin"
+                              ? "System Admin"
+                              : row.paidByRole === "company"
+                                ? "Company"
+                                : row.paidByRole || "";
+                          const paidSubline = [roleLabel, row.paidByPhone].filter(Boolean).join(" • ");
+                          const paidForList: string[] = Array.isArray(row.paidForNames) && row.paidForNames.length > 0
+                            ? row.paidForNames
+                            : [row.paidForLabel || selectedCompanyName || "—"];
+
+                          return (
+                            <TableRow key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                              <TableCell className="py-3 text-xs font-mono font-semibold text-slate-800">
+                                {row.invoiceNo}
+                              </TableCell>
+                              <TableCell className="py-3 text-xs font-semibold text-slate-900">
+                                {row.item}
+                              </TableCell>
+                              <TableCell className="py-3 text-xs font-sans">
+                                <div className="font-semibold text-slate-900">{row.paidByName}</div>
+                                {paidSubline && (
+                                  <div className="text-[11px] text-slate-500 capitalize">{paidSubline}</div>
+                                )}
+                              </TableCell>
+                              <TableCell className="py-3 text-xs font-sans max-w-[220px]">
+                                <div className="font-medium text-slate-800 truncate" title={paidForList.join(", ")}>
+                                  {paidForList.length <= 2
+                                    ? paidForList.join(", ")
+                                    : `${paidForList[0]}, ${paidForList[1]} +${paidForList.length - 2} more`}
+                                </div>
+                                {paidForList.length > 1 && (
+                                  <div className="text-[11px] text-slate-500">{paidForList.length} drivers</div>
+                                )}
+                              </TableCell>
+                              <TableCell className="py-3 text-xs font-bold text-slate-900 whitespace-nowrap">
+                                {row.amount}
+                              </TableCell>
+                              <TableCell className="py-3 text-xs text-slate-600 font-normal">{row.paymentChannel}</TableCell>
+                              <TableCell className="py-3 text-xs text-slate-600 font-normal whitespace-nowrap">{row.date}</TableCell>
+                              <TableCell className="py-3 text-xs">
+                                <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded capitalize whitespace-nowrap">
+                                  {row.status}
+                                </span>
+                              </TableCell>
+                              <TableCell className="py-3 pr-2 text-right">
+                                <CustomDropdown
+                                  widthClass="w-48"
+                                  trigger={
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-8 w-8 p-0 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
+                                    >
+                                      <MoreVertical className="w-4 h-4" />
+                                    </Button>
+                                  }
+                                  items={[
+                                    {
+                                      label: "Download Invoice",
+                                      onClick: () => downloadInvoicePDFDirect(row, "Invoice"),
+                                    },
+                                    {
+                                      label: "Download Receipt",
+                                      onClick: () => downloadInvoicePDFDirect(row, "Receipt"),
+                                    },
+                                  ]}
+                                />
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
-                  );
-                })()}
-              </TabsContent>
-            </Tabs>
+                  </div>
+                );
+              })()}
+            </div>
           </div>
-        )}
+        );
+        })()}
 
         {/* ========================================================================= */}
         {/* LEVEL 2: SPECIFIC EMPLOYER DETAIL VIEW - INCIDENT MANAGEMENT STYLE TABS */}
@@ -1067,6 +1149,13 @@ const CompanyManagement = () => {
                 onFilterSelect={handleFilterSelect}
                 onRemoveFilter={handleRemoveFilter}
                 searchTerm={tabSearchQuery}
+                searchPlaceholder={
+                  employerActiveTab === "hired-workers"
+                    ? "Search in Hired Workers..."
+                    : employerActiveTab === "companies"
+                      ? "Search in Companies..."
+                      : "Search in Subscriptions & Fees..."
+                }
                 onSearchChange={(val) => setTabSearchQuery(val)}
                 onClearAll={handleClearAllFilters}
               />
@@ -1595,6 +1684,16 @@ const CompanyManagement = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <CardPaymentModal
+        cardPayment={cardPayment}
+        cardPayPhone={cardPayPhone}
+        onCardPayPhoneChange={setCardPayPhone}
+        cardPayStatus={cardPayStatus}
+        cardPayMessage={cardPayMessage}
+        onClose={closeCardPayment}
+        onPay={handlePayForCards}
+      />
     </div>
   );
 };

@@ -569,6 +569,7 @@ const TransactionHistory = () => {
             setCurrentPage(1);
           }}
           searchTerm={searchTerm}
+          searchPlaceholder="Search in Payments & Ledger..."
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

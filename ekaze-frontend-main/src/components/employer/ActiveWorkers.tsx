@@ -461,6 +461,13 @@ const ActiveWorkers = () => {
             setCurrentPage(1);
           }}
           searchTerm={searchTerm}
+          searchPlaceholder={
+            workerTab === "not_signed"
+              ? "Search in Not Yet Signed..."
+              : workerTab === "hired"
+                ? "Search in Hired..."
+                : "Search in History..."
+          }
           onSearchChange={(val) => {
             setSearchTerm(val);
             setCurrentPage(1);

@@ -46,16 +46,11 @@ import {
   CreditCard,
   Loader2,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useGenerateBusinessCards } from "@/hooks/useWorkerRegistration";
-import { companyApi } from "@/api/companyService";
-import { useToast } from "@/hooks/use-toast";
 import {
   CardPaymentModal,
-  type CardPaymentInfo,
-  type CardPayStatus,
   formatCardValidityRange,
 } from "@/components/common/CardPaymentModal";
+import { useCardPaymentFlow, isDriverCardPaid } from "@/hooks/useCardPaymentFlow";
 
 import { CreateUserFormPage } from "./CreateUserFormPage";
 import { EditUserFormPage } from "./EditUserFormPage";
@@ -133,13 +128,18 @@ const UserManagement = () => {
   const [editingUser, setEditingUser] = useState<UserType | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
   const deleteUserMutation = useDeleteUser();
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const generateCardsMutation = useGenerateBusinessCards();
-  const [cardPayment, setCardPayment] = useState<CardPaymentInfo | null>(null);
-  const [cardPayPhone, setCardPayPhone] = useState("");
-  const [cardPayStatus, setCardPayStatus] = useState<CardPayStatus>("idle");
-  const [cardPayMessage, setCardPayMessage] = useState("");
+  const {
+    cardPayment,
+    closeCardPayment,
+    cardPayPhone,
+    setCardPayPhone,
+    cardPayStatus,
+    cardPayMessage,
+    isGeneratingCards,
+    openPrintCards,
+    requestCards,
+    handlePayForCards,
+  } = useCardPaymentFlow(() => setSelectedUserIds([]));
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
   const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
@@ -284,121 +284,6 @@ const UserManagement = () => {
   const handleToggleSelectUser = (id: number) => {
     setSelectedUserIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const isDriverCardPaid = (u: any) => Boolean(u.card_paid || u.card_paid_at);
-
-  const openPrintCards = (workerIds: number[], message?: string) => {
-    if (!workerIds.length) return;
-    toast({
-      variant: "success",
-      title: "Success!",
-      description: message || `${workerIds.length} card(s) ready.`,
-    });
-    window.open(`/company/workers/print-cards?ids=${workerIds.join(",")}`, "_blank");
-  };
-
-  const requestCards = (workerIds: number[], clearSelection: boolean) => {
-    if (!workerIds.length) return;
-    generateCardsMutation.mutate(workerIds, {
-      onSuccess: (response: any) => {
-        if (response?.requires_payment) {
-          setCardPayStatus("idle");
-          setCardPayMessage("");
-          setCardPayment({
-            workerIds,
-            feePerCard: Number(response.data?.fee_per_card || 0),
-            unpaidCount: Number(response.data?.unpaid_count || workerIds.length),
-            totalAmount: Number(response.data?.total_amount || 0),
-          });
-          return;
-        }
-        if (response?.data?.pdf_url) {
-          queryClient.invalidateQueries({ queryKey: userKeys.all });
-          queryClient.invalidateQueries({ queryKey: ["company-workers"] });
-          openPrintCards(workerIds, response.message);
-          if (clearSelection) setSelectedUserIds([]);
-        } else {
-          toast({ variant: "destructive", title: "Error", description: "Failed to generate cards." });
-        }
-      },
-      onError: (err: any) => {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: err?.response?.data?.message || "Failed to generate business cards.",
-        });
-      },
-    });
-  };
-
-  const pollCardPayment = async (referenceId: string, workerIds: number[]) => {
-    const maxAttempts = 40;
-    for (let i = 0; i < maxAttempts; i++) {
-      await new Promise((r) => setTimeout(r, 3000));
-      try {
-        const res = await companyApi.checkCardPaymentStatus(referenceId);
-        const status = String(res?.payment_status || res?.status || "").toUpperCase();
-        if (status === "SUCCESSFUL") {
-          const gen = await companyApi.generateBusinessCards({ worker_ids: workerIds });
-          setCardPayment(null);
-          setCardPayStatus("idle");
-          setSelectedUserIds([]);
-          queryClient.invalidateQueries({ queryKey: userKeys.all });
-          queryClient.invalidateQueries({ queryKey: ["company-workers"] });
-          if (gen?.data?.pdf_url) openPrintCards(workerIds, "Payment confirmed via MTN MoMo. Cards generated.");
-          return;
-        }
-        if (status === "FAILED") {
-          setCardPayStatus("failed");
-          setCardPayMessage(res?.reason ? `MTN MoMo payment failed: ${res.reason}` : "MTN MoMo payment failed or was rejected.");
-          return;
-        }
-      } catch {
-        // Keep polling on transient errors
-      }
-    }
-    setCardPayStatus("failed");
-    setCardPayMessage("Payment not confirmed in time. If you approved it, try again — paid cards won't be charged twice.");
-  };
-
-  const handlePayForCards = () => {
-    if (!cardPayment) return;
-    const phone = cardPayPhone.replace(/\s+/g, "");
-    if (!/^(\+?250|0)?7[89]\d{7}$/.test(phone)) {
-      setCardPayStatus("failed");
-      setCardPayMessage("Enter a valid MTN Rwanda number (078 / 079).");
-      return;
-    }
-    setCardPayStatus("sending");
-    setCardPayMessage("");
-    generateCardsMutation.mutate(
-      { workerIds: cardPayment.workerIds, payPhone: phone },
-      {
-        onSuccess: (response: any) => {
-          const ref = response?.data?.reference_id;
-          if (response?.payment_pending && ref) {
-            setCardPayStatus("waiting");
-            setCardPayMessage(response.message || "Approve the MTN MoMo prompt on your phone (*182*7*1#).");
-            pollCardPayment(ref, cardPayment.workerIds);
-          } else if (response?.data?.pdf_url) {
-            queryClient.invalidateQueries({ queryKey: userKeys.all });
-            queryClient.invalidateQueries({ queryKey: ["company-workers"] });
-            const ids = cardPayment.workerIds;
-            setCardPayment(null);
-            setSelectedUserIds([]);
-            openPrintCards(ids, response.message);
-          } else {
-            setCardPayStatus("failed");
-            setCardPayMessage(response?.message || "Could not start MTN MoMo payment.");
-          }
-        },
-        onError: (err: any) => {
-          setCardPayStatus("failed");
-          setCardPayMessage(err?.response?.data?.message || "Could not start MTN MoMo payment.");
-        },
-      }
     );
   };
 
@@ -568,6 +453,7 @@ const UserManagement = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
+            searchPlaceholder={activeTab === "companies" ? "Search in Companies..." : "Search in Drivers..."}
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);
@@ -614,10 +500,10 @@ const UserManagement = () => {
                         ? () => openPrintCards(selectedWorkerIds)
                         : () => requestCards(selectedWorkerIds, true)
                     }
-                    disabled={generateCardsMutation.isPending}
+                    disabled={isGeneratingCards}
                     className="h-7 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded font-medium flex items-center gap-1.5 cursor-pointer"
                   >
-                    {generateCardsMutation.isPending ? (
+                    {isGeneratingCards ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <CreditCard className="w-3.5 h-3.5" />
@@ -904,7 +790,7 @@ const UserManagement = () => {
         onCardPayPhoneChange={setCardPayPhone}
         cardPayStatus={cardPayStatus}
         cardPayMessage={cardPayMessage}
-        onClose={() => setCardPayment(null)}
+        onClose={closeCardPayment}
         onPay={handlePayForCards}
       />
     </div>
