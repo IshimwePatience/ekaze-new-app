@@ -405,7 +405,7 @@ const reconcilePendingPayments = async ({ references, maxItems = 15 } = {}) => {
   const where = {
     status: 'pending',
     payment_method: 'mtn_momo',
-    type: { [Op.ne]: 'withdrawal' },
+    type: { [Op.notIn]: ['withdrawal', 'salary_payment'] },
   };
 
   if (Array.isArray(references) && references.length > 0) {

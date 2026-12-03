@@ -653,7 +653,13 @@ trend: (statistics?.by_status.escalated || 0) > 0 ? "down" : "up",
         {/* Content View: Geo Map or Incident Table */}
         <div className="py-2">
           {activeTab === "map" ? (
-            <IncidentGeoMap incidents={filteredIncidents} />
+            <IncidentGeoMap
+              incidents={filteredIncidents}
+              onSelectIncident={(incidentId) => {
+                setSelectedIncidentId(incidentId);
+                setIsDetailsModalOpen(true);
+              }}
+            />
           ) : (
             <>
               <IncidentsTable incidents={paginatedIncidents} loading={isLoadingIncidents} />
