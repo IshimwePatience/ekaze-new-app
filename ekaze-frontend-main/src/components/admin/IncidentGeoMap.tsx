@@ -1,5 +1,5 @@
 import { useEffect, useRef, useMemo, useState, useCallback } from "react";
-import { AlertTriangle, ZoomIn, ZoomOut, Maximize2, Minimize2, Search, LocateFixed, BarChart3, X } from "lucide-react";
+import { ZoomIn, ZoomOut, Maximize2, Minimize2, Search, LocateFixed, BarChart3, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/reallogo.png";
 
@@ -614,12 +614,6 @@ export default function IncidentGeoMap({ incidents, onSelectIncident }: Incident
       {/* Top Locations Hub Header Bar */}
       <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-6 h-6 rounded-full bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
-              <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none" />
-            </svg>
-          </div>
           <h3 className="text-[13px] font-semibold text-slate-900 truncate">
             {isSupervisor ? "District Incident Locations Hub" : "Ekaze Incident Locations Hub"}
           </h3>
@@ -887,18 +881,6 @@ export default function IncidentGeoMap({ incidents, onSelectIncident }: Incident
           </div>
         </div>
       </div>
-
-      {/* Zero coordinates notice */}
-      {totalMappable === 0 && (
-        <div className="px-4 py-2 bg-orange-50 border-t border-orange-200 flex items-center gap-2 shrink-0">
-          <AlertTriangle className="w-3.5 h-3.5 text-orange-600 shrink-0" />
-          <p className="text-[11px] text-orange-700">
-            {isSupervisor
-              ? `No district incidents have location coordinates. Make sure sector is set when creating incidents in ${supervisorDistrict || "the"} district.`
-              : "No incidents have location coordinates. Make sure province, district, or sector is set when creating incidents."}
-          </p>
-        </div>
-      )}
     </div>
   );
 }
