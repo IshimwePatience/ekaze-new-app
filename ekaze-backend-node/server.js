@@ -100,6 +100,23 @@ const startServer = async () => {
       } catch (cronErr) {
         console.warn('Salary notification background scheduler warning:', cronErr.message);
       }
+
+      // Background MTN MoMo reconciliation for pending transactions so payments never stay stuck pending
+      try {
+        const { reconcilePendingPayments } = require('./services/paymentService');
+        setTimeout(() => {
+          reconcilePendingPayments({ maxItems: 25 }).catch((err) =>
+            console.warn('Initial MoMo reconciliation warning:', err.message)
+          );
+        }, 5000);
+        setInterval(() => {
+          reconcilePendingPayments({ maxItems: 25 }).catch((err) =>
+            console.warn('Periodic MoMo reconciliation warning:', err.message)
+          );
+        }, 60 * 1000);
+      } catch (momoCronErr) {
+        console.warn('MoMo reconciliation scheduler warning:', momoCronErr.message);
+      }
     });
   } catch (error) {
     console.error('❌ Unable to connect to the database:', error.message);

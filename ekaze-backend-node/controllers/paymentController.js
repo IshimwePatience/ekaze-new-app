@@ -105,6 +105,48 @@ const getStatus = async (req, res, next) => {
   }
 };
 
+// Admin confirms a pending transaction as paid (unlocks cards/service even if MoMo callback/poll was missed)
+const confirmPendingPayment = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Admin access required.' });
+    }
+    const { referenceId } = req.params;
+    const tx = await Transaction.findOne({ where: { reference_id: referenceId } });
+    if (!tx) {
+      return res.status(404).json({ success: false, message: 'Transaction not found.' });
+    }
+
+    const settled = await processFundMovement({
+      referenceId,
+      companyId: tx.metadata?.company_id,
+      amount: tx.amount,
+      type: tx.type
+    });
+
+    const refreshed = await Transaction.findOne({ where: { reference_id: referenceId } });
+    if (refreshed) {
+      refreshed.metadata = {
+        ...(refreshed.metadata || {}),
+        confirmed_by_admin: req.user.id,
+        confirmed_at: new Date().toISOString()
+      };
+      await refreshed.save().catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: settled.already_processed
+        ? 'Transaction was already marked as paid.'
+        : 'Transaction confirmed as paid and associated cards unlocked.',
+      payment_status: 'SUCCESSFUL',
+      transaction: refreshed || settled.transaction
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Get transaction list
 const getTransactions = async (req, res, next) => {
   try {
@@ -125,5 +167,6 @@ module.exports = {
   payout,
   callback,
   getStatus,
+  confirmPendingPayment,
   getTransactions
 };

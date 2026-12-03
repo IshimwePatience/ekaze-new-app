@@ -14,6 +14,10 @@ import {
   formatCardValidityRange,
 } from "@/components/common/CardPaymentModal";
 import { useCardPaymentFlow, isDriverCardPaid } from "@/hooks/useCardPaymentFlow";
+import { useQueryClient } from "@tanstack/react-query";
+import { companyApi } from "@/api/companyService";
+import { useToast } from "@/hooks/use-toast";
+import { userKeys } from "@/hooks/useUsers";
 import {
   Dialog,
   DialogContent,
@@ -134,6 +138,64 @@ const CompanyManagement = () => {
     requestCards,
     handlePayForCards,
   } = useCardPaymentFlow(() => setSelectedWorkerIds([]));
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const invalidatePaymentViews = () => {
+    queryClient.invalidateQueries({ queryKey: ["company-full-details"] });
+    queryClient.invalidateQueries({ queryKey: ["company-workers"] });
+    queryClient.invalidateQueries({ queryKey: userKeys.all });
+  };
+
+  const handleVerifyPendingPayment = async (referenceId: string) => {
+    try {
+      const res = await companyApi.checkCardPaymentStatus(referenceId);
+      const status = String(res?.payment_status || res?.status || "").toUpperCase();
+      invalidatePaymentViews();
+      if (status === "SUCCESSFUL") {
+        toast({
+          variant: "success",
+          title: "Payment Confirmed",
+          description: "Verified via MTN MoMo. Status updated to Paid & Verified and card unlocked.",
+        });
+      } else if (status === "FAILED") {
+        toast({
+          variant: "destructive",
+          title: "Payment Failed",
+          description: res?.reason || "MTN MoMo confirmed this payment failed and removed it from pending.",
+        });
+      } else {
+        toast({
+          title: "Still Pending on MTN MoMo",
+          description: res?.reason || "If the payer received a MoMo debit SMS, use Confirm as Paid.",
+        });
+      }
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Verification Failed",
+        description: err?.response?.data?.message || "Could not check MTN MoMo status right now.",
+      });
+    }
+  };
+
+  const handleConfirmPendingPayment = async (referenceId: string) => {
+    try {
+      const res = await companyApi.confirmAdminPayment(referenceId);
+      invalidatePaymentViews();
+      toast({
+        variant: "success",
+        title: "Marked as Paid",
+        description: res?.message || "Transaction confirmed as paid and driver card(s) unlocked.",
+      });
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Confirmation Failed",
+        description: err?.response?.data?.message || "Could not confirm payment.",
+      });
+    }
+  };
 
   const [selectedInvoice, setSelectedInvoice] = useState<{
     invoiceNo: string;
@@ -436,7 +498,8 @@ const CompanyManagement = () => {
       })
       : "N/A";
 
-    const displayStatus = txn.status === "successful" ? "Paid & Verified" : (txn.status || "Pending");
+    const rawStatus = String(txn.status || "").toLowerCase();
+    const displayStatus = rawStatus === "successful" ? "Paid & Verified" : (txn.status || "Pending");
 
     const paidForNames: string[] = Array.isArray(txn.paid_for_names)
       ? txn.paid_for_names
@@ -461,6 +524,7 @@ const CompanyManagement = () => {
       paymentChannel: channel,
       date: formattedDate,
       status: displayStatus,
+      rawStatus,
       clientName: clientName,
       clientType: clientType,
       rawAmount: Number(txn.amount || 0),
@@ -468,10 +532,26 @@ const CompanyManagement = () => {
   };
 
   const companyTxnRows = Array.isArray(companyFullData?.data?.transactions)
-    ? companyFullData.data.transactions.map((txn: any) =>
-      formatTxnRow(txn, selectedCompanyName || "Company", "Company")
-    )
+    ? companyFullData.data.transactions
+        .map((txn: any) => formatTxnRow(txn, selectedCompanyName || "Company", "Company"))
+        .filter((row: any) => row.rawStatus !== "failed")
     : [];
+
+  const summarizePaidRows = (rows: any[]) => {
+    const successfulRows = rows.filter((r) => r.rawStatus === "successful");
+    const peopleCount = successfulRows.reduce(
+      (sum, r) => sum + (Array.isArray(r.paidForNames) && r.paidForNames.length > 0 ? r.paidForNames.length : 1),
+      0
+    );
+    const totalAmount = successfulRows.reduce((sum, r) => sum + (Number(r.rawAmount) || 0), 0);
+    return {
+      peopleCount,
+      totalAmount,
+      paymentCount: successfulRows.length,
+    };
+  };
+
+  const companySubSummary = summarizePaidRows(companyTxnRows);
 
   const employerTxnRows = Array.isArray(employerFullData?.data?.transactions)
     ? employerFullData.data.transactions.map((txn: any) =>
@@ -762,6 +842,10 @@ const CompanyManagement = () => {
                 {
                   key: "subscriptions",
                   label: "Subscriptions & Fees",
+                  count:
+                    companySubSummary.peopleCount > 0 || companySubSummary.totalAmount > 0
+                      ? `${companySubSummary.peopleCount} • ${companySubSummary.totalAmount.toLocaleString()} RWF`
+                      : 0,
                 },
               ]}
             />
@@ -1016,8 +1100,24 @@ const CompanyManagement = () => {
                   );
                 }
 
+                const filteredSummary = summarizePaidRows(filteredRows);
+
                 return (
                   <div className="overflow-x-auto w-full">
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 px-1 border-b border-slate-200 bg-slate-50/70 text-xs font-sans">
+                      <div className="flex items-center gap-2 text-slate-600">
+                        <span>Paid Count:</span>
+                        <span className="font-bold text-slate-900">
+                          {filteredSummary.peopleCount} {filteredSummary.peopleCount === 1 ? "person" : "people"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-slate-600">
+                        <span>Total Paid:</span>
+                        <span className="font-bold text-slate-900">
+                          {filteredSummary.totalAmount.toLocaleString()} RWF
+                        </span>
+                      </div>
+                    </div>
                     <Table className="w-full min-w-[920px] border-collapse">
                       <TableHeader className="bg-transparent border-b border-slate-200">
                         <TableRow className="hover:bg-transparent border-b border-slate-200">
@@ -1092,6 +1192,19 @@ const CompanyManagement = () => {
                                     </Button>
                                   }
                                   items={[
+                                    ...(row.rawStatus === "pending"
+                                      ? [
+                                          {
+                                            label: "Verify MoMo Status",
+                                            onClick: () => handleVerifyPendingPayment(row.transactionRef),
+                                          },
+                                          {
+                                            label: "Confirm as Paid",
+                                            onClick: () => handleConfirmPendingPayment(row.transactionRef),
+                                          },
+                                          "separator" as const,
+                                        ]
+                                      : []),
                                     {
                                       label: "Download Invoice",
                                       onClick: () => downloadInvoicePDFDirect(row, "Invoice"),

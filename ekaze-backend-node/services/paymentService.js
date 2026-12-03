@@ -46,6 +46,11 @@ const initiatePayment = async ({ userId, type, amount, phoneNumber, metadata }) 
     };
   }
 
+  const watchers = activeMomoWatchers;
+  if (result.success && !watchers.has(referenceId)) {
+    scheduleMomoWatch(referenceId);
+  }
+
   return {
     success: true,
     referenceId: transaction.reference_id,
@@ -278,53 +283,164 @@ const processFundMovement = async ({ referenceId, companyId, amount, type }) => 
   }
 };
 
-// 4. Check Status via MTN MoMo API
+const activeMomoWatchers = new Set();
+const inFlightStatusChecks = new Map();
+
+// Keep watching an active MTN MoMo Request-to-Pay in the background on the server
+// so closing the browser tab or taking >2 minutes to confirm PIN never leaves a paid tx pending.
+const scheduleMomoWatch = (referenceId) => {
+  if (!referenceId || activeMomoWatchers.has(referenceId)) return;
+  activeMomoWatchers.add(referenceId);
+
+  let attempt = 0;
+  const maxAttempts = 96; // ~30 minutes adaptive polling
+
+  const runCheck = async () => {
+    attempt += 1;
+    try {
+      const res = await checkPaymentStatus(referenceId);
+      if (res.payment_status === 'SUCCESSFUL' || res.payment_status === 'FAILED') {
+        activeMomoWatchers.delete(referenceId);
+        return;
+      }
+    } catch {
+      // Keep watching on transient error
+    }
+
+    if (attempt >= maxAttempts) {
+      activeMomoWatchers.delete(referenceId);
+      return;
+    }
+
+    const delayMs = attempt <= 24 ? 5000 : attempt <= 56 ? 15000 : 30000;
+    const timer = setTimeout(runCheck, delayMs);
+    if (typeof timer.unref === 'function') timer.unref();
+  };
+
+  const initialTimer = setTimeout(runCheck, 5000);
+  if (typeof initialTimer.unref === 'function') initialTimer.unref();
+};
+
+// 4. Check Status via MTN MoMo API (deduplicated per referenceId)
 const checkPaymentStatus = async (referenceId) => {
-  const transaction = await Transaction.findOne({ where: { reference_id: referenceId } });
-  if (!transaction) {
-    throw new Error('Transaction not found');
+  if (inFlightStatusChecks.has(referenceId)) {
+    return inFlightStatusChecks.get(referenceId);
   }
 
-  // If already successful, return immediately
-  if (transaction.status === 'successful') {
+  const run = (async () => {
+    const transaction = await Transaction.findOne({ where: { reference_id: referenceId } });
+    if (!transaction) {
+      throw new Error('Transaction not found');
+    }
+
+    // If already successful, return immediately (and ensure card_paid wasn't missed)
+    if (transaction.status === 'successful') {
+      if (transaction.type === 'card_payment' && Array.isArray(transaction.metadata?.worker_ids) && transaction.metadata.worker_ids.length) {
+        const { Worker } = require('../models');
+        await Worker.update(
+          { card_paid: true, card_paid_at: transaction.updated_at || transaction.created_at || new Date() },
+          { where: { id: transaction.metadata.worker_ids, card_paid: false } }
+        ).catch(() => {});
+      }
+      return {
+        success: true,
+        payment_status: 'SUCCESSFUL',
+        status: 'successful',
+        transaction
+      };
+    }
+
+    if (transaction.status === 'failed') {
+      return {
+        success: true,
+        payment_status: 'FAILED',
+        status: 'failed',
+        reason: transaction.metadata?.reason || transaction.metadata?.failure_reason || null,
+        transaction
+      };
+    }
+
+    // Poll MTN MoMo Collection status
+    const mtnStatus = await mtnMomoService.getPaymentStatus(referenceId);
+
+    if (mtnStatus.status === 'SUCCESSFUL') {
+      await processFundMovement({
+        referenceId,
+        companyId: transaction.metadata?.company_id,
+        amount: transaction.amount,
+        type: transaction.type
+      });
+      transaction.status = 'successful';
+      if (mtnStatus.financialId) {
+        transaction.metadata = { ...(transaction.metadata || {}), financialTransactionId: mtnStatus.financialId };
+      }
+      await transaction.save().catch(() => {});
+    } else if (mtnStatus.status === 'FAILED' && !mtnStatus.temporaryError) {
+      transaction.status = 'failed';
+      transaction.metadata = { ...(transaction.metadata || {}), reason: mtnStatus.reason };
+      await transaction.save().catch(() => {});
+    }
+
     return {
       success: true,
-      payment_status: 'SUCCESSFUL',
-      status: 'successful',
+      payment_status: transaction.status === 'successful' ? 'SUCCESSFUL' : (transaction.status === 'failed' ? 'FAILED' : 'PENDING'),
+      status: transaction.status,
+      reason: mtnStatus.reason,
       transaction
     };
+  })();
+
+  inFlightStatusChecks.set(referenceId, run);
+  try {
+    return await run;
+  } finally {
+    inFlightStatusChecks.delete(referenceId);
   }
+};
 
-  // Poll MTN MoMo Collection status
-  const mtnStatus = await mtnMomoService.getPaymentStatus(referenceId);
-
-  if (mtnStatus.status === 'SUCCESSFUL') {
-    await processFundMovement({
-      referenceId,
-      companyId: transaction.metadata?.company_id,
-      amount: transaction.amount,
-      type: transaction.type
-    });
-    transaction.status = 'successful';
-    await transaction.save().catch(() => {});
-  } else if (mtnStatus.status === 'FAILED') {
-    transaction.status = 'failed';
-    transaction.metadata = { ...transaction.metadata, reason: mtnStatus.reason };
-    await transaction.save().catch(() => {});
-  }
-
-  return {
-    success: true,
-    payment_status: transaction.status === 'successful' ? 'SUCCESSFUL' : (transaction.status === 'failed' ? 'FAILED' : 'PENDING'),
-    status: transaction.status,
-    reason: mtnStatus.reason,
-    transaction
+// Reconcile pending MTN MoMo collection transactions in bulk (background or on-demand)
+const reconcilePendingPayments = async ({ references, maxItems = 15 } = {}) => {
+  const { Op } = require('sequelize');
+  const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const where = {
+    status: 'pending',
+    payment_method: 'mtn_momo',
+    type: { [Op.ne]: 'withdrawal' },
   };
+
+  if (Array.isArray(references) && references.length > 0) {
+    where.reference_id = { [Op.in]: references };
+  } else {
+    where.created_at = { [Op.gte]: cutoff };
+  }
+
+  const pendingTxs = await Transaction.findAll({
+    where,
+    order: [['created_at', 'DESC']],
+    limit: maxItems,
+  }).catch(() => []);
+
+  let settled = 0;
+  let failed = 0;
+
+  for (const tx of pendingTxs) {
+    try {
+      const res = await checkPaymentStatus(tx.reference_id);
+      if (res.payment_status === 'SUCCESSFUL') settled += 1;
+      else if (res.payment_status === 'FAILED') failed += 1;
+    } catch {
+      // Continue reconciling remaining rows
+    }
+  }
+
+  return { checked: pendingTxs.length, settled, failed };
 };
 
 module.exports = {
   initiatePayment,
   initiatePayout,
   processFundMovement,
-  checkPaymentStatus
+  checkPaymentStatus,
+  scheduleMomoWatch,
+  reconcilePendingPayments
 };

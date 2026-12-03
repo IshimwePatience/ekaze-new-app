@@ -73,7 +73,7 @@ export const useCardPaymentFlow = (onClearedSelection?: () => void) => {
   };
 
   const pollCardPayment = async (referenceId: string, workerIds: number[]) => {
-    const maxAttempts = 40;
+    const maxAttempts = 100; // 5 minutes client poll; server also continues watching in background
     for (let i = 0; i < maxAttempts; i++) {
       await new Promise((r) => setTimeout(r, 3000));
       try {

@@ -287,6 +287,11 @@ checkCardPaymentStatus: async (referenceId: string) => {
   return response.data;
 },
 
+confirmAdminPayment: async (referenceId: string) => {
+  const response = await api.post(`/payments/confirm/${referenceId}`);
+  return response.data;
+},
+
 getCompanyFees: async (companyId: number) => {
   const response = await api.get(`/admin/company-fees?company_id=${companyId}`);
   return response.data;

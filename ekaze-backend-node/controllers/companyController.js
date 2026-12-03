@@ -700,8 +700,52 @@ const generateBusinessCards = async (req, res, next) => {
     const rawEnabled = await readSetting('company_payment_enabled');
     const feeEnabled = feePerCard > 0 || !(rawEnabled === 'false' || rawEnabled === '0');
 
-    const unpaidWorkers = workers.filter(w => !w.card_paid);
-    const unpaidIds = unpaidWorkers.map(w => w.id);
+    let unpaidWorkers = workers.filter(w => !w.card_paid);
+    let unpaidIds = unpaidWorkers.map(w => w.id);
+
+    // Reconcile any pending card_payment transactions referencing these unpaid workers first
+    // so an already-paid MoMo prompt is settled instead of triggering a double payment.
+    if (unpaidIds.length > 0) {
+      const pendingCardTxns = await Transaction.findAll({
+        where: { type: 'card_payment', status: 'pending' },
+        order: [['created_at', 'DESC']],
+        limit: 30
+      }).catch(() => []);
+
+      const unpaidSet = new Set(unpaidIds.map(Number));
+      const matchingPending = pendingCardTxns.filter((tx) => {
+        const meta = typeof tx.metadata === 'string'
+          ? (() => { try { return JSON.parse(tx.metadata); } catch { return {}; } })()
+          : (tx.metadata || {});
+        const ids = Array.isArray(meta.worker_ids)
+          ? meta.worker_ids
+          : Array.isArray(meta.requested_worker_ids)
+            ? meta.requested_worker_ids
+            : [];
+        return ids.some((id) => unpaidSet.has(Number(id)));
+      });
+
+      if (matchingPending.length > 0) {
+        let anySettled = false;
+        for (const ptx of matchingPending.slice(0, 10)) {
+          const checkRes = await paymentService.checkPaymentStatus(ptx.reference_id).catch(() => null);
+          if (checkRes?.payment_status === 'SUCCESSFUL') anySettled = true;
+        }
+        if (anySettled) {
+          const reloadedWorkers = await Worker.findAll({
+            where: { id: workerIds },
+            include: [
+              { model: User, as: 'user' },
+              { model: Company, as: 'company' }
+            ]
+          });
+          workers.splice(0, workers.length, ...reloadedWorkers);
+          unpaidWorkers = workers.filter(w => !w.card_paid);
+          unpaidIds = unpaidWorkers.map(w => w.id);
+        }
+      }
+    }
+
     const totalAmount = feePerCard * unpaidIds.length;
 
     if (unpaidIds.length > 0 && feeEnabled && totalAmount > 0) {
@@ -1145,6 +1189,35 @@ const getCompanyFullDetails = async (req, res, next) => {
         mergedTxnsMap.set(t.id, t);
       }
     });
+
+    // Live-sync any pending MTN MoMo transactions for this company before returning details
+    const pendingMomoRefs = Array.from(mergedTxnsMap.values())
+      .filter((t) => t.status === 'pending' && t.payment_method === 'mtn_momo' && t.reference_id)
+      .map((t) => t.reference_id);
+
+    if (pendingMomoRefs.length > 0) {
+      const syncResult = await Promise.race([
+        paymentService.reconcilePendingPayments({ references: pendingMomoRefs, maxItems: 10 }),
+        new Promise((resolve) => setTimeout(() => resolve({ settled: 0, failed: 0 }), 3500)),
+      ]).catch(() => ({ settled: 0, failed: 0 }));
+
+      if (syncResult && (syncResult.settled > 0 || syncResult.failed > 0)) {
+        const refreshedTxns = await Transaction.findAll({
+          where: { reference_id: pendingMomoRefs },
+        }).catch(() => []);
+        refreshedTxns.forEach((rt) => mergedTxnsMap.set(rt.id, rt));
+
+        if (syncResult.settled > 0) {
+          const refreshedWorkers = await Worker.findAll({
+            where: { company_id: id },
+            include: [{ model: User, as: 'user', attributes: ['id', 'name', 'email', 'phone', 'status', 'is_verified', 'created_at', 'updated_at', 'district', 'gender', 'profile_photo'] }]
+          }).catch(() => []);
+          if (refreshedWorkers.length > 0) {
+            workers.splice(0, workers.length, ...refreshedWorkers);
+          }
+        }
+      }
+    }
 
     const rawTransactions = Array.from(mergedTxnsMap.values()).sort(
       (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()

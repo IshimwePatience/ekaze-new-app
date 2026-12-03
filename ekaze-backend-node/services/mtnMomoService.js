@@ -313,12 +313,12 @@ class MtnMomoService {
   /**
    * 3. Check Payment Status via Collection API
    */
-  async getPaymentStatus(referenceId) {
+  async getPaymentStatus(referenceId, retriedAuth = false) {
     const uuidRef = this.ensureUuid(referenceId);
     const token = await this.getCollectionToken();
 
     if (!token) {
-      return { status: 'PENDING', reason: 'Waiting for MoMo gateway authorization' };
+      return { status: 'PENDING', temporaryError: true, reason: 'Waiting for MoMo gateway authorization' };
     }
 
     try {
@@ -334,15 +334,35 @@ class MtnMomoService {
         }
       );
 
-      const status = response.data?.status || 'PENDING';
+      const rawStatus = String(response.data?.status || 'PENDING').toUpperCase();
+      const status =
+        rawStatus === 'SUCCESSFUL'
+          ? 'SUCCESSFUL'
+          : ['FAILED', 'REJECTED', 'EXPIRED'].includes(rawStatus)
+            ? 'FAILED'
+            : 'PENDING';
+
       return {
-        status: status.toUpperCase(),
+        status,
         financialId: response.data?.financialTransactionId || null,
         reason: response.data?.reason || null
       };
     } catch (error) {
-      if (error.response?.status === 404) {
+      const httpStatus = error.response?.status;
+      if (httpStatus === 401 && !retriedAuth) {
+        this.collectionTokenCache = { token: null, expiresAt: 0 };
+        return this.getPaymentStatus(referenceId, true);
+      }
+      if (httpStatus === 404) {
         return { status: 'PENDING', reason: 'Transaction pending approval on subscriber phone' };
+      }
+      // Never mark failed on transient network/5xx/429 gateway errors
+      if (!httpStatus || httpStatus >= 500 || httpStatus === 429) {
+        return {
+          status: 'PENDING',
+          temporaryError: true,
+          reason: error.response?.data?.message || error.message || 'Temporary MoMo gateway error'
+        };
       }
       return { status: 'FAILED', reason: error.response?.data?.message || error.message };
     }
