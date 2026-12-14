@@ -107,6 +107,7 @@ const UserManagement = () => {
   const [verifiedFilter, setVerifiedFilter] = useState("all");
   const [locationFilter, setLocationFilter] = useState("all");
   const [cardPaidFilter, setCardPaidFilter] = useState("all");
+  const [companyFilter, setCompanyFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
   const [activeTab, setActiveTab] = useState<"companies" | "workers">("companies");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
@@ -155,14 +156,15 @@ const UserManagement = () => {
     is_verified: verifiedFilter === 'true' ? true : verifiedFilter === 'false' ? false : undefined,
     district: locationFilter !== 'all' ? locationFilter : undefined,
     card_paid: activeTab === 'workers' && cardPaidFilter !== 'all' ? cardPaidFilter : undefined,
+    company_id: activeTab === 'workers' && companyFilter !== 'all' ? companyFilter : undefined,
     per_page: perPage,
   });
 
   const { data: statisticsData } = useUserStatistics();
 
-  // Role-based count queries for the two tabs
+  // Role-based count queries for the two tabs (also feeds all companies for Driver filter)
   const { data: companiesData, isLoading: isLoadingCompanies } = useUsersByRole('company', {
-    per_page: 1,
+    per_page: 500,
   });
 
   const { data: workersData, isLoading: isLoadingWorkers } = useUsersByRole('worker', {
@@ -172,6 +174,7 @@ const UserManagement = () => {
   const handleTabChange = (value: "companies" | "workers") => {
     setActiveTab(value);
     setCardPaidFilter("all");
+    setCompanyFilter("all");
     setCurrentPage(1);
     setSelectedUserIds([]);
   };
@@ -508,27 +511,57 @@ const UserManagement = () => {
               ];
 
               if (activeTab === "workers") {
-                baseCategories.splice(1, 0, {
-                  id: "card_paid",
-                  label: "Card Generated",
-                  options: [
-                    { value: "all", label: "All" },
-                    { value: "true", label: "Yes" },
-                    { value: "false", label: "No" },
-                  ],
+                const companyRecords: any[] = Array.isArray(companiesData?.data?.data)
+                  ? companiesData.data.data
+                  : [];
+                const companyOptionsMap = new Map<string, string>();
+                companyRecords.forEach((c: any) => {
+                  const cid = c?.company?.id ?? c?.company_id;
+                  const cname = c?.company?.company_name || c?.name;
+                  if (cid && cname) {
+                    companyOptionsMap.set(String(cid), String(cname));
+                  }
                 });
+                const companyFilterOptions = Array.from(companyOptionsMap.entries())
+                  .map(([value, label]) => ({ value, label }))
+                  .sort((a, b) => a.label.localeCompare(b.label));
+
+                baseCategories.splice(1, 0,
+                  {
+                    id: "company",
+                    label: "Company",
+                    searchable: true,
+                    options: [
+                      { value: "all", label: "All Companies" },
+                      { value: "none", label: "No Company" },
+                      ...companyFilterOptions,
+                    ],
+                  },
+                  {
+                    id: "card_paid",
+                    label: "Card Generated",
+                    options: [
+                      { value: "all", label: "All" },
+                      { value: "true", label: "Yes" },
+                      { value: "false", label: "No" },
+                    ],
+                  }
+                );
               }
 
               return baseCategories;
             })()}
             activeFilters={{
               status: statusFilter,
-              ...(activeTab === "workers" ? { card_paid: cardPaidFilter } : {}),
+              ...(activeTab === "workers"
+                ? { company: companyFilter, card_paid: cardPaidFilter }
+                : {}),
               verified: verifiedFilter,
               location: locationFilter,
             }}
             onFilterChange={(catId, val) => {
               if (catId === "status") setStatusFilter(val);
+              if (catId === "company") setCompanyFilter(val);
               if (catId === "card_paid") setCardPaidFilter(val);
               if (catId === "verified") setVerifiedFilter(val);
               if (catId === "location") setLocationFilter(val);
@@ -543,6 +576,7 @@ const UserManagement = () => {
             onClearAll={() => {
               setSearchTerm("");
               setStatusFilter("all");
+              setCompanyFilter("all");
               setCardPaidFilter("all");
               setVerifiedFilter("all");
               setLocationFilter("all");
@@ -616,18 +650,19 @@ const UserManagement = () => {
             type="users"
             title={t("admin.userManagement.noUsersFound")}
             description={
-              searchTerm || statusFilter !== "all" || verifiedFilter !== "all" || locationFilter !== "all" || cardPaidFilter !== "all"
+              searchTerm || statusFilter !== "all" || verifiedFilter !== "all" || locationFilter !== "all" || cardPaidFilter !== "all" || companyFilter !== "all"
                 ? t("admin.userManagement.noUsersMatch")
                 : t("admin.userManagement.noUsersRegistered")
             }
             action={
-              (searchTerm || statusFilter !== "all" || verifiedFilter !== "all" || locationFilter !== "all" || cardPaidFilter !== "all") ? (
+              (searchTerm || statusFilter !== "all" || verifiedFilter !== "all" || locationFilter !== "all" || cardPaidFilter !== "all" || companyFilter !== "all") ? (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
                     setSearchTerm("");
                     setStatusFilter("all");
+                    setCompanyFilter("all");
                     setCardPaidFilter("all");
                     setVerifiedFilter("all");
                     setLocationFilter("all");

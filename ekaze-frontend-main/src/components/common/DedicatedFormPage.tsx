@@ -38,6 +38,7 @@ export interface DedicatedFormPageProps {
     role?: string;
     onPhotoChange?: (file: File) => void;
     disabled?: boolean;
+    optional?: boolean;
   };
   completionPercentage?: number;
   headerRight?: ReactNode;
@@ -105,13 +106,13 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
       {/* ── Content Container ──── */}
       <div className={`w-full ${hasSteps ? "max-w-6xl" : "max-w-5xl"} mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6`}>
 
-        {/* Subheader: Profile Completion & Cancel */}
+        {/* Subheader: Form Title & Cancel */}
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-sm sm:text-base font-normal text-slate-800 tracking-tight">
+            <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 tracking-tight">
               {title ? `${title}` : `Profile completion: ${completionPercentage}%`}
             </h2>
-            <p className="text-xs text-slate-500 font-normal">
+            <p className="text-xs sm:text-sm text-slate-600 font-normal">
               {subtitle || "All fields with a red asterisk * are mandatory to complete your profile"}
             </p>
           </div>
@@ -120,7 +121,7 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="bg-white hover:bg-[#f2f8fd] active:bg-slate-100 border border-[#d5dbdb] text-slate-700 hover:text-[#0073bb] text-xs sm:text-sm font-medium px-5 py-2 rounded-[6px] shadow-2xs transition-colors cursor-pointer"
+              className="bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-medium px-5 py-2 rounded-lg shadow-2xs transition-colors cursor-pointer"
             >
               {backLabel}
             </button>
@@ -179,12 +180,12 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                       className="flex items-center gap-3.5 text-left group cursor-pointer focus:outline-none"
                     >
                       <span
-                        className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium transition-all shrink-0 ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all shrink-0 ${
                           isCompleted
-                            ? `bg-[#0073bb] text-white ${isActive ? "ring-4 ring-[#0073bb]/20" : ""}`
+                            ? `bg-[#0073bb] text-white ${isActive ? "ring-4 ring-[#0073bb]/15" : ""}`
                             : isActive
-                              ? "border-[1.5px] border-[#0073bb] bg-[#eef6fc] text-[#0073bb]"
-                              : "bg-[#eceff1] text-slate-600 group-hover:bg-slate-200"
+                              ? "border-[1.5px] border-[#0073bb] bg-white text-[#0073bb]"
+                              : "bg-slate-200/80 text-slate-600 group-hover:bg-slate-200"
                         }`}
                       >
                         {isCompleted ? <Check className="w-4 h-4 stroke-[2.5]" /> : i + 1}
@@ -192,10 +193,10 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                       <span
                         className={`text-sm transition-colors ${
                           isActive
-                            ? "text-[#0073bb] font-medium"
+                            ? "text-[#0073bb] font-semibold"
                             : isCompleted
                               ? "text-slate-800 font-medium group-hover:text-[#0073bb]"
-                              : "text-slate-600 font-normal group-hover:text-slate-900"
+                              : "text-slate-700 font-medium group-hover:text-slate-900"
                         }`}
                       >
                         {st.title}
@@ -203,8 +204,8 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                     </button>
 
                     {!isLast && (
-                      <div className="w-9 flex justify-center py-1.5">
-                        <div className={`w-[1.5px] h-10 transition-colors ${isCompleted ? "bg-[#0073bb]/50" : "bg-slate-300"}`} />
+                      <div className="w-8 flex justify-center py-1.5">
+                        <div className={`w-[1px] h-10 transition-colors ${isCompleted ? "bg-[#0073bb]/50" : "bg-slate-200"}`} />
                       </div>
                     )}
                   </div>
@@ -214,7 +215,7 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
           )}
 
           {/* ── Main White Form Card ──── */}
-          <div className={`${hasSteps ? "flex-1 min-w-0" : "w-full"} bg-white rounded-[16px] p-6 sm:p-10 border border-[#d5dbdb] shadow-[0_1px_1px_0_rgba(0,28,36,0.3),0_1px_24px_0_rgba(0,28,36,0.12)] space-y-8`}>
+          <div className={`${hasSteps ? "flex-1 min-w-0" : "w-full"} bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-[0_2px_16px_rgba(15,23,42,0.06)] space-y-8`}>
 
             {/* Centered Avatar Area with Upload Picture Button */}
             {profileAvatar && (
@@ -244,16 +245,16 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
 
                 {/* Upload Picture Button */}
                 {profileAvatar.onPhotoChange && (
-                  <div className="flex flex-col items-start gap-1">
+                  <div className="flex flex-col items-start gap-1.5">
                     {profileAvatar.disabled ? (
-                      <div className="bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-[6px] inline-flex items-center gap-2 cursor-not-allowed select-none">
+                      <div className="bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg inline-flex items-center gap-2 cursor-not-allowed select-none">
                         <Camera className="w-4 h-4 text-slate-400" />
-                        <span>Upload Picture *</span>
+                        <span>{profileAvatar.optional ? "Upload Picture (Optional)" : "Upload Picture *"}</span>
                       </div>
                     ) : (
-                      <label className="bg-[#0073bb] hover:bg-[#005f9e] active:bg-[#004e82] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-[6px] shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-2">
+                      <label className="bg-[#0073bb] hover:bg-[#005f9e] active:bg-[#004e82] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-2">
                         <Camera className="w-4 h-4 text-white" />
-                        <span>Upload Picture *</span>
+                        <span>{profileAvatar.optional ? "Upload Picture (Optional)" : "Upload Picture *"}</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -270,6 +271,10 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                     {profileAvatar.src ? (
                       <span className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
                         <Check className="w-3 h-3 stroke-[3]" /> Photo uploaded
+                      </span>
+                    ) : profileAvatar.optional ? (
+                      <span className="text-[11px] font-normal text-slate-500">
+                        Profile photo optional
                       </span>
                     ) : (
                       <span className="text-[11px] font-normal text-rose-500">
@@ -345,8 +350,8 @@ export const FormSection: React.FC<{
   return (
     <div id={id} className={`space-y-4 text-left scroll-mt-24 ${className}`}>
       {title && (
-        <div className="pb-1 text-left">
-          <h3 className="text-sm sm:text-base font-normal text-slate-800 font-sans text-left">
+        <div className="pb-3 border-b border-slate-100 text-left">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 font-sans text-left">
             {title}
           </h3>
           {subtitle && (
@@ -370,7 +375,7 @@ export const FormField: React.FC<{
 }> = ({ label, required, children, className = "" }) => {
   return (
     <div className={`space-y-1.5 text-left ${className}`}>
-      <label className="block text-xs font-medium text-slate-700 mb-1 font-sans text-left">
+      <label className="block text-[13px] font-semibold text-slate-900 mb-1.5 font-sans text-left">
         {label} {required && <span className="text-red-500 font-bold">*</span>}
       </label>
       {children}
@@ -386,10 +391,10 @@ export const FormStaticField: React.FC<{
 }> = ({ label, value, className = "" }) => {
   return (
     <div className={`space-y-1.5 text-left ${className}`}>
-      <label className="block text-xs font-medium text-slate-700 mb-1 font-sans text-left">
+      <label className="block text-[13px] font-semibold text-slate-900 mb-1.5 font-sans text-left">
         {label}
       </label>
-      <div className="w-full px-3.5 min-h-[44px] h-auto py-2.5 flex items-center rounded-[6px] bg-[#E9ECF0] text-sm font-medium text-slate-800 text-left break-words whitespace-normal leading-relaxed">
+      <div className="w-full px-3.5 min-h-[44px] h-auto py-2.5 flex items-center rounded-lg bg-[#EFF1F3] text-sm font-medium text-slate-800 text-left break-words whitespace-normal leading-relaxed">
         {value || "N/A"}
       </div>
     </div>
@@ -404,7 +409,7 @@ export const FormInput = React.forwardRef<
   return (
     <input
       ref={ref}
-      className={`w-full px-3.5 h-11 rounded-[6px] bg-[#E9ECF0] focus:bg-white focus:ring-2 focus:ring-[#0073bb]/30 focus:border-[#0073bb] text-sm font-normal text-slate-800 placeholder-slate-400 border border-transparent transition-all outline-none text-left ${className}`}
+      className={`w-full px-3.5 h-11 rounded-lg bg-[#EFF1F3] focus:bg-white focus:ring-2 focus:ring-[#0073bb]/30 focus:border-[#0073bb] text-sm font-normal text-slate-800 placeholder-slate-400 border border-transparent transition-all outline-none text-left ${className}`}
       {...props}
     />
   );
@@ -419,7 +424,7 @@ export const FormSelect = React.forwardRef<
   return (
     <select
       ref={ref}
-      className={`w-full px-3.5 h-11 rounded-[6px] bg-[#E9ECF0] focus:bg-white focus:ring-2 focus:ring-[#0073bb]/30 focus:border-[#0073bb] text-sm font-normal text-slate-800 border border-transparent transition-all outline-none cursor-pointer text-left ${className}`}
+      className={`w-full px-3.5 h-11 rounded-lg bg-[#EFF1F3] focus:bg-white focus:ring-2 focus:ring-[#0073bb]/30 focus:border-[#0073bb] text-sm font-normal text-slate-800 border border-transparent transition-all outline-none cursor-pointer text-left ${className}`}
       {...props}
     >
       {children}

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { X, ChevronLeft, RotateCcw } from "lucide-react";
+import { X, ChevronLeft, RotateCcw, Search } from "lucide-react";
 
 export interface FilterOption {
   value: string;
@@ -12,6 +12,7 @@ export interface FilterCategory {
   options: FilterOption[];
   currentValue?: string;
   type?: string;
+  searchable?: boolean;
 }
 
 interface StudioFilterBarProps {
@@ -43,6 +44,8 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+  const [isCategorySearchOpen, setIsCategorySearchOpen] = useState(false);
+  const [categorySearchQuery, setCategorySearchQuery] = useState("");
   const popoverRef = useRef<HTMLDivElement>(null);
 
   const term = (searchTerm ?? searchValue ?? "");
@@ -76,6 +79,8 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
       if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
         setIsOpen(false);
         setActiveCategoryId(null);
+        setIsCategorySearchOpen(false);
+        setCategorySearchQuery("");
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -97,6 +102,8 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
           onClick={() => {
             setIsOpen(!isOpen);
             setActiveCategoryId(null);
+            setIsCategorySearchOpen(false);
+            setCategorySearchQuery("");
           }}
           className="flex items-center gap-2 text-xs font-semibold py-1.5 px-2.5 rounded hover:bg-slate-100 text-slate-700 hover:text-slate-900 transition-colors border border-slate-200"
         >
@@ -146,38 +153,106 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
                 )}
               </div>
             ) : (
-              /* Step 2: Click category -> Show ONLY that sub-menu with BACK button */
+              /* Step 2: Click category -> Show ONLY that sub-menu with BACK button & optional Search */
               <div className="flex flex-col py-0.5 text-xs">
-                <button
-                  onClick={() => setActiveCategoryId(null)}
-                  className="w-full text-left px-3 py-2 text-slate-400 hover:text-white font-semibold border-b border-[#383838] flex items-center gap-1.5 transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4 text-slate-300" />
-                  <span>{selectedCategory?.label}</span>
-                </button>
+                {(() => {
+                  const showSearchToggle =
+                    selectedCategory?.searchable === true ||
+                    (selectedCategory?.searchable !== false &&
+                      (selectedCategory?.options.length ?? 0) > 4);
+                  const filteredOpts = (selectedCategory?.options || []).filter((opt) =>
+                    !categorySearchQuery.trim()
+                      ? true
+                      : opt.label.toLowerCase().includes(categorySearchQuery.trim().toLowerCase())
+                  );
 
-                <div className="max-h-64 overflow-y-auto py-1">
-                  {selectedCategory?.options.map((opt) => {
-                    const isCurrent =
-                      activeMap[selectedCategory.id] === opt.value ||
-                      (!activeMap[selectedCategory.id] && opt.value === "all");
-                    return (
-                      <button
-                        key={opt.value}
-                        onClick={() => {
-                          handleSelect(selectedCategory.id, opt.value);
-                          setIsOpen(false);
-                          setActiveCategoryId(null);
-                        }}
-                        className={`w-full text-left px-4 py-2 hover:bg-[#383838] font-medium flex items-center justify-between transition-colors ${isCurrent ? "text-[#38BDF8] font-bold" : "text-slate-200 hover:text-white"
-                          }`}
-                      >
-                        <span>{opt.label}</span>
-                        {isCurrent && <span className="text-[#38BDF8]">✓</span>}
-                      </button>
-                    );
-                  })}
-                </div>
+                  return (
+                    <>
+                      {isCategorySearchOpen ? (
+                        <div className="w-full px-3 py-2 border-b border-[#383838] flex items-center gap-2">
+                          <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <input
+                            type="text"
+                            autoFocus
+                            value={categorySearchQuery}
+                            onChange={(e) => setCategorySearchQuery(e.target.value)}
+                            placeholder={`Search ${selectedCategory?.label}...`}
+                            className="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none border-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (categorySearchQuery) {
+                                setCategorySearchQuery("");
+                              } else {
+                                setIsCategorySearchOpen(false);
+                              }
+                            }}
+                            className="p-0.5 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="w-full px-3 py-2 text-slate-400 font-semibold border-b border-[#383838] flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveCategoryId(null);
+                              setIsCategorySearchOpen(false);
+                              setCategorySearchQuery("");
+                            }}
+                            className="hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <ChevronLeft className="w-4 h-4 text-slate-300" />
+                            <span>{selectedCategory?.label}</span>
+                          </button>
+                          {showSearchToggle && (
+                            <button
+                              type="button"
+                              onClick={() => setIsCategorySearchOpen(true)}
+                              aria-label={`Search ${selectedCategory?.label}`}
+                              className="p-0.5 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                            >
+                              <Search className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="max-h-64 overflow-y-auto py-1">
+                        {filteredOpts.length === 0 ? (
+                          <div className="px-4 py-2.5 text-slate-400 text-[11px]">
+                            No matching options
+                          </div>
+                        ) : (
+                          filteredOpts.map((opt) => {
+                            const isCurrent =
+                              activeMap[selectedCategory!.id] === opt.value ||
+                              (!activeMap[selectedCategory!.id] && opt.value === "all");
+                            return (
+                              <button
+                                key={opt.value}
+                                onClick={() => {
+                                  handleSelect(selectedCategory!.id, opt.value);
+                                  setIsOpen(false);
+                                  setActiveCategoryId(null);
+                                  setIsCategorySearchOpen(false);
+                                  setCategorySearchQuery("");
+                                }}
+                                className={`w-full text-left px-4 py-2 hover:bg-[#383838] font-medium flex items-center justify-between transition-colors ${isCurrent ? "text-[#38BDF8] font-bold" : "text-slate-200 hover:text-white"
+                                  }`}
+                              >
+                                <span className="truncate pr-2">{opt.label}</span>
+                                {isCurrent && <span className="text-[#38BDF8] shrink-0">✓</span>}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             )}
           </div>

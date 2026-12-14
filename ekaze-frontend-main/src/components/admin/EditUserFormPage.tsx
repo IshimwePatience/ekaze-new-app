@@ -967,7 +967,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
         {/* ── STEP 0: COMPANY INFORMATION ── */}
         {currentStep === 0 && isCompany && (
           <div id="edit-section-company-info" className="space-y-4 text-left animate-in fade-in duration-200 max-w-2xl">
-            <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Company details
             </h3>
 
@@ -1030,7 +1030,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
         {/* ── STEP 0: PERSONAL INFORMATION (NON-COMPANY) ── */}
         {currentStep === 0 && !isCompany && (
           <div id="edit-section-info" className="space-y-4 text-left animate-in fade-in duration-200 max-w-2xl">
-            <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Profile details
             </h3>
 
@@ -1301,7 +1301,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
 
             {/* Location & Jurisdiction */}
             <div className="space-y-4">
-              <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
                 Company Head Office / Location
               </h3>
 
@@ -1387,7 +1387,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
         {/* ── STEP 1: ADDRESS & LOCATION (NON-COMPANY) ── */}
         {currentStep === 1 && !isCompany && (
           <div id="edit-section-location" className="space-y-4 text-left animate-in fade-in duration-200 max-w-2xl">
-            <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Current location details
             </h3>
 
@@ -1488,7 +1488,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 text-left">
                 {/* Left Column: Work Preferences & Skillset */}
                 <div className="space-y-4 text-left">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
                     Work preferences & skillset
                   </h3>
 
@@ -1680,7 +1680,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
 
                 {/* Right Column: Household Duties & Schedule Preferences */}
                 <div className="space-y-4 text-left">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
                     Household duties & schedule preferences
                   </h3>
 
@@ -1777,7 +1777,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 text-left">
                 {/* Left Column: Salary Expectations & Health Insurance */}
                 <div className="space-y-4 text-left">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
                     {formData.work_type === "part_time" || formData.work_type === "partial"
                       ? "Shift rate expectations & health insurance"
                       : "Salary expectations & health insurance"}
@@ -1885,7 +1885,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
 
                 {/* Right Column: Education, Certificates & Emergency Referee */}
                 <div className="space-y-4 text-left">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
                     Qualifications, certificates & emergency referee
                   </h3>
 

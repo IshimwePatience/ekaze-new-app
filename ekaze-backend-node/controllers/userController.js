@@ -10,7 +10,7 @@ const getUsers = async (req, res, next) => {
     const limit = parseInt(req.query.per_page) || 20;
     const offset = (page - 1) * limit;
 
-    const { role, status, is_verified, district, card_paid, search } = req.query;
+    const { role, status, is_verified, district, card_paid, company_id, search } = req.query;
 
     const where = {};
     if (role && role !== 'all') where.role = role;
@@ -37,23 +37,39 @@ const getUsers = async (req, res, next) => {
       attributes: ['id', 'company_id', 'card_paid', 'card_paid_at'],
       include: [{ model: Company, as: 'company', attributes: ['id', 'company_name'] }]
     };
+    const workerWhereConditions = [];
     if (card_paid === 'true') {
-      workerInclude.required = true;
-      workerInclude.where = {
+      workerWhereConditions.push({
         [Op.or]: [
           { card_paid: true },
           { card_paid_at: { [Op.ne]: null } }
         ]
-      };
+      });
     } else if (card_paid === 'false') {
-      workerInclude.required = true;
-      workerInclude.where = {
+      workerWhereConditions.push({
         card_paid_at: null,
         [Op.or]: [
           { card_paid: false },
           { card_paid: null }
         ]
-      };
+      });
+    }
+    if (company_id && company_id !== 'all') {
+      if (company_id === 'none') {
+        workerWhereConditions.push({ company_id: null });
+      } else {
+        const parsedCompanyId = Number(company_id);
+        if (!Number.isNaN(parsedCompanyId) && parsedCompanyId > 0) {
+          workerWhereConditions.push({ company_id: parsedCompanyId });
+        }
+      }
+    }
+    if (workerWhereConditions.length > 0) {
+      workerInclude.required = true;
+      workerInclude.where =
+        workerWhereConditions.length === 1
+          ? workerWhereConditions[0]
+          : { [Op.and]: workerWhereConditions };
     }
 
     const { count, rows: users } = await User.findAndCountAll({

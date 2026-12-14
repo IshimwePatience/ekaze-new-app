@@ -65,7 +65,7 @@ export const ViewUserFormPage: React.FC<ViewUserFormPageProps> = ({ user, userId
         {/* Step 0: Profile details */}
         {currentStep === 0 && (
         <div className="space-y-4 text-left animate-in fade-in duration-200">
-          <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
             Profile details
           </h3>
 
@@ -134,7 +134,7 @@ export const ViewUserFormPage: React.FC<ViewUserFormPageProps> = ({ user, userId
         {/* Step 1: Current location details */}
         {currentStep === 1 && (
         <div className="space-y-4 text-left animate-in fade-in duration-200">
-          <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
             Current location details
           </h3>
 

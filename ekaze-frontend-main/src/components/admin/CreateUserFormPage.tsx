@@ -246,8 +246,8 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
     <DedicatedFormPage
       onBack={onBack}
       backLabel="Cancel"
-      title={role === "company" ? "Create Company Account" : "Create Admin Account"}
-      subtitle="All fields with a red asterisk * are mandatory to complete the profile"
+      title={role === "company" ? "Create company account" : "Create admin account"}
+      subtitle="All fields with a red asterisk * are mandatory to complete your profile"
       steps={STEPS}
       currentStep={currentStep}
       onStepClick={setCurrentStep}
@@ -259,6 +259,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
         name: formData.name || (role === "company" ? "New Company" : "New Admin"),
         role: role,
         onPhotoChange: handlePhotoChange,
+        optional: true,
       }}
       primaryActionLabel={
         currentStep === 0
@@ -279,8 +280,8 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
         {/* Step 0: Profile details */}
         {currentStep === 0 && (
         <div className="space-y-4 text-left animate-in fade-in duration-200">
-          <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
-            {role === "company" ? "Company details" : "Admin details"}
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
+            {role === "company" ? "Company & Account details" : "Admin & Account details"}
           </h3>
 
           <FormField label="Account type" required>
@@ -442,7 +443,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
         {/* Step 1: Current location details */}
         {currentStep === 1 && (
         <div className="space-y-4 text-left animate-in fade-in duration-200">
-          <h3 className="text-sm sm:text-base font-bold text-slate-800 pb-2 border-b border-slate-100">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
             Current location details
           </h3>
 

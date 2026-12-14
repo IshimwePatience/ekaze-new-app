@@ -19,6 +19,7 @@ interface UserFilters {
   is_verified?: boolean;
   district?: string;
   card_paid?: string;
+  company_id?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   pageSize?: number;

@@ -1103,7 +1103,7 @@ export const RegisterFormPage: React.FC = () => {
       {currentStep === 1 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 text-left animate-in fade-in duration-200">
           <div className="space-y-4 text-left">
-            <h3 className="text-sm sm:text-base font-normal text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Personal details
             </h3>
 
@@ -1261,7 +1261,7 @@ export const RegisterFormPage: React.FC = () => {
           </div>
 
           <div className="space-y-4 text-left">
-            <h3 className="text-sm sm:text-base font-normal text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Account Security
             </h3>
 
@@ -1321,7 +1321,7 @@ export const RegisterFormPage: React.FC = () => {
       {currentStep === 2 && type !== "worker" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 text-left animate-in fade-in duration-200">
           <div className="space-y-4 text-left">
-            <h3 className="text-sm sm:text-base font-normal text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Jurisdiction & Province
             </h3>
 
@@ -1362,7 +1362,7 @@ export const RegisterFormPage: React.FC = () => {
           </div>
 
           <div className="space-y-4 text-left">
-            <h3 className="text-sm sm:text-base font-normal text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Local Administrative Area
             </h3>
 
@@ -1435,7 +1435,7 @@ export const RegisterFormPage: React.FC = () => {
       {currentStep === 3 && type === "worker" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 text-left animate-in fade-in duration-200">
           <div className="space-y-4 text-left">
-            <h3 className="text-sm sm:text-base font-normal text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Work Profile & Skillset
             </h3>
 
@@ -1477,7 +1477,7 @@ export const RegisterFormPage: React.FC = () => {
           </div>
 
           <div className="space-y-4 text-left">
-            <h3 className="text-sm sm:text-base font-normal text-slate-800 pb-2 border-b border-slate-100">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
               Salary Expectation & Insurance
             </h3>
 
