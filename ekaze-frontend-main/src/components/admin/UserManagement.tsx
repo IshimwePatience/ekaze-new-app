@@ -104,6 +104,9 @@ const UserManagement = () => {
   }, [searchParams]);
 
   const [statusFilter, setStatusFilter] = useState("all");
+  const [verifiedFilter, setVerifiedFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
+  const [cardPaidFilter, setCardPaidFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
   const [activeTab, setActiveTab] = useState<"companies" | "workers">("companies");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
@@ -149,6 +152,9 @@ const UserManagement = () => {
     search: searchTerm || undefined,
     role: activeTab === 'companies' ? 'company' : 'worker',
     status: statusFilter !== 'all' ? statusFilter : undefined,
+    is_verified: verifiedFilter === 'true' ? true : verifiedFilter === 'false' ? false : undefined,
+    district: locationFilter !== 'all' ? locationFilter : undefined,
+    card_paid: activeTab === 'workers' && cardPaidFilter !== 'all' ? cardPaidFilter : undefined,
     per_page: perPage,
   });
 
@@ -165,6 +171,7 @@ const UserManagement = () => {
 
   const handleTabChange = (value: "companies" | "workers") => {
     setActiveTab(value);
+    setCardPaidFilter("all");
     setCurrentPage(1);
     setSelectedUserIds([]);
   };
@@ -433,23 +440,98 @@ const UserManagement = () => {
         {/* YouTube Studio Filter & Active Chips Line (White & Blue) */}
         {selectedUserIds.length === 0 ? (
           <StudioFilterBar
-            categories={[
-              {
-                id: "status",
-                label: "Status",
-                options: [
-                  { value: "all", label: "All Status" },
-                  { value: "active", label: "Active" },
-                  { value: "pending", label: "Pending" },
-                  { value: "suspended", label: "Suspended" },
-                ],
-              },
-            ]}
+            categories={(() => {
+              const districtList = Array.from(
+                new Set([
+                  "Gasabo",
+                  "Kicukiro",
+                  "Nyarugenge",
+                  "Bugesera",
+                  "Burera",
+                  "Gakenke",
+                  "Gatsibo",
+                  "Gicumbi",
+                  "Gisagara",
+                  "Huye",
+                  "Kamonyi",
+                  "Karongi",
+                  "Kayonza",
+                  "Kirehe",
+                  "Muhanga",
+                  "Musanze",
+                  "Ngoma",
+                  "Ngororero",
+                  "Nyabihu",
+                  "Nyagatare",
+                  "Nyamagabe",
+                  "Nyamasheke",
+                  "Nyanza",
+                  "Nyaruguru",
+                  "Rubavu",
+                  "Ruhango",
+                  "Rulindo",
+                  "Rusizi",
+                  "Rutsiro",
+                  "Rwamagana",
+                  ...users.map((u: any) => u?.district).filter(Boolean),
+                ])
+              ).sort((a, b) => String(a).localeCompare(String(b)));
+
+              const baseCategories: FilterCategory[] = [
+                {
+                  id: "status",
+                  label: "Status",
+                  options: [
+                    { value: "all", label: "All Status" },
+                    { value: "active", label: "Active" },
+                    { value: "pending", label: "Pending" },
+                    { value: "suspended", label: "Suspended" },
+                  ],
+                },
+                {
+                  id: "verified",
+                  label: "Verified",
+                  options: [
+                    { value: "all", label: "All" },
+                    { value: "true", label: "Verified" },
+                    { value: "false", label: "Unverified" },
+                  ],
+                },
+                {
+                  id: "location",
+                  label: "Location",
+                  options: [
+                    { value: "all", label: "All Locations" },
+                    ...districtList.map((d) => ({ value: String(d), label: String(d) })),
+                  ],
+                },
+              ];
+
+              if (activeTab === "workers") {
+                baseCategories.splice(1, 0, {
+                  id: "card_paid",
+                  label: "Card Generated",
+                  options: [
+                    { value: "all", label: "All" },
+                    { value: "true", label: "Yes" },
+                    { value: "false", label: "No" },
+                  ],
+                });
+              }
+
+              return baseCategories;
+            })()}
             activeFilters={{
               status: statusFilter,
+              ...(activeTab === "workers" ? { card_paid: cardPaidFilter } : {}),
+              verified: verifiedFilter,
+              location: locationFilter,
             }}
             onFilterChange={(catId, val) => {
               if (catId === "status") setStatusFilter(val);
+              if (catId === "card_paid") setCardPaidFilter(val);
+              if (catId === "verified") setVerifiedFilter(val);
+              if (catId === "location") setLocationFilter(val);
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
@@ -461,6 +543,9 @@ const UserManagement = () => {
             onClearAll={() => {
               setSearchTerm("");
               setStatusFilter("all");
+              setCardPaidFilter("all");
+              setVerifiedFilter("all");
+              setLocationFilter("all");
               setCurrentPage(1);
             }}
           />
@@ -531,19 +616,22 @@ const UserManagement = () => {
             type="users"
             title={t("admin.userManagement.noUsersFound")}
             description={
-              searchTerm || statusFilter !== "all" || roleFilter !== "all"
+              searchTerm || statusFilter !== "all" || verifiedFilter !== "all" || locationFilter !== "all" || cardPaidFilter !== "all"
                 ? t("admin.userManagement.noUsersMatch")
                 : t("admin.userManagement.noUsersRegistered")
             }
             action={
-              (searchTerm || statusFilter !== "all" || roleFilter !== "all") ? (
+              (searchTerm || statusFilter !== "all" || verifiedFilter !== "all" || locationFilter !== "all" || cardPaidFilter !== "all") ? (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
                     setSearchTerm("");
                     setStatusFilter("all");
-                    setStatusFilter("all");
+                    setCardPaidFilter("all");
+                    setVerifiedFilter("all");
+                    setLocationFilter("all");
+                    setCurrentPage(1);
                   }}
                   className="rounded-lg border-slate-300 font-medium text-xs h-9"
                 >

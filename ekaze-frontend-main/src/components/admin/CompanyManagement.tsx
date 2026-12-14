@@ -380,6 +380,15 @@ const CompanyManagement = () => {
   // Categories for StudioFilterBar
   const companyWorkerCategories: FilterCategory[] = [
     {
+      id: "card_paid",
+      label: "Card Generated",
+      options: [
+        { value: "all", label: "All" },
+        { value: "yes", label: "Yes" },
+        { value: "no", label: "No" },
+      ],
+    },
+    {
       id: "status",
       label: "Status",
       options: [
@@ -388,6 +397,15 @@ const CompanyManagement = () => {
         { value: "pending", label: "Pending" },
         { value: "suspended", label: "Suspended" },
         { value: "inactive", label: "Inactive" },
+      ],
+    },
+    {
+      id: "verified",
+      label: "Verified",
+      options: [
+        { value: "all", label: "All" },
+        { value: "verified", label: "Verified" },
+        { value: "unverified", label: "Unverified" },
       ],
     },
   ];
@@ -411,9 +429,26 @@ const CompanyManagement = () => {
       options: [
         { value: "all", label: "All Status" },
         { value: "Paid & Verified", label: "Paid & Verified" },
-        { value: "Paid", label: "Paid" },
-        { value: "Verified", label: "Verified" },
-        { value: "Active Rate", label: "Active Rate" },
+        { value: "Pending", label: "Pending" },
+      ],
+    },
+    {
+      id: "paidByRole",
+      label: "Paid By",
+      options: [
+        { value: "all", label: "All Payers" },
+        { value: "company", label: "Company" },
+        { value: "admin", label: "System Admin" },
+      ],
+    },
+    {
+      id: "channel",
+      label: "Payment Channel",
+      options: [
+        { value: "all", label: "All Channels" },
+        { value: "MTN Mobile Money", label: "MTN Mobile Money" },
+        { value: "Ecobank MoMo", label: "Ecobank MoMo" },
+        { value: "Airtel Money", label: "Airtel Money" },
       ],
     },
   ];
@@ -818,7 +853,17 @@ const CompanyManagement = () => {
               !activeFilters.status ||
               activeFilters.status === "all" ||
               workerStatus === activeFilters.status.toLowerCase();
-            return matchesSearch && matchesStatus;
+            const workerPaid = isDriverCardPaid(w);
+            const matchesCardPaid =
+              !activeFilters.card_paid ||
+              activeFilters.card_paid === "all" ||
+              (activeFilters.card_paid === "yes" ? workerPaid : !workerPaid);
+            const isVerified = Boolean(w.user?.is_verified);
+            const matchesVerified =
+              !activeFilters.verified ||
+              activeFilters.verified === "all" ||
+              (activeFilters.verified === "verified" ? isVerified : !isVerified);
+            return matchesSearch && matchesStatus && matchesCardPaid && matchesVerified;
           });
           const selectedWorkers = filteredWorkers.filter((w: any) => selectedWorkerIds.includes(Number(w.id)));
           const allSelectedPaid = selectedWorkers.length > 0 && selectedWorkers.every(isDriverCardPaid);
@@ -1086,8 +1131,16 @@ const CompanyManagement = () => {
                   const matchesStatus =
                     !activeFilters.status ||
                     activeFilters.status === "all" ||
-                    row.status.toLowerCase().includes(activeFilters.status.toLowerCase());
-                  return matchesSearch && matchesStatus;
+                    row.status.toLowerCase() === activeFilters.status.toLowerCase();
+                  const matchesPaidByRole =
+                    !activeFilters.paidByRole ||
+                    activeFilters.paidByRole === "all" ||
+                    (row.paidByRole || "").toLowerCase() === activeFilters.paidByRole.toLowerCase();
+                  const matchesChannel =
+                    !activeFilters.channel ||
+                    activeFilters.channel === "all" ||
+                    (row.paymentChannel || "").toLowerCase() === activeFilters.channel.toLowerCase();
+                  return matchesSearch && matchesStatus && matchesPaidByRole && matchesChannel;
                 });
 
                 if (filteredRows.length === 0) {

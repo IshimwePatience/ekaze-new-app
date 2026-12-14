@@ -16,6 +16,9 @@ interface UserFilters {
   search?: string;
   role?: string;
   status?: string;
+  is_verified?: boolean;
+  district?: string;
+  card_paid?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   pageSize?: number;

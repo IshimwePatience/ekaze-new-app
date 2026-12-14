@@ -228,15 +228,9 @@ const WorkHistory = () => {
                 { value: "oldest", label: "Oldest First" },
               ],
             },
-            {
-              id: "groupBy",
-              label: "Group By",
-              options: [{ value: "none", label: "No Grouping" }],
-            },
           ]}
           activeFilters={{
             sortBy: sortBy || "recent",
-            groupBy: "none",
           }}
           onFilterChange={(catId, val) => {
             if (catId === "sortBy") setSortBy(val as any);

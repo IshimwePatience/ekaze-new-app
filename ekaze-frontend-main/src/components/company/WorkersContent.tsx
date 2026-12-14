@@ -121,8 +121,9 @@ const WorkersContent = () => {
 
   // Filters & pagination
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [cardPaidFilter, setCardPaidFilter] = useState("all");
   const [experienceFilter, setExperienceFilter] = useState("all");
+  const [verifiedFilter, setVerifiedFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
 
@@ -133,7 +134,6 @@ const WorkersContent = () => {
   const generateCardsMutation = useGenerateBusinessCards();
 
   const { data, isLoading, isError, refetch } = useCompanyWorkers(currentPage, {
-    ...(statusFilter !== "all" && { status: statusFilter }),
     ...(searchTerm && { search: searchTerm }),
     per_page: perPage,
   });
@@ -258,6 +258,16 @@ const WorkersContent = () => {
     if (experienceFilter !== "all") {
       const exp = (worker.experience_level || "").toLowerCase();
       if (exp !== experienceFilter.toLowerCase()) return false;
+    }
+    if (cardPaidFilter !== "all") {
+      const paid = Boolean((worker as any).card_paid || (worker as any).card_paid_at);
+      if (cardPaidFilter === "yes" && !paid) return false;
+      if (cardPaidFilter === "no" && paid) return false;
+    }
+    if (verifiedFilter !== "all") {
+      const verified = Boolean((worker as any).nida_verified || (worker as any).user?.is_verified);
+      if (verifiedFilter === "verified" && !verified) return false;
+      if (verifiedFilter === "unverified" && verified) return false;
     }
     return true;
   });
@@ -655,16 +665,6 @@ const WorkersContent = () => {
           <StudioFilterBar
             categories={[
               {
-                id: "status",
-                label: "Status",
-                options: [
-                  { value: "all", label: "All Status" },
-                  { value: "available", label: "Available" },
-                  { value: "hired", label: "Hired" },
-                  { value: "unavailable", label: "Unavailable" },
-                ],
-              },
-              {
                 id: "experience",
                 label: "Experience",
                 options: [
@@ -674,14 +674,34 @@ const WorkersContent = () => {
                   { value: "expert", label: "Expert" },
                 ],
               },
+              {
+                id: "card_paid",
+                label: "Card Generated",
+                options: [
+                  { value: "all", label: "All" },
+                  { value: "yes", label: "Yes" },
+                  { value: "no", label: "No" },
+                ],
+              },
+              {
+                id: "verified",
+                label: "Verified",
+                options: [
+                  { value: "all", label: "All" },
+                  { value: "verified", label: "Verified" },
+                  { value: "unverified", label: "Unverified" },
+                ],
+              },
             ]}
             activeFilters={{
-              status: statusFilter,
               experience: experienceFilter,
+              card_paid: cardPaidFilter,
+              verified: verifiedFilter,
             }}
             onFilterChange={(catId, val) => {
-              if (catId === "status") setStatusFilter(val);
               if (catId === "experience") setExperienceFilter(val);
+              if (catId === "card_paid") setCardPaidFilter(val);
+              if (catId === "verified") setVerifiedFilter(val);
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
@@ -692,8 +712,9 @@ const WorkersContent = () => {
             }}
             onClearAll={() => {
               setSearchTerm("");
-              setStatusFilter("all");
-              experienceFilter !== "all" && setExperienceFilter("all");
+              setExperienceFilter("all");
+              setCardPaidFilter("all");
+              setVerifiedFilter("all");
               setCurrentPage(1);
             }}
           />

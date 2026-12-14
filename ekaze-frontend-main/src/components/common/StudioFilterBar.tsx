@@ -90,7 +90,8 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
 
   return (
     <div className="relative flex flex-wrap items-center gap-3 py-2.5 px-0 bg-white border-b border-slate-200 text-sm">
-      {/* YouTube Studio Filter Button */}
+      {/* YouTube Studio Filter Button (only shown when categories exist) */}
+      {catList.length > 0 && (
       <div className="relative" ref={popoverRef}>
         <button
           onClick={() => {
@@ -182,6 +183,7 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* Inline Direct Search Input */}
       <div className="flex-1 min-w-[200px] max-w-md">

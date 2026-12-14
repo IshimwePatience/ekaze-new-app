@@ -437,26 +437,13 @@ const ActiveWorkers = () => {
                 { value: "rating", label: "Highest Rated" },
               ],
             },
-            {
-              id: "groupBy",
-              label: "Group By",
-              options: [
-                { value: "none", label: "No Grouping" },
-                { value: "province", label: "By Province" },
-                { value: "district", label: "By District" },
-                { value: "sector", label: "By Sector" },
-                { value: "cell", label: "By Cell" },
-              ],
-            },
           ]}
           activeFilters={{
             sortBy: sortBy || "recent",
-            groupBy: groupBy || "none",
             affiliation: affiliationFilter || "all",
           }}
           onFilterChange={(catId, val) => {
             if (catId === "sortBy") setSortBy(val as any);
-            if (catId === "groupBy") setGroupBy(val as any);
             if (catId === "affiliation") setAffiliationFilter(val as any);
             setCurrentPage(1);
           }}

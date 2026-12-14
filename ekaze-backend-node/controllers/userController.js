@@ -10,21 +10,50 @@ const getUsers = async (req, res, next) => {
     const limit = parseInt(req.query.per_page) || 20;
     const offset = (page - 1) * limit;
 
-    const { role, status, is_verified, district, search } = req.query;
+    const { role, status, is_verified, district, card_paid, search } = req.query;
 
     const where = {};
     if (role && role !== 'all') where.role = role;
     if (status && status !== 'all') where.status = status;
-    if (is_verified !== undefined) where.is_verified = is_verified === 'true';
-    if (district) where.district = district;
+    if (is_verified !== undefined && is_verified !== '' && is_verified !== 'all') {
+      where.is_verified = is_verified === 'true';
+    }
+    if (district && district !== 'all') {
+      where.district = { [Op.iLike]: `%${district.trim()}%` };
+    }
 
     if (search && search.trim()) {
       where[Op.or] = [
-        { name: { [Op.like]: `%${search.trim()}%` } },
-        { email: { [Op.like]: `%${search.trim()}%` } },
-        { phone: { [Op.like]: `%${search.trim()}%` } },
-        { national_id: { [Op.like]: `%${search.trim()}%` } }
+        { name: { [Op.iLike]: `%${search.trim()}%` } },
+        { email: { [Op.iLike]: `%${search.trim()}%` } },
+        { phone: { [Op.iLike]: `%${search.trim()}%` } },
+        { national_id: { [Op.iLike]: `%${search.trim()}%` } }
       ];
+    }
+
+    const workerInclude = {
+      model: Worker,
+      as: 'worker',
+      attributes: ['id', 'company_id', 'card_paid', 'card_paid_at'],
+      include: [{ model: Company, as: 'company', attributes: ['id', 'company_name'] }]
+    };
+    if (card_paid === 'true') {
+      workerInclude.required = true;
+      workerInclude.where = {
+        [Op.or]: [
+          { card_paid: true },
+          { card_paid_at: { [Op.ne]: null } }
+        ]
+      };
+    } else if (card_paid === 'false') {
+      workerInclude.required = true;
+      workerInclude.where = {
+        card_paid_at: null,
+        [Op.or]: [
+          { card_paid: false },
+          { card_paid: null }
+        ]
+      };
     }
 
     const { count, rows: users } = await User.findAndCountAll({
@@ -34,12 +63,7 @@ const getUsers = async (req, res, next) => {
       attributes: { exclude: ['password'] },
       include: [
         { model: Company, as: 'company', attributes: ['id', 'company_name'] },
-        {
-          model: Worker,
-          as: 'worker',
-          attributes: ['id', 'company_id', 'card_paid', 'card_paid_at'],
-          include: [{ model: Company, as: 'company', attributes: ['id', 'company_name'] }]
-        }
+        workerInclude
       ],
       distinct: true,
       order: [['created_at', 'DESC']]
