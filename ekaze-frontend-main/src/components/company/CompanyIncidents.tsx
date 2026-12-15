@@ -380,7 +380,6 @@ const CompanyIncidents = () => {
                           {isPinned(incident.id) && <PinnedIndicator />}
                         </div>
                       </TableCell>
-                      </TableCell>
                       <TableCell className="py-3">
                         <div className="flex items-center gap-3">
                           <Avatar className="h-8 w-8 border border-slate-200">
