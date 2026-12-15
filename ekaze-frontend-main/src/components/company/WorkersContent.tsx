@@ -626,10 +626,9 @@ const WorkersContent = () => {
             {/* Add Driver */}
             <Button
               size="sm"
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer"
               onClick={() => setIsAddWorkerModalOpen(true)}
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Add Driver</span>
             </Button>
           </div>
@@ -748,13 +747,9 @@ const WorkersContent = () => {
                     size="sm"
                     onClick={allSelectedCardsGenerated ? () => openPrintCards(Array.from(selectedIds)) : handleGenerateCards}
                     disabled={generateCardsMutation.isPending}
-                    className="h-7 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded font-medium flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded-xl px-4 font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    {generateCardsMutation.isPending ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <CreditCard className="w-3.5 h-3.5" />
-                    )}
+                    {generateCardsMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>
                       {allSelectedCardsGenerated ? "Get Business Cards" : "Generate Business Cards"} ({selectedIds.size})
                     </span>

@@ -206,9 +206,8 @@ export const CompanyWorkerRatingsPage: React.FC<CompanyWorkerRatingsPageProps> =
             <Button
               size="sm"
               onClick={() => setIsRateModalOpen(true)}
-              className="h-8 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="h-9 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 rounded-xl shadow-2xs cursor-pointer"
             >
-              <Star className="w-3.5 h-3.5 fill-white stroke-none" />
               <span>Rate Your Worker</span>
             </Button>
           </div>

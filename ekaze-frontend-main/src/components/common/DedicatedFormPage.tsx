@@ -121,7 +121,7 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-medium px-5 py-2 rounded-lg shadow-2xs transition-colors cursor-pointer"
+              className="bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-medium px-5 py-2 rounded-xl shadow-2xs transition-colors cursor-pointer"
             >
               {backLabel}
             </button>
@@ -247,13 +247,11 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                 {profileAvatar.onPhotoChange && (
                   <div className="flex flex-col items-start gap-1.5">
                     {profileAvatar.disabled ? (
-                      <div className="bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg inline-flex items-center gap-2 cursor-not-allowed select-none">
-                        <Camera className="w-4 h-4 text-slate-400" />
+                      <div className="bg-slate-100 border border-slate-200 text-slate-500 text-xs sm:text-sm font-medium px-5 py-2.5 rounded-xl inline-flex items-center cursor-not-allowed select-none">
                         <span>{profileAvatar.optional ? "Upload Picture (Optional)" : "Upload Picture *"}</span>
                       </div>
                     ) : (
-                      <label className="bg-[#0073bb] hover:bg-[#005f9e] active:bg-[#004e82] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-2">
-                        <Camera className="w-4 h-4 text-white" />
+                      <label className="bg-[#0073bb] hover:bg-[#005f9e] active:bg-[#004e82] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-2xs transition-colors cursor-pointer inline-flex items-center">
                         <span>{profileAvatar.optional ? "Upload Picture (Optional)" : "Upload Picture *"}</span>
                         <input
                           type="file"
@@ -298,9 +296,8 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                   <button
                     type="button"
                     onClick={onSecondaryAction}
-                    className="bg-white hover:bg-[#f2f8fd] active:bg-slate-100 border border-[#d5dbdb] text-slate-700 hover:text-[#0073bb] text-sm font-semibold h-11 px-7 rounded-[6px] shadow-2xs transition-colors cursor-pointer flex items-center justify-center gap-2"
+                    className="bg-white hover:bg-[#f2f8fd] active:bg-slate-100 border border-[#d5dbdb] text-slate-700 hover:text-[#0073bb] text-sm font-semibold h-11 px-7 rounded-xl shadow-2xs transition-colors cursor-pointer flex items-center justify-center"
                   >
-                    {secondaryActionIcon}
                     <span>{secondaryActionLabel}</span>
                   </button>
                 )}
@@ -310,7 +307,7 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                     type="button"
                     onClick={onPrimaryAction}
                     disabled={isLoading || isPrimaryDisabled}
-                    className="w-full max-w-[280px] sm:max-w-[320px] bg-[#0073bb] hover:bg-[#005f9e] active:bg-[#004e82] disabled:opacity-40 text-white text-sm font-semibold h-11 px-8 rounded-[6px] shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full max-w-[280px] sm:max-w-[320px] bg-[#0073bb] hover:bg-[#005f9e] active:bg-[#004e82] disabled:opacity-40 text-white text-sm font-semibold h-11 px-8 rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
                   >
                     {isLoading ? (
                       <>
@@ -318,10 +315,7 @@ export const DedicatedFormPage: React.FC<DedicatedFormPageProps> = ({
                         <span>Processing...</span>
                       </>
                     ) : (
-                      <>
-                        {primaryActionIcon}
-                        <span>{primaryActionLabel}</span>
-                      </>
+                      <span>{primaryActionLabel}</span>
                     )}
                   </button>
                 )}

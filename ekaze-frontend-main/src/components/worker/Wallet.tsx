@@ -840,9 +840,8 @@ const Wallet = () => {
                 }
                 setShowSavingsModal(true);
               }}
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer"
             >
-              <PiggyBank className="w-3.5 h-3.5" />
               <span>Set Ekaze Wallet Savings</span>
             </Button>
           ) : (
@@ -858,9 +857,8 @@ const Wallet = () => {
                 }
                 setShowWithdrawModal(true);
               }}
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer"
             >
-              <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Withdraw Funds</span>
             </Button>
           )}

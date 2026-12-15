@@ -514,6 +514,33 @@ const UserManagement = () => {
 
   if (isDetailsModalOpen && selectedUserId) {
     const selectedUser = users.find((u) => String(u.id) === String(selectedUserId));
+    const isSelectedDriver =
+      String(selectedUser?.role || "").toLowerCase() === "worker" ||
+      (!selectedUser && activeTab === "workers");
+
+    if (isSelectedDriver && selectedUser) {
+      return (
+        <CompanyRegisterWorkerPage
+          initialWorker={{
+            ...selectedUser,
+            id: (selectedUser as any).worker_id || (selectedUser as any).worker?.id || selectedUser.id,
+            worker_id: (selectedUser as any).worker_id || (selectedUser as any).worker?.id,
+            user_id: selectedUser.id,
+            company_id: (selectedUser as any).company_id ?? (selectedUser as any).worker?.company_id ?? "",
+            user: selectedUser,
+          }}
+          showCompanySelect
+          companiesList={companySelectList}
+          initialCompanyId={(selectedUser as any).company_id ?? (selectedUser as any).worker?.company_id ?? ""}
+          readOnly
+          onBack={() => {
+            setIsDetailsModalOpen(false);
+            setSelectedUserId(null);
+          }}
+        />
+      );
+    }
+
     return (
       <ViewUserFormPage
         user={selectedUser}
@@ -542,10 +569,10 @@ const UserManagement = () => {
             trigger={
               <Button
                 size="sm"
-                className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>{t("admin.userManagement.addNewUser")}</span>
+                <ChevronDown className="w-3.5 h-3.5 stroke-[2.25]" />
               </Button>
             }
             items={[
@@ -757,13 +784,9 @@ const UserManagement = () => {
                         : () => requestCards(selectedWorkerIds, true)
                     }
                     disabled={isGeneratingCards}
-                    className="h-7 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded font-medium flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded-xl px-4 font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    {isGeneratingCards ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <CreditCard className="w-3.5 h-3.5" />
-                    )}
+                    {isGeneratingCards && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>
                       {allSelectedPaid ? "Get Business Cards" : "Generate Business Cards"} ({selectedWorkerIds.length})
                     </span>

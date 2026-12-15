@@ -81,7 +81,7 @@ const AdminStats = () => {
             <div className="pt-3">
               <button
                 onClick={() => navigateTo('profile')}
-                className="px-4 py-1.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold rounded shadow-2xs transition-colors cursor-pointer"
+                className="px-4 py-1.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer"
               >
                 Edit Profile
               </button>

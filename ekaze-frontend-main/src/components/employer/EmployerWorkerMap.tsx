@@ -120,8 +120,7 @@ const EmployerWorkerMap = () => {
     <div className="space-y-5">
       {/* Header */}
       <PageHeaderBreadcrumb title="Worker Live Map">
-        <Button size="sm" variant="outline" onClick={() => refetch()} className="h-8 text-xs gap-1.5 border-slate-300">
-          <RefreshCw className="w-3 h-3" />
+        <Button size="sm" variant="outline" onClick={() => refetch()} className="h-8 text-xs rounded-xl border-slate-300">
           Refresh
         </Button>
       </PageHeaderBreadcrumb>

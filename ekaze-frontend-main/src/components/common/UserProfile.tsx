@@ -1050,7 +1050,7 @@ export const UserProfile = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditingProfile(true)}
-                      className="inline-flex items-center justify-center h-8 px-4 rounded-[3px] bg-[#EBECF0] hover:bg-[#DFE1E6] active:bg-[#D5D8DE] border border-[#DFE1E6] transition-colors shadow-none cursor-pointer select-none text-[14px] font-medium text-[#172B4D]"
+                      className="inline-flex items-center justify-center h-9 px-5 rounded-xl bg-[#2478b8] hover:bg-[#1b6296] transition-colors shadow-2xs cursor-pointer select-none text-xs font-semibold text-white"
                     >
                       View
                     </button>
@@ -1058,22 +1058,9 @@ export const UserProfile = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditingProfile(true)}
-                      className="inline-flex items-center gap-2 h-8 px-3 rounded-[3px] bg-[#EBECF0] hover:bg-[#DFE1E6] active:bg-[#D5D8DE] border border-[#DFE1E6] transition-colors shadow-none cursor-pointer select-none"
-                      style={{
-                        backgroundColor: "#EBECF0",
-                        borderColor: "#DFE1E6",
-                        borderRadius: "3px",
-                        height: "32px",
-                        padding: "0 12px",
-                      }}
+                      className="inline-flex items-center justify-center h-9 px-5 rounded-xl bg-[#2478b8] hover:bg-[#1b6296] transition-colors shadow-2xs cursor-pointer select-none text-xs font-semibold text-white"
                     >
-                      <JiraEditPencilIcon />
-                      <span
-                        className="text-[14px] font-medium leading-none"
-                        style={{ color: "#172B4D" }}
-                      >
-                        Edit Profile
-                      </span>
+                      Edit Profile
                     </button>
                   )}
                 </div>

@@ -918,13 +918,9 @@ const CompanyManagement = () => {
                       : () => requestCards(selectedWorkerIds, true)
                   }
                   disabled={isGeneratingCards}
-                  className="h-7 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded font-medium flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded-xl px-4 font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  {isGeneratingCards ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <CreditCard className="w-3.5 h-3.5" />
-                  )}
+                  {isGeneratingCards && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>
                     {allSelectedPaid ? "Get Business Cards" : "Generate Business Cards"} ({selectedWorkerIds.length})
                   </span>

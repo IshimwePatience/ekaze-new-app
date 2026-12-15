@@ -55,7 +55,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
           align={align}
           sideOffset={sideOffset}
           className={cn(
-            "bg-white rounded border border-slate-300 shadow-md p-0 z-[150] overflow-hidden outline-none animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+            "bg-white rounded-2xl border border-slate-200 shadow-lg py-1 z-[150] overflow-hidden outline-none animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
             widthClass,
             className
           )}

@@ -207,9 +207,8 @@ const WorkHistory = () => {
             <Button
               size="sm"
               onClick={handleExport}
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Export</span>
             </Button>
           </div>

@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tableTabListClass, tableTabTriggerClass } from "@/components/common/TableTabs";
+import { CustomDropdown } from "@/components/ui/custom-dropdown";
 import {
+  ChevronDown,
   CreditCard,
   TrendingUp,
   CheckCircle2,
@@ -309,36 +311,29 @@ const handleExport = async (fmt: 'json' | 'csv' | 'pdf' = exportFormat) => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0">
-            <Select
-              value={exportFormat}
-              onValueChange={(v) => setExportFormat(v as 'json' | 'csv' | 'pdf')}
-            >
-              <SelectTrigger className="w-[70px] h-8 text-xs rounded-r-none border-r-0 border-slate-200 bg-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pdf">PDF</SelectItem>
-                <SelectItem value="csv">CSV</SelectItem>
-                <SelectItem value="json">JSON</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              size="sm"
-              onClick={() => handleExport(exportFormat)}
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded-r rounded-l-none shadow-2xs flex items-center gap-1.5 cursor-pointer h-8"
-            >
-              <Download className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>{t("worker.transactions.export")}</span>
-            </Button>
-          </div>
+          <CustomDropdown
+            widthClass="w-36"
+            trigger={
+              <Button
+                size="sm"
+                className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer h-9"
+              >
+                <span>{t("worker.transactions.export")}</span>
+                <ChevronDown className="w-3.5 h-3.5 stroke-[2.25]" />
+              </Button>
+            }
+            items={[
+              { id: "pdf", label: "PDF", onClick: () => handleExport("pdf") },
+              { id: "csv", label: "CSV", onClick: () => handleExport("csv") },
+              { id: "json", label: "JSON", onClick: () => handleExport("json") },
+            ]}
+          />
           <Button
             size="sm"
             variant="outline"
             onClick={handleRefresh}
-            className="h-8 text-xs gap-1.5 border-slate-200 bg-white"
+            className="h-9 text-xs rounded-xl border-slate-200 bg-white px-4"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
             {t("worker.transactions.refresh")}
           </Button>
         </div>

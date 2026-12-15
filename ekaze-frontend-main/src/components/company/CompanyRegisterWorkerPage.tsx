@@ -677,8 +677,9 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
               <div className="flex flex-wrap items-center gap-6 py-1">
                 <button
                   type="button"
-                  onClick={() => setDocumentType("nida")}
-                  className="flex items-center gap-2.5 cursor-pointer group"
+                  disabled={readOnly}
+                  onClick={() => { if (!readOnly) setDocumentType("nida"); }}
+                  className={`flex items-center gap-2.5 group ${readOnly ? "cursor-default" : "cursor-pointer"}`}
                 >
                   {documentType === "nida" ? (
                     <div className="w-5 h-5 rounded bg-[#2478b8] text-white flex items-center justify-center shrink-0">
@@ -692,8 +693,9 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
 
                 <button
                   type="button"
-                  onClick={() => setDocumentType("passport")}
-                  className="flex items-center gap-2.5 cursor-pointer group"
+                  disabled={readOnly}
+                  onClick={() => { if (!readOnly) setDocumentType("passport"); }}
+                  className={`flex items-center gap-2.5 group ${readOnly ? "cursor-default" : "cursor-pointer"}`}
                 >
                   {documentType === "passport" ? (
                     <div className="w-5 h-5 rounded bg-[#2478b8] text-white flex items-center justify-center shrink-0">
@@ -721,6 +723,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                       : "Type Passport number (e.g. PC1234567)"
                   }
                   value={idNumber}
+                  disabled={readOnly}
                   onChange={(e) => setIdNumber(e.target.value)}
                   required
                 />
@@ -733,6 +736,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
               <FormField label="Company (Optional)">
                 <FormSelect
                   value={selectedCompanyId}
+                  disabled={readOnly}
                   onChange={(e) => setSelectedCompanyId(e.target.value)}
                 >
                   <option value="">No Company / Independent</option>
@@ -750,6 +754,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   type="text"
                   placeholder="Driver's first name"
                   value={firstName}
+                  disabled={readOnly}
                   onChange={(e) => setFirstName(e.target.value)}
                   required
                 />
@@ -759,6 +764,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   type="text"
                   placeholder="Driver's last name"
                   value={lastName}
+                  disabled={readOnly}
                   onChange={(e) => setLastName(e.target.value)}
                   required
                 />
@@ -774,6 +780,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                 <div className="w-44 sm:w-52 shrink-0">
                   <FormSelect
                     value={countryCode}
+                    disabled={readOnly}
                     onChange={(e) => setCountryCode(e.target.value)}
                   >
                     {COUNTRY_DIAL_CODES.map((item) => (
@@ -788,6 +795,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                     type="tel"
                     placeholder="Enter phone number without leading 0"
                     value={phoneRaw}
+                    disabled={readOnly}
                     onChange={(e) => setPhoneRaw(e.target.value.replace(/[^\d]/g, ""))}
                     required
                   />
@@ -801,6 +809,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   type="email"
                   placeholder="driver@example.com"
                   value={email}
+                  disabled={readOnly}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </FormField>
@@ -808,6 +817,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
               <FormField label="Gender" required>
                 <FormSelect
                   value={gender}
+                  disabled={readOnly}
                   onChange={(e) => setGender(e.target.value as "male" | "female")}
                 >
                   <option value="male">Male</option>
@@ -821,6 +831,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                 <FormInput
                   type="date"
                   value={dateOfBirth}
+                  disabled={readOnly}
                   onChange={(e) => setDateOfBirth(e.target.value)}
                   required
                 />
@@ -838,6 +849,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
               <FormField label="Level of Education" required>
                 <FormSelect
                   value={educationLevel}
+                  disabled={readOnly}
                   onChange={(e) => setEducationLevel(e.target.value)}
                 >
                   {EDUCATION_LEVEL_OPTIONS.map((lvl) => (
@@ -853,6 +865,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   type="text"
                   placeholder="e.g. Mathematics, Software Engineering, Automotive"
                   value={educationField}
+                  disabled={readOnly}
                   onChange={(e) => setEducationField(e.target.value)}
                   required
                 />
@@ -865,6 +878,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
               <FormField label="Permit Category" required>
                 <FormSelect
                   value={permitCategory}
+                  disabled={readOnly}
                   onChange={(e) => setPermitCategory(e.target.value)}
                 >
                   {PERMIT_CATEGORIES.map((cat) => (
@@ -880,6 +894,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   type="text"
                   placeholder="e.g. DL-2024-9842"
                   value={permitNumber}
+                  disabled={readOnly}
                   onChange={(e) => setPermitNumber(e.target.value.toUpperCase())}
                   required
                 />
@@ -891,6 +906,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                 <FormInput
                   type="date"
                   value={permitExpiryDate}
+                  disabled={readOnly}
                   onChange={(e) => setPermitExpiryDate(e.target.value)}
                   required
                 />

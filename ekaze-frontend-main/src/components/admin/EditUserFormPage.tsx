@@ -125,7 +125,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-2.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold rounded-md shadow-xs cursor-pointer"
+          className="px-6 py-2.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
         >
           Back to Dashboard
         </button>

@@ -453,11 +453,10 @@ const handleExport = async () => {
           <div className="flex items-center gap-2">
             <Button 
               size="sm"
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer disabled:opacity-50"
               onClick={() => setExportDialogOpen(true)}
               disabled={exportMutation.isPending}
             >
-              <Download className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>{exportMutation.isPending ? t("admin.transactionManagement.exporting") : t("admin.transactionManagement.export")}</span>
             </Button>
           </div>

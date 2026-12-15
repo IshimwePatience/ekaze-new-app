@@ -172,9 +172,8 @@ export const AdminHelpCenter: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleResolveFeedback(item)}
-                            className="px-3.5 py-1.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-normal rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+                            className="px-4 py-1.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold rounded-xl transition shadow-xs cursor-pointer"
                           >
-                            <CheckCircle className="w-3.5 h-3.5" />
                             Mark Resolved
                           </button>
                         )}

@@ -1,5 +1,4 @@
 import React from "react";
-import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export interface PageHeaderBreadcrumbProps {
@@ -44,19 +43,18 @@ export const PageHeaderBreadcrumb: React.FC<PageHeaderBreadcrumbProps> = ({
     return (
         <div className={`flex items-center justify-between gap-4 py-1.5 ${className}`}>
             <div
-                className="flex items-center flex-wrap gap-1 text-[22px] font-normal leading-[28px] text-[#444746]"
-                style={{ fontFamily: "'Google Sans', 'Product Sans', 'Roboto', 'Inter', sans-serif" }}
+                className="flex items-center flex-wrap text-[14px] font-normal leading-5 text-slate-700"
+                style={{ fontFamily: "'Open Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}
             >
                 <button
                     type="button"
                     onClick={handleDashboard}
-                    className="text-[#444746] hover:text-[#1f1f1f] hover:underline cursor-pointer transition-colors bg-transparent border-none p-0 font-normal text-[22px] leading-[28px]"
-                    style={{ fontFamily: "'Google Sans', 'Product Sans', 'Roboto', 'Inter', sans-serif" }}
+                    className="text-[#1b6eb2] hover:text-[#155a93] hover:underline cursor-pointer transition-colors bg-transparent border-none p-0 font-medium text-[13.5px] leading-5"
                 >
                     Dashboard
                 </button>
 
-                <ChevronRight className="w-4 h-4 text-[#5f6368] mx-1.5 shrink-0 stroke-[2.2]" />
+                <span className="text-slate-400 mx-1.5 font-normal text-[13.5px] select-none">/</span>
 
                 {items && items.length > 0 ? (
                     <>
@@ -66,34 +64,24 @@ export const PageHeaderBreadcrumb: React.FC<PageHeaderBreadcrumbProps> = ({
                                     <button
                                         type="button"
                                         onClick={it.onClick}
-                                        className="text-[#444746] hover:text-[#1f1f1f] hover:underline cursor-pointer transition-colors bg-transparent border-none p-0 font-normal text-[22px] leading-[28px]"
-                                        style={{ fontFamily: "'Google Sans', 'Product Sans', 'Roboto', 'Inter', sans-serif" }}
+                                        className="text-[#1b6eb2] hover:text-[#155a93] hover:underline cursor-pointer transition-colors bg-transparent border-none p-0 font-medium text-[13.5px] leading-5"
                                     >
                                         {it.label}
                                     </button>
                                 ) : (
-                                    <span
-                                        className="text-[#444746] font-normal text-[22px] leading-[28px]"
-                                        style={{ fontFamily: "'Google Sans', 'Product Sans', 'Roboto', 'Inter', sans-serif" }}
-                                    >
+                                    <span className="text-slate-600 font-normal text-[14px] leading-5">
                                         {it.label}
                                     </span>
                                 )}
-                                <ChevronRight className="w-4 h-4 text-[#5f6368] mx-1.5 shrink-0 stroke-[2.2]" />
+                                <span className="text-slate-400 mx-1.5 font-normal text-[13.5px] select-none">/</span>
                             </React.Fragment>
                         ))}
-                        <span
-                            className="text-[#1f1f1f] font-normal text-[22px] leading-[28px]"
-                            style={{ fontFamily: "'Google Sans', 'Product Sans', 'Roboto', 'Inter', sans-serif" }}
-                        >
+                        <span className="text-slate-800 font-normal text-[14px] leading-5">
                             {title}
                         </span>
                     </>
                 ) : (
-                    <span
-                        className="text-[#1f1f1f] font-normal text-[22px] leading-[28px]"
-                        style={{ fontFamily: "'Google Sans', 'Product Sans', 'Roboto', 'Inter', sans-serif" }}
-                    >
+                    <span className="text-slate-800 font-normal text-[14px] leading-5">
                         {title}
                     </span>
                 )}
