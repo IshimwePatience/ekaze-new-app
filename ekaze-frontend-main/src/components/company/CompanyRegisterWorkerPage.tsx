@@ -27,6 +27,9 @@ interface CompanyRegisterWorkerPageProps {
   companyId?: number;
   initialWorker?: any;
   readOnly?: boolean;
+  showCompanySelect?: boolean;
+  companiesList?: Array<{ id: number; name: string }>;
+  initialCompanyId?: number | string | null;
 }
 
 // ── Comprehensive International Country Codes ──────────────────────────────
@@ -92,6 +95,9 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
   companyId,
   initialWorker,
   readOnly = false,
+  showCompanySelect = false,
+  companiesList = [],
+  initialCompanyId = null,
 }) => {
   const { toast } = useToast();
   const isEditMode = Boolean(initialWorker);
@@ -100,6 +106,10 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
 
   // Active step: 1 (Personal & Identity), 2 (Education & Permit), 3 (Work Experience)
   const [currentStep, setCurrentStep] = useState(1);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>(() => {
+    const cid = initialCompanyId ?? companyId ?? initialWorker?.company_id ?? initialWorker?.worker?.company_id;
+    return cid ? String(cid) : "";
+  });
 
   // 1. Photo
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -262,6 +272,9 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
 
       // Email, Gender, DOB
       if (u.email || workerData.email) setEmail(u.email || workerData.email);
+      if (workerData?.company_id !== undefined) {
+        setSelectedCompanyId(workerData.company_id ? String(workerData.company_id) : "");
+      }
       if (u.gender || workerData.gender) {
         setGender((u.gender || workerData.gender).toLowerCase() === "female" ? "female" : "male");
       }
@@ -326,9 +339,10 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
     populate(initialWorker);
 
     // Also query backend for full worker profile in case list had partial data
-    if (initialWorker?.id) {
+    const workerLookupId = initialWorker?.worker_id || initialWorker?.worker?.id || initialWorker?.id;
+    if (workerLookupId) {
       companyApi
-        .getWorkerDetails(initialWorker.id)
+        .getWorkerDetails(Number(workerLookupId))
         .then((res: any) => {
           const fresh = res?.data?.worker || res?.data || res;
           if (fresh) populate(fresh);
@@ -553,7 +567,9 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
     (payload as any).past_experiences = experiences;
     (payload as any).work_experiences = experiences;
 
-    if (companyId) {
+    if (showCompanySelect) {
+      (payload as any).company_id = selectedCompanyId ? Number(selectedCompanyId) : "";
+    } else if (companyId) {
       (payload as any).company_id = companyId;
     }
 
@@ -694,7 +710,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
             {/* Direct Typing Input for ID or Passport (No NIDA checks) */}
             <div className="pt-2">
               <FormField
-                label={`${documentType === "nida" ? "National ID Number" : "Passport Number"} *`}
+                label={documentType === "nida" ? "National ID Number" : "Passport Number"}
                 required
               >
                 <FormInput
@@ -713,6 +729,21 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
           </FormSection>
 
           <FormSection id="section-personal" title="2. Personal Details">
+            {showCompanySelect && (
+              <FormField label="Company (Optional)">
+                <FormSelect
+                  value={selectedCompanyId}
+                  onChange={(e) => setSelectedCompanyId(e.target.value)}
+                >
+                  <option value="">No Company / Independent</option>
+                  {companiesList.map((comp) => (
+                    <option key={comp.id} value={String(comp.id)}>
+                      {comp.name}
+                    </option>
+                  ))}
+                </FormSelect>
+              </FormField>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="First Name" required>
                 <FormInput

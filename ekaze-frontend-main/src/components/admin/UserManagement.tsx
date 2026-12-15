@@ -55,6 +55,10 @@ import { useCardPaymentFlow, isDriverCardPaid } from "@/hooks/useCardPaymentFlow
 import { CreateUserFormPage } from "./CreateUserFormPage";
 import { EditUserFormPage } from "./EditUserFormPage";
 import { ViewUserFormPage } from "./ViewUserFormPage";
+import { CompanyRegisterWorkerPage } from "../company/CompanyRegisterWorkerPage";
+import { companyApi } from "@/api/companyService";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -93,6 +97,8 @@ import { CharacterIllustration } from "@/components/common/CharacterIllustration
 
 const UserManagement = () => {
   const { t } = useLanguage();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("search") || "");
 
@@ -131,6 +137,7 @@ const UserManagement = () => {
   const [selectedCreateRole, setSelectedCreateRole] = useState<string>("employer");
   const [editingUser, setEditingUser] = useState<UserType | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
+  const [isDriverSubmitting, setIsDriverSubmitting] = useState(false);
   const deleteUserMutation = useDeleteUser();
   const {
     cardPayment,
@@ -363,7 +370,116 @@ const UserManagement = () => {
     );
   };
 
+  const companySelectList = (() => {
+    const companyRecords: any[] = Array.isArray(companiesData?.data?.data)
+      ? companiesData.data.data
+      : [];
+    const map = new Map<number, string>();
+    companyRecords.forEach((c: any) => {
+      const cid = Number(c?.company?.id ?? c?.company_id);
+      const cname = c?.company?.company_name || c?.name;
+      if (cid && cname) map.set(cid, String(cname));
+    });
+    return Array.from(map.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  })();
+
+  const handleAdminCreateDriver = async (formData: any) => {
+    setIsDriverSubmitting(true);
+    try {
+      await companyApi.registerNewWorker(formData);
+      toast({
+        variant: "success",
+        title: "Driver Registered",
+        description: "Driver has been registered successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      setIsCreateModalOpen(false);
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: err?.response?.data?.message || "Failed to register driver.",
+      });
+    } finally {
+      setIsDriverSubmitting(false);
+    }
+  };
+
+  const handleAdminUpdateDriver = async (formData: any) => {
+    const workerId = Number((editingUser as any)?.worker_id || (editingUser as any)?.worker?.id);
+    if (!workerId) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: "Worker record ID not found for this driver.",
+      });
+      return;
+    }
+    setIsDriverSubmitting(true);
+    try {
+      const pastExperiencesRaw = formData.past_experiences || formData.work_experiences;
+      const pastExperiencesStr = Array.isArray(pastExperiencesRaw)
+        ? JSON.stringify(pastExperiencesRaw)
+        : pastExperiencesRaw;
+
+      await companyApi.updateWorker(workerId, {
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        phone: formData.phone,
+        email: formData.email ?? "",
+        gender: formData.gender,
+        date_of_birth: formData.date_of_birth,
+        national_id: formData.national_id,
+        passport_number: formData.passport_number,
+        registration_document_type: formData.registration_document_type,
+        photo: formData.photo,
+        profile_photo: formData.photo,
+        company_id: formData.company_id ?? "",
+        education_level: formData.education_level,
+        education_option: formData.education_option,
+        education_field: formData.education_field,
+        driving_licence_type: formData.driving_licence_type,
+        driving_licence_number: formData.driving_licence_number,
+        driving_licence_expiry: formData.driving_licence_expiry,
+        past_experiences: pastExperiencesStr,
+        work_experiences: pastExperiencesStr,
+        district: formData.district,
+        sector: formData.sector,
+        province: formData.province,
+        experience_level: formData.experience_level,
+      } as any);
+      toast({
+        variant: "success",
+        title: "Driver Updated",
+        description: "Driver details updated successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      setEditingUser(null);
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: err?.response?.data?.message || "Failed to update driver details.",
+      });
+    } finally {
+      setIsDriverSubmitting(false);
+    }
+  };
+
   if (isCreateModalOpen) {
+    if (selectedCreateRole === "worker") {
+      return (
+        <CompanyRegisterWorkerPage
+          showCompanySelect
+          companiesList={companySelectList}
+          onBack={() => setIsCreateModalOpen(false)}
+          onSubmit={handleAdminCreateDriver}
+          isLoading={isDriverSubmitting}
+        />
+      );
+    }
     return (
       <CreateUserFormPage
         defaultRole={selectedCreateRole}
@@ -373,6 +489,26 @@ const UserManagement = () => {
   }
 
   if (editingUser) {
+    if (String(editingUser.role || "").toLowerCase() === "worker") {
+      return (
+        <CompanyRegisterWorkerPage
+          initialWorker={{
+            ...editingUser,
+            id: (editingUser as any).worker_id || (editingUser as any).worker?.id || editingUser.id,
+            worker_id: (editingUser as any).worker_id || (editingUser as any).worker?.id,
+            user_id: editingUser.id,
+            company_id: (editingUser as any).company_id ?? (editingUser as any).worker?.company_id ?? "",
+            user: editingUser,
+          }}
+          showCompanySelect
+          companiesList={companySelectList}
+          initialCompanyId={(editingUser as any).company_id ?? (editingUser as any).worker?.company_id ?? ""}
+          onBack={() => setEditingUser(null)}
+          onSubmit={handleAdminUpdateDriver}
+          isLoading={isDriverSubmitting}
+        />
+      );
+    }
     return <EditUserFormPage user={editingUser} onBack={() => setEditingUser(null)} />;
   }
 
@@ -413,6 +549,7 @@ const UserManagement = () => {
               </Button>
             }
             items={[
+              { id: "worker", label: "Driver", onClick: () => { setSelectedCreateRole("worker"); setIsCreateModalOpen(true); } },
               { id: "company", label: "Company", onClick: () => { setSelectedCreateRole("company"); setIsCreateModalOpen(true); } },
               { id: "admin", label: "Admin", onClick: () => { setSelectedCreateRole("admin"); setIsCreateModalOpen(true); } },
             ]}

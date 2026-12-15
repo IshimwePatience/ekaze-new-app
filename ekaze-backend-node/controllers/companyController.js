@@ -487,15 +487,30 @@ const reactivateCompanyWorker = async (req, res, next) => {
 const updateCompanyWorker = async (req, res, next) => {
   try {
     const numericId = parseInt(req.params.id, 10);
-    const company = await Company.findOne({ where: { user_id: req.user.id } });
-    if (!company) return res.status(404).json({ success: false, message: 'Company profile not found' });
+    const isAdmin = String(req.user?.role || '').toLowerCase() === 'admin';
+    let worker = null;
 
-    const worker = await Worker.findOne({
-      where: { id: numericId, company_id: company.id },
-      include: [{ model: User, as: 'user' }]
-    });
+    if (isAdmin) {
+      worker = await Worker.findByPk(numericId, {
+        include: [{ model: User, as: 'user' }]
+      });
+      if (!worker) return res.status(404).json({ success: false, message: 'Driver not found' });
+    } else {
+      const company = await Company.findOne({ where: { user_id: req.user.id } });
+      if (!company) return res.status(404).json({ success: false, message: 'Company profile not found' });
 
-    if (!worker) return res.status(404).json({ success: false, message: 'Worker not found in your company roster' });
+      worker = await Worker.findOne({
+        where: { id: numericId, company_id: company.id },
+        include: [{ model: User, as: 'user' }]
+      });
+
+      if (!worker) return res.status(404).json({ success: false, message: 'Worker not found in your company roster' });
+    }
+
+    if (isAdmin && req.body.company_id !== undefined) {
+      const rawCid = String(req.body.company_id ?? '').trim();
+      worker.company_id = (rawCid && rawCid !== 'none' && rawCid !== 'null') ? (Number(rawCid) || null) : null;
+    }
 
     const {
       first_name,
@@ -529,7 +544,10 @@ const updateCompanyWorker = async (req, res, next) => {
       if (cleanName) worker.user.name = cleanName;
       if (first_name) worker.user.first_name = first_name;
       if (last_name) worker.user.last_name = last_name;
-      if (email !== undefined) worker.user.email = email;
+      if (email !== undefined) {
+        const cleanEmail = email && String(email).trim() ? String(email).trim() : null;
+        worker.user.email = cleanEmail;
+      }
       if (phone) worker.user.phone = phone;
       if (district) worker.user.district = district;
       if (sector) worker.user.sector = sector;
