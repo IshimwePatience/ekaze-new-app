@@ -16,8 +16,6 @@ import {
   CreditCardIcon,
   Plus,
   Lock,
-  Wallet,
-  PiggyBank,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -70,8 +68,8 @@ const WorkerStats = () => {
           </div>
           <Skeleton className="h-5 w-28" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {[...Array(4)].map((_, i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[...Array(2)].map((_, i) => (
             <Skeleton key={i} className="h-28" />
           ))}
         </div>
@@ -103,12 +101,6 @@ const WorkerStats = () => {
   const { user, worker, statistics, current_employment } = data.data;
   const isHired = worker.availability_status === 'hired' || Boolean(statistics?.active_employment) || Boolean(current_employment && (current_employment as any).status === 'active');
 
-  const formatCurrency = (amount: number): string => {
-    return `RF ${new Intl.NumberFormat('en-RW', {
-      maximumFractionDigits: 0,
-    }).format(amount || 0)}`;
-  };
-
   const stats = [
     {
       title: "Active Jobs",
@@ -119,26 +111,6 @@ const WorkerStats = () => {
       color: "text-[#2478b8]",
       bgColor: "bg-blue-50 border border-blue-100",
       tab: "work-history",
-    },
-    {
-      title: "Wallet Balance",
-      value: formatCurrency(Number(statistics?.wallet_balance ?? 0)),
-      subtitle: "available payout",
-      percentage: "MoMo account",
-      icon: Wallet,
-      color: "text-[#2478b8]",
-      bgColor: "bg-blue-50 border border-blue-100",
-      tab: "wallet",
-    },
-    {
-      title: "Saving",
-      value: formatCurrency(Number(statistics?.total_savings ?? statistics?.savings ?? 0)),
-      subtitle: "vault accumulation",
-      percentage: "auto-deducted",
-      icon: PiggyBank,
-      color: "text-[#2478b8]",
-      bgColor: "bg-blue-50 border border-blue-100",
-      tab: "wallet",
     },
     {
       title: "Rating",
@@ -165,7 +137,7 @@ const WorkerStats = () => {
           <div className="lg:col-span-8 space-y-3">
             <p className="text-xs text-slate-500 font-normal">Welcome, {worker.first_name || "Worker"}</p>
             <h1 className="text-2xl font-normal text-slate-900 tracking-tight">
-              Manage your work status & salary payout history
+              Manage your work status & driver profile
             </h1>
 
             <div className="space-y-2 pt-2">
@@ -175,7 +147,7 @@ const WorkerStats = () => {
               </div>
               <div className="flex items-center gap-2.5 text-xs text-slate-600 font-normal">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Instant Mobile Money Payout Account Active</span>
+                <span>Verified Driver Credentials & Work History</span>
               </div>
             </div>
 
@@ -216,7 +188,7 @@ const WorkerStats = () => {
           Worker Overview & Performance
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (

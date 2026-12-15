@@ -27,6 +27,7 @@ import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { api } from "@/lib/api";
 import { jsPDF } from "jspdf";
 
@@ -60,7 +61,7 @@ const WorkerIncidentManagement = () => {
       }
     : null;
 
-  const filtered = incidents.filter((i) => {
+  const rawFiltered = incidents.filter((i) => {
     if (!searchTerm) return true;
     const t = searchTerm.toLowerCase();
     return (
@@ -69,6 +70,9 @@ const WorkerIncidentManagement = () => {
       (i.employer?.user?.name ?? "").toLowerCase().includes(t)
     );
   });
+
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("worker_incidents");
+  const filtered = sortWithPinned(rawFiltered, (i) => i.id);
 
   const getStatusLabel = (status: string) => {
     const map: Record<string, string> = {
@@ -189,6 +193,7 @@ const WorkerIncidentManagement = () => {
 
       {/* Main Studio Styled Table Layout */}
       <div className="w-full bg-white border-t border-slate-200">
+        {selectedIncidentIds.length === 0 ? (
         <StudioFilterBar
           categories={[
             {
@@ -239,6 +244,17 @@ const WorkerIncidentManagement = () => {
             setCurrentPage(1);
           }}
         />
+        ) : (
+          <TableBulkActionBar
+            selectedCount={selectedIncidentIds.length}
+            totalCount={filtered.length}
+            allSelected={selectedIncidentIds.length === filtered.length}
+            onClearSelection={() => setSelectedIncidentIds([])}
+            onToggleSelectAll={() => handleSelectAll(selectedIncidentIds.length < filtered.length)}
+            allPinned={areAllPinned(selectedIncidentIds)}
+            onTogglePin={() => togglePinIds(selectedIncidentIds)}
+          />
+        )}
 
         {/* Table Content Section */}
         {isLoading ? (
@@ -320,9 +336,12 @@ const WorkerIncidentManagement = () => {
                         />
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="text-xs font-semibold text-slate-900 font-mono">
-                          {incident.incident_number}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-slate-900 font-mono">
+                            {incident.incident_number}
+                          </span>
+                          {isPinned(incident.id) && <PinnedIndicator />}
+                        </div>
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="flex items-center gap-3">

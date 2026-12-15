@@ -72,11 +72,10 @@ import { useUsers } from "@/hooks/useUsers";
 import { useEmployerFullDetails } from "@/hooks/useEmployers";
 import type { Company } from "@/types/company.types";
 import { useLanguage } from "@/contexts/LanguageContext";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
-import logo from "@/assets/reallogo.png";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { StudioFilterBar, type FilterCategory } from "@/components/common/StudioFilterBar";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
+import { downloadInvoiceOrReceiptPDF } from "@/lib/invoicePdf";
 
 // Exact 2-tone Blue Folder Icon matching user's uploaded reference image
 const BlueFolderIcon = ({ className = "w-14 h-11" }: { className?: string }) => (
@@ -140,6 +139,7 @@ const CompanyManagement = () => {
   } = useCardPaymentFlow(() => setSelectedWorkerIds([]));
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("admin_company_workers");
 
   const invalidatePaymentViews = () => {
     queryClient.invalidateQueries({ queryKey: ["company-full-details"] });
@@ -213,140 +213,7 @@ const CompanyManagement = () => {
     invoiceData: typeof selectedInvoice,
     docType: "Invoice" | "Receipt" = "Invoice"
   ) => {
-    if (!invoiceData) return;
-
-    const titleText = docType === "Invoice" ? "Invoice" : "Payment Receipt";
-    const fileName = `${docType}-${invoiceData.invoiceNo}.pdf`;
-
-    let input = document.getElementById("invoice-pdf-container");
-    let temporaryContainerCreated = false;
-
-    if (!input) {
-      temporaryContainerCreated = true;
-      input = document.createElement("div");
-      input.style.position = "fixed";
-      input.style.left = "-9999px";
-      input.style.top = "-9999px";
-      input.style.width = "750px";
-      input.style.backgroundColor = "#ffffff";
-      document.body.appendChild(input);
-
-      input.innerHTML = `
-        <div style="padding: 40px; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #0f172a;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-              <h1 style="font-size: 28px; font-weight: 700; margin: 0; color: #0f172a;">${titleText}</h1>
-              <div style="margin-top: 16px; font-size: 12px; line-height: 1.6;">
-                <div><strong style="width: 110px; display: inline-block;">${docType} number:</strong> <strong>${invoiceData.invoiceNo}</strong></div>
-                <div><span style="width: 110px; display: inline-block; color: #475569;">Date of issue:</span> ${invoiceData.date}</div>
-                <div><span style="width: 110px; display: inline-block; color: #475569;">Date due:</span> ${invoiceData.date}</div>
-              </div>
-            </div>
-            <div style="text-align: right;">
-              <img src="${logo}" style="height: 40px; width: auto; display: block; margin-left: auto;" />
-              <span style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-top: 4px;">Ekaze</span>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px; font-size: 12px; line-height: 1.6;">
-            <div>
-              <p style="font-weight: 700; margin: 0 0 4px 0; color: #0f172a;">Ekaze Ltd</p>
-              <p style="margin: 0;">KN 5 Rd, Nyarugenge</p>
-              <p style="margin: 0;">PMB 90375</p>
-              <p style="margin: 0;">Kigali, Rwanda</p>
-              <p style="margin: 0;">TIN: 129845763</p>
-              <p style="margin: 0; color: #475569;">support@ekazepay.rw</p>
-            </div>
-            <div>
-              <p style="font-weight: 700; margin: 0 0 4px 0; color: #0f172a;">Bill to</p>
-              <p style="font-weight: 600; margin: 0; color: #0f172a;">${invoiceData.clientName}'s Organization</p>
-              <p style="margin: 0;">KK 11 St</p>
-              <p style="margin: 0;">Kigali</p>
-              <p style="margin: 0;">Rwanda</p>
-              <p style="margin: 0; color: #475569;">${invoiceData.clientName.toLowerCase().replace(/\s+/g, '')}@gmail.com</p>
-            </div>
-          </div>
-
-          <div style="margin-top: 32px;">
-            <h2 style="font-size: 20px; font-weight: 700; margin: 0 0 4px 0; color: #0f172a;">${invoiceData.amount} paid on ${invoiceData.date}</h2>
-            <p style="font-size: 12px; color: #2563eb; text-decoration: underline; margin: 0;">Paid online via ${invoiceData.paymentChannel}</p>
-            <p style="font-size: 11px; color: #475569; margin-top: 12px;">While we prefer electronic payment methods, any checks must be sent to the address below, NOT to our Kigali main office.</p>
-            <p style="font-family: monospace; color: #cbd5e1; margin: 4px 0;">---------------------------------</p>
-            <p style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #334155; margin: 0;">PAYMENT ADDRESS:</p>
-            <p style="font-size: 12px; font-weight: 600; margin: 2px 0 0 0;">Ekaze Ltd</p>
-            <p style="font-size: 12px; margin: 0;">P.O. Box 104477</p>
-            <p style="font-size: 12px; margin: 0;">Kigali, Rwanda</p>
-          </div>
-
-          <div style="margin-top: 32px;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
-              <thead>
-                <tr style="border-bottom: 2px solid #0f172a; text-align: left; color: #475569; font-weight: 600;">
-                  <th style="padding-bottom: 8px;">Description</th>
-                  <th style="padding-bottom: 8px; text-align: right;">Qty</th>
-                  <th style="padding-bottom: 8px; text-align: right;">Unit price</th>
-                  <th style="padding-bottom: 8px; text-align: right;">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style="border-bottom: 1px solid #e2e8f0;">
-                  <td style="padding: 12px 0;">
-                    <div style="font-weight: 600; color: #0f172a;">${invoiceData.item}</div>
-                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Service Period: ${invoiceData.date}</div>
-                  </td>
-                  <td style="padding: 12px 0; text-align: right; font-weight: 500;">1</td>
-                  <td style="padding: 12px 0; text-align: right; font-weight: 500;">${invoiceData.amount}</td>
-                  <td style="padding: 12px 0; text-align: right; font-weight: 700; color: #0f172a;">${invoiceData.amount}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
-              <div style="width: 240px; font-size: 12px;">
-                <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; color: #334155;">
-                  <span>Subtotal</span>
-                  <span style="font-weight: 500;">${invoiceData.amount}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; color: #334155;">
-                  <span>Total</span>
-                  <span style="font-weight: 500;">${invoiceData.amount}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; padding: 8px 0; font-weight: 700; color: #0f172a; font-size: 14px;">
-                  <span>Amount paid</span>
-                  <span>${invoiceData.amount}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    try {
-      const canvas = await html2canvas(input, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: "#ffffff",
-      });
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
-      const imgWidth = 210;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      pdf.save(fileName);
-    } catch (err) {
-      console.error("PDF download error:", err);
-      window.print();
-    } finally {
-      if (temporaryContainerCreated && input && input.parentNode) {
-        input.parentNode.removeChild(input);
-      }
-    }
+    await downloadInvoiceOrReceiptPDF(invoiceData, docType);
   };
 
   // Selected Item Detail Modal State
@@ -896,37 +763,45 @@ const CompanyManagement = () => {
             />
 
             {/* Contextual Bulk Action Bar or StudioFilterBar */}
-            {companyActiveTab === "workers" && selectedWorkerIds.length > 0 ? (
-              <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => setSelectedWorkerIds([])}
-                    className="p-1 hover:bg-slate-200 rounded-full text-slate-500 transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                  <span className="text-xs font-semibold text-slate-700 font-sans">
-                    {selectedWorkerIds.length} selected
-                  </span>
-                </div>
-
-                <Button
-                  size="sm"
-                  onClick={
-                    allSelectedPaid
-                      ? () => openPrintCards(selectedWorkerIds)
-                      : () => requestCards(selectedWorkerIds, true)
+            {companyActiveTab === "workers" && selectedWorkerIds.length > 0 ? (() => {
+              const selectedWorkersRows = filteredWorkers.filter((w: any) =>
+                selectedWorkerIds.includes(Number(w.id))
+              );
+              const paidCardIds = selectedWorkersRows
+                .filter(isDriverCardPaid)
+                .map((w: any) => Number(w.id));
+              const unpaidCardIds = selectedWorkersRows
+                .filter((w: any) => !isDriverCardPaid(w))
+                .map((w: any) => Number(w.id));
+              return (
+                <TableBulkActionBar
+                  selectedCount={selectedWorkerIds.length}
+                  totalCount={filteredWorkers.length}
+                  allSelected={
+                    filteredWorkers.length > 0 &&
+                    filteredWorkers.every((w: any) => selectedWorkerIds.includes(Number(w.id)))
                   }
-                  disabled={isGeneratingCards}
-                  className="h-8 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded-xl px-4 font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  {isGeneratingCards && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>
-                    {allSelectedPaid ? "Get Business Cards" : "Generate Business Cards"} ({selectedWorkerIds.length})
-                  </span>
-                </Button>
-              </div>
-            ) : (
+                  onClearSelection={() => setSelectedWorkerIds([])}
+                  onToggleSelectAll={() => {
+                    if (
+                      filteredWorkers.length > 0 &&
+                      filteredWorkers.every((w: any) => selectedWorkerIds.includes(Number(w.id)))
+                    ) {
+                      setSelectedWorkerIds([]);
+                    } else {
+                      setSelectedWorkerIds(filteredWorkers.map((w: any) => Number(w.id)));
+                    }
+                  }}
+                  allPinned={areAllPinned(selectedWorkerIds)}
+                  onTogglePin={() => togglePinIds(selectedWorkerIds)}
+                  paidCardIds={paidCardIds}
+                  unpaidCardIds={unpaidCardIds}
+                  isLoadingCards={isGeneratingCards}
+                  onGetCards={(ids) => openPrintCards(ids)}
+                  onGenerateCards={(ids) => requestCards(ids, true)}
+                />
+              );
+            })() : (
               <StudioFilterBar
                 categories={
                   companyActiveTab === "workers"
@@ -992,7 +867,7 @@ const CompanyManagement = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredWorkers.map((w: any) => {
+                      {sortWithPinned(filteredWorkers, (w: any) => w.id).map((w: any) => {
                         const workerId = Number(w.id);
                         const isSelected = selectedWorkerIds.includes(workerId);
                         const isPaid = isDriverCardPaid(w);
@@ -1022,9 +897,12 @@ const CompanyManagement = () => {
                                     <DefaultAvatarSVG className="w-full h-full" />
                                   </AvatarFallback>
                                 </Avatar>
-                                <p className="text-xs font-semibold text-slate-900 font-sans">
-                                  {w.user?.name || "Driver"}
-                                </p>
+                                <div className="flex items-center gap-1.5">
+                                  <p className="text-xs font-semibold text-slate-900 font-sans">
+                                    {w.user?.name || "Driver"}
+                                  </p>
+                                  {isPinned(workerId) && <PinnedIndicator />}
+                                </div>
                               </div>
                             </TableCell>
                             <TableCell className="py-3">

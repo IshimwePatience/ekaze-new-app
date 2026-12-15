@@ -94,6 +94,7 @@ import { StudioFilterBar, FilterCategory } from "@/components/common/StudioFilte
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 
 const UserManagement = () => {
   const { t } = useLanguage();
@@ -115,7 +116,7 @@ const UserManagement = () => {
   const [cardPaidFilter, setCardPaidFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState<"companies" | "workers">("companies");
+  const [activeTab, setActiveTab] = useState<"companies" | "workers" | "admins">("companies");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
@@ -158,18 +159,20 @@ const UserManagement = () => {
 
   const { data: allUsersData, isLoading: isLoadingAll } = useUsers(currentPage, {
     search: searchTerm || undefined,
-    role: activeTab === 'companies' ? 'company' : 'worker',
+    role: activeTab === 'companies' ? 'company' : activeTab === 'workers' ? 'worker' : 'admin',
     status: statusFilter !== 'all' ? statusFilter : undefined,
-    is_verified: verifiedFilter === 'true' ? true : verifiedFilter === 'false' ? false : undefined,
+    is_verified: activeTab !== 'admins' ? (verifiedFilter === 'true' ? true : verifiedFilter === 'false' ? false : undefined) : undefined,
     district: locationFilter !== 'all' ? locationFilter : undefined,
     card_paid: activeTab === 'workers' && cardPaidFilter !== 'all' ? cardPaidFilter : undefined,
     company_id: activeTab === 'workers' && companyFilter !== 'all' ? companyFilter : undefined,
     per_page: perPage,
   });
 
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`admin_users_${activeTab}`);
+
   const { data: statisticsData } = useUserStatistics();
 
-  // Role-based count queries for the two tabs (also feeds all companies for Driver filter)
+  // Role-based count queries for the tabs (also feeds all companies for Driver filter)
   const { data: companiesData, isLoading: isLoadingCompanies } = useUsersByRole('company', {
     per_page: 500,
   });
@@ -178,10 +181,15 @@ const UserManagement = () => {
     per_page: 1,
   });
 
-  const handleTabChange = (value: "companies" | "workers") => {
+  const { data: adminsData, isLoading: isLoadingAdmins } = useUsersByRole('admin', {
+    per_page: 1,
+  });
+
+  const handleTabChange = (value: "companies" | "workers" | "admins") => {
     setActiveTab(value);
     setCardPaidFilter("all");
     setCompanyFilter("all");
+    if (value === "admins") setVerifiedFilter("all");
     setCurrentPage(1);
     setSelectedUserIds([]);
   };
@@ -207,7 +215,8 @@ const UserManagement = () => {
   };
 
   const currentData = getCurrentData();
-  const users = currentData?.data || [];
+  const rawUsers = currentData?.data || [];
+  const users = sortWithPinned(rawUsers, (u: any) => u.id);
 
   const pagination = currentData ? {
     current_page: currentData.current_page,
@@ -578,7 +587,7 @@ const UserManagement = () => {
             items={[
               { id: "worker", label: "Driver", onClick: () => { setSelectedCreateRole("worker"); setIsCreateModalOpen(true); } },
               { id: "company", label: "Company", onClick: () => { setSelectedCreateRole("company"); setIsCreateModalOpen(true); } },
-              { id: "admin", label: "Admin", onClick: () => { setSelectedCreateRole("admin"); setIsCreateModalOpen(true); } },
+              { id: "admin", label: "Super Admin", onClick: () => { setSelectedCreateRole("admin"); setIsCreateModalOpen(true); } },
             ]}
           />
         </PageHeaderBreadcrumb>
@@ -586,7 +595,7 @@ const UserManagement = () => {
 
       {/* Main YouTube Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* Two Tabs: Companies & Drivers */}
+        {/* Three Tabs: Companies, Drivers & Super Admins */}
         <TableTabs
           activeTab={activeTab}
           onChange={handleTabChange}
@@ -600,6 +609,11 @@ const UserManagement = () => {
               key: "workers",
               label: "Drivers",
               count: workersData?.data?.total ?? statisticsData?.data?.roles?.worker ?? 0,
+            },
+            {
+              key: "admins",
+              label: "Super Admins",
+              count: adminsData?.data?.total ?? statisticsData?.data?.roles?.admin ?? 0,
             },
           ]}
         />
@@ -655,15 +669,19 @@ const UserManagement = () => {
                     { value: "suspended", label: "Suspended" },
                   ],
                 },
-                {
-                  id: "verified",
-                  label: "Verified",
-                  options: [
-                    { value: "all", label: "All" },
-                    { value: "true", label: "Verified" },
-                    { value: "false", label: "Unverified" },
-                  ],
-                },
+                ...(activeTab !== "admins"
+                  ? [
+                      {
+                        id: "verified",
+                        label: "Verified",
+                        options: [
+                          { value: "all", label: "All" },
+                          { value: "true", label: "Verified" },
+                          { value: "false", label: "Unverified" },
+                        ],
+                      },
+                    ]
+                  : []),
                 {
                   id: "location",
                   label: "Location",
@@ -720,7 +738,7 @@ const UserManagement = () => {
               ...(activeTab === "workers"
                 ? { company: companyFilter, card_paid: cardPaidFilter }
                 : {}),
-              verified: verifiedFilter,
+              ...(activeTab !== "admins" ? { verified: verifiedFilter } : {}),
               location: locationFilter,
             }}
             onFilterChange={(catId, val) => {
@@ -732,7 +750,13 @@ const UserManagement = () => {
               setCurrentPage(1);
             }}
             searchTerm={searchTerm}
-            searchPlaceholder={activeTab === "companies" ? "Search in Companies..." : "Search in Drivers..."}
+            searchPlaceholder={
+              activeTab === "companies"
+                ? "Search in Companies..."
+                : activeTab === "workers"
+                  ? "Search in Drivers..."
+                  : "Search in Super Admins..."
+            }
             onSearchChange={(val) => {
               setSearchTerm(val);
               setCurrentPage(1);
@@ -747,55 +771,30 @@ const UserManagement = () => {
               setCurrentPage(1);
             }}
           />
-        ) : (
-          /* YouTube Studio Style Contextual Bulk Action Bar (Matching Image 3) */
-          <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedUserIds([])}
-                className="p-1 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="text-xs font-semibold">
-                {selectedUserIds.length} selected
-              </span>
-              <button
-                onClick={() => handleSelectAll(selectedUserIds.length < users.length)}
-                className="text-xs text-[#38BDF8] hover:underline font-medium ml-1"
-              >
-                ({selectedUserIds.length === users.length ? "Deselect all" : "Select all"})
-              </button>
-            </div>
+        ) : (() => {
+          const selectedDrivers = activeTab === "workers"
+            ? users.filter((u: any) => selectedUserIds.includes(u.id) && u.worker_id)
+            : [];
+          const paidIds = selectedDrivers.filter(isDriverCardPaid).map((u: any) => Number(u.worker_id));
+          const unpaidIds = selectedDrivers.filter((u: any) => !isDriverCardPaid(u)).map((u: any) => Number(u.worker_id));
 
-            <div className="flex items-center gap-2">
-              {activeTab === "workers" && (() => {
-                const selectedDrivers = users.filter((u: any) => selectedUserIds.includes(u.id) && u.worker_id);
-                const selectedWorkerIds = selectedDrivers.map((u: any) => Number(u.worker_id));
-                const allSelectedPaid = selectedDrivers.length > 0 && selectedDrivers.every(isDriverCardPaid);
-                if (selectedWorkerIds.length === 0) return null;
-
-                return (
-                  <Button
-                    size="sm"
-                    onClick={
-                      allSelectedPaid
-                        ? () => openPrintCards(selectedWorkerIds)
-                        : () => requestCards(selectedWorkerIds, true)
-                    }
-                    disabled={isGeneratingCards}
-                    className="h-8 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded-xl px-4 font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {isGeneratingCards && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>
-                      {allSelectedPaid ? "Get Business Cards" : "Generate Business Cards"} ({selectedWorkerIds.length})
-                    </span>
-                  </Button>
-                );
-              })()}
-            </div>
-          </div>
-        )}
+          return (
+            <TableBulkActionBar
+              selectedCount={selectedUserIds.length}
+              totalCount={users.length}
+              allSelected={selectedUserIds.length === users.length}
+              onClearSelection={() => setSelectedUserIds([])}
+              onToggleSelectAll={() => handleSelectAll(selectedUserIds.length < users.length)}
+              allPinned={areAllPinned(selectedUserIds)}
+              onTogglePin={() => togglePinIds(selectedUserIds)}
+              paidCardIds={activeTab === "workers" ? paidIds : []}
+              unpaidCardIds={activeTab === "workers" ? unpaidIds : []}
+              isLoadingCards={isGeneratingCards}
+              onGetCards={(ids) => openPrintCards(ids)}
+              onGenerateCards={(ids) => requestCards(ids, true)}
+            />
+          );
+        })()}
 
         {/* Table Content Section (Flat YouTube Studio Table) */}
         {isLoading() ? (
@@ -835,11 +834,21 @@ const UserManagement = () => {
               ) : (
                 <Button
                   size="sm"
-                  onClick={() => setIsCreateModalOpen(true)}
-                  className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-3 py-1.5 rounded shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  onClick={() => {
+                    setSelectedCreateRole(
+                      activeTab === "companies" ? "company" : activeTab === "workers" ? "worker" : "admin"
+                    );
+                    setIsCreateModalOpen(true);
+                  }}
+                  className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>{t("admin.userManagement.addNewUser")}</span>
+                  <span>
+                    {activeTab === "admins"
+                      ? "Add Super Admin"
+                      : activeTab === "workers"
+                        ? "Add Driver"
+                        : t("admin.userManagement.addNewUser")}
+                  </span>
                 </Button>
               )
             }
@@ -857,12 +866,12 @@ const UserManagement = () => {
                     />
                   </TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">
-                    {activeTab === "companies" ? "Company" : "Driver"}
+                    {activeTab === "companies" ? "Company" : activeTab === "workers" ? "Driver" : "Super Admin"}
                   </TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">Email</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.contact")}</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">
-                    {activeTab === "companies" ? "Workers" : "Company"}
+                    {activeTab === "companies" ? "Workers" : activeTab === "workers" ? "Company" : "Role"}
                   </TableHead>
                   {activeTab === "workers" && (
                     <TableHead className="text-xs font-semibold text-slate-900 font-sans">
@@ -870,7 +879,9 @@ const UserManagement = () => {
                     </TableHead>
                   )}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.status")}</TableHead>
-                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.verified")}</TableHead>
+                  {activeTab !== "admins" && (
+                    <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.verified")}</TableHead>
+                  )}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.location")}</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans text-right pr-2">{t("admin.userManagement.actions")}</TableHead>
                 </TableRow>
@@ -899,10 +910,11 @@ const UserManagement = () => {
                               <DefaultAvatarSVG className="w-full h-full" />
                             </AvatarFallback>
                           </Avatar>
-                          <div>
+                          <div className="flex items-center gap-1.5">
                             <p className="text-xs font-semibold text-slate-900 font-sans">
                               {activeTab === "companies" ? (user.company_name || user.name) : user.name}
                             </p>
+                            {isPinned(user.id) && <PinnedIndicator />}
                           </div>
                         </div>
                       </TableCell>
@@ -919,9 +931,13 @@ const UserManagement = () => {
                           <span className="text-xs font-normal text-slate-600 font-sans">
                             {user.workers_count ?? 0}
                           </span>
-                        ) : (
+                        ) : activeTab === "workers" ? (
                           <span className="text-xs font-normal text-slate-700 font-sans">
                             {user.company_name || "—"}
+                          </span>
+                        ) : (
+                          <span className="text-xs font-normal text-slate-700 font-sans">
+                            Super Admin
                           </span>
                         )}
                       </TableCell>
@@ -944,6 +960,7 @@ const UserManagement = () => {
                           {getStatusText(user.status)}
                         </span>
                       </TableCell>
+                      {activeTab !== "admins" && (
                       <TableCell className="py-3">
                         {["admin", "police", "supervisor"].includes(user.role?.toLowerCase()) ? (
                           <span className="text-xs font-semibold text-slate-400 font-sans">N/A</span>
@@ -959,6 +976,7 @@ const UserManagement = () => {
                           </div>
                         )}
                       </TableCell>
+                      )}
                       <TableCell className="text-xs text-slate-900 font-semibold font-sans py-3">
                         {user.district || t("admin.userManagement.notAvailable")}
                       </TableCell>

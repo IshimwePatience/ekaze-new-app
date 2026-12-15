@@ -63,6 +63,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
 import {
   Table,
@@ -108,8 +109,9 @@ const ActiveWorkers = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  // Selection
+  // Selection & Pinning
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_active_workers");
 
   // Modals
   const [detailsWorkerId, setDetailsWorkerId] = useState<number | null>(null);
@@ -244,7 +246,12 @@ const ActiveWorkers = () => {
     return list;
   }, [displayedWorkers, affiliationFilter, searchTerm, sortBy]);
 
-  const allActiveIds = filteredWorkers.map((w) => w.id);
+  const orderedWorkers = useMemo(
+    () => sortWithPinned(filteredWorkers, (w) => w.id),
+    [filteredWorkers, sortWithPinned]
+  );
+
+  const allActiveIds = orderedWorkers.map((w) => w.id);
   const allSelected =
     allActiveIds.length > 0 && allActiveIds.every((id) => selectedIds.has(id));
 
@@ -416,60 +423,72 @@ const ActiveWorkers = () => {
             { key: "history", label: "History", count: historyWorkers.length },
           ]}
         />
-        <StudioFilterBar
-          categories={[
-            {
-              id: "affiliation",
-              label: "Affiliation",
-              options: [
-                { value: "all", label: "All Affiliations" },
-                { value: "company", label: "Company Workers" },
-                { value: "freelance", label: "Freelancers" },
-              ],
-            },
-            {
-              id: "sortBy",
-              label: "Sort By",
-              options: [
-                { value: "recent", label: "Most Recent" },
-                { value: "oldest", label: "Oldest First" },
-                { value: "name", label: "Name (A-Z)" },
-                { value: "rating", label: "Highest Rated" },
-              ],
-            },
-          ]}
-          activeFilters={{
-            sortBy: sortBy || "recent",
-            affiliation: affiliationFilter || "all",
-          }}
-          onFilterChange={(catId, val) => {
-            if (catId === "sortBy") setSortBy(val as any);
-            if (catId === "affiliation") setAffiliationFilter(val as any);
-            setCurrentPage(1);
-          }}
-          searchTerm={searchTerm}
-          searchPlaceholder={
-            workerTab === "not_signed"
-              ? "Search in Not Yet Signed..."
-              : workerTab === "hired"
-                ? "Search in Hired..."
-                : "Search in History..."
-          }
-          onSearchChange={(val) => {
-            setSearchTerm(val);
-            setCurrentPage(1);
-          }}
-          onClearAll={() => {
-            setSearchTerm("");
-            setSortBy("recent");
-            setGroupBy("none");
-            setAffiliationFilter("all");
-            setCurrentPage(1);
-          }}
-        />
+        {selectedIds.size === 0 ? (
+          <StudioFilterBar
+            categories={[
+              {
+                id: "affiliation",
+                label: "Affiliation",
+                options: [
+                  { value: "all", label: "All Affiliations" },
+                  { value: "company", label: "Company Workers" },
+                  { value: "freelance", label: "Freelancers" },
+                ],
+              },
+              {
+                id: "sortBy",
+                label: "Sort By",
+                options: [
+                  { value: "recent", label: "Most Recent" },
+                  { value: "oldest", label: "Oldest First" },
+                  { value: "name", label: "Name (A-Z)" },
+                  { value: "rating", label: "Highest Rated" },
+                ],
+              },
+            ]}
+            activeFilters={{
+              sortBy: sortBy || "recent",
+              affiliation: affiliationFilter || "all",
+            }}
+            onFilterChange={(catId, val) => {
+              if (catId === "sortBy") setSortBy(val as any);
+              if (catId === "affiliation") setAffiliationFilter(val as any);
+              setCurrentPage(1);
+            }}
+            searchTerm={searchTerm}
+            searchPlaceholder={
+              workerTab === "not_signed"
+                ? "Search in Not Yet Signed..."
+                : workerTab === "hired"
+                  ? "Search in Hired..."
+                  : "Search in History..."
+            }
+            onSearchChange={(val) => {
+              setSearchTerm(val);
+              setCurrentPage(1);
+            }}
+            onClearAll={() => {
+              setSearchTerm("");
+              setSortBy("recent");
+              setGroupBy("none");
+              setAffiliationFilter("all");
+              setCurrentPage(1);
+            }}
+          />
+        ) : (
+          <TableBulkActionBar
+            selectedCount={selectedIds.size}
+            totalCount={orderedWorkers.length}
+            allSelected={allSelected}
+            onClearSelection={() => setSelectedIds(new Set())}
+            onToggleSelectAll={toggleAll}
+            allPinned={areAllPinned(Array.from(selectedIds))}
+            onTogglePin={() => togglePinIds(Array.from(selectedIds))}
+          />
+        )}
 
         {/* Table Content Section */}
-        {filteredWorkers.length === 0 ? (
+        {orderedWorkers.length === 0 ? (
           <CharacterIllustration
             type="users"
             title="No active workers found"
@@ -500,7 +519,7 @@ const ActiveWorkers = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredWorkers.map((worker) => {
+                {orderedWorkers.map((worker) => {
                   const isSelected = selectedIds.has(worker.id);
                   const isVerified = (worker as any).is_verified || (worker as any).national_id_verified;
                   const isCompany = Boolean(
@@ -539,8 +558,9 @@ const ActiveWorkers = () => {
                               <DefaultAvatarSVG className="w-full h-full" />
                             </AvatarFallback>
                           </Avatar>
-                          <div>
+                          <div className="flex items-center gap-1.5">
                             <p className="text-xs font-semibold text-slate-900">{worker.full_name}</p>
+                            {isPinned(worker.id) && <PinnedIndicator />}
                           </div>
                         </div>
                       </TableCell>

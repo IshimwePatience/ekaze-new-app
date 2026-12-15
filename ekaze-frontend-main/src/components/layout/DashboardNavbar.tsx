@@ -174,7 +174,7 @@ export const getRoleSearchPlaceholder = (role?: string, isRw?: boolean): string 
       case "employer":
         return "Shakisha (/) abakozi, amasezerano, ubwishyu, n'ibindi";
       case "worker":
-        return "Shakisha (/) akazi, amasaha, ikofi yawe, n'ibindi";
+        return "Shakisha (/) akazi, amateka, ibibazo, n'ibindi";
       case "company":
         return "Shakisha (/) abakozi, ibyifuzo, abakoresha, n'ibindi";
       case "police":
@@ -192,7 +192,7 @@ export const getRoleSearchPlaceholder = (role?: string, isRw?: boolean): string 
     case "employer":
       return "Search (/) for workers, contracts, payments, and more";
     case "worker":
-      return "Search (/) for jobs, shifts, wallet, and more";
+      return "Search (/) for jobs, work history, incidents, and more";
     case "company":
       return "Search (/) for staff, client requests, revenue, and more";
     case "police":

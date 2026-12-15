@@ -52,6 +52,7 @@ import {
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import api from "@/lib/api";
 
 interface CompanyInfo {
@@ -168,6 +169,8 @@ export const DistrictWorkforce = () => {
     setSelectedWorkerIds([]);
   };
 
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`supervisor_workforce_${workerTab}`);
+
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       setSelectedWorkerIds(workers.map((w) => w.id));
@@ -242,28 +245,15 @@ export const DistrictWorkforce = () => {
             }}
           />
         ) : (
-          <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedWorkerIds([])}
-                className="p-1 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="text-xs font-semibold">
-                {selectedWorkerIds.length} selected
-              </span>
-              <button
-                onClick={() => handleSelectAll(selectedWorkerIds.length < workers.length)}
-                className="text-xs text-[#38BDF8] hover:underline font-medium ml-1"
-              >
-                ({selectedWorkerIds.length === workers.length ? "Deselect all" : "Select all"})
-              </button>
-            </div>
-            <div className="text-xs text-slate-300">
-              {workerTab === "hired" ? "Currently Hired" : "Contract Terminated"} District Workforce ({districtName})
-            </div>
-          </div>
+          <TableBulkActionBar
+            selectedCount={selectedWorkerIds.length}
+            totalCount={workers.length}
+            allSelected={selectedWorkerIds.length === workers.length}
+            onClearSelection={() => setSelectedWorkerIds([])}
+            onToggleSelectAll={() => handleSelectAll(selectedWorkerIds.length < workers.length)}
+            allPinned={areAllPinned(selectedWorkerIds)}
+            onTogglePin={() => togglePinIds(selectedWorkerIds)}
+          />
         )}
 
         {/* Table Content Section */}
@@ -320,7 +310,7 @@ export const DistrictWorkforce = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {workers.map((worker) => {
+                {sortWithPinned(workers, (w) => w.id).map((worker) => {
                   const isSelected = selectedWorkerIds.includes(worker.id);
                   return (
                     <TableRow
@@ -346,8 +336,9 @@ export const DistrictWorkforce = () => {
                               <DefaultAvatarSVG className="w-full h-full" />
                             </AvatarFallback>
                           </Avatar>
-                          <div className="text-xs font-sans text-slate-800">
+                          <div className="text-xs font-sans text-slate-800 flex items-center gap-1.5">
                             <span className="font-semibold text-slate-900">{worker.name}</span>
+                            {isPinned(worker.id) && <PinnedIndicator />}
                             {worker.skills?.length > 0 && (
                               <span className="text-slate-500">
                                 {", "}

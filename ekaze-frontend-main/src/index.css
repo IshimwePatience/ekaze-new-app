@@ -491,9 +491,21 @@ body[data-scroll-locked] {
 }
 
 .dashboard-app-layout table td,
-.dashboard-app-layout table td .text-xs {
+.dashboard-app-layout table td p,
+.dashboard-app-layout table td span,
+.dashboard-app-layout table td div,
+.dashboard-app-layout table td a,
+.dashboard-app-layout table td button:not([role="checkbox"]) {
   font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
   line-height: 1.45 !important;
+}
+
+.dashboard-app-layout table td .text-\[11px\] {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
 }
 
 /* Ensure username, password, cursor, and autofill have 100% identical size and font */

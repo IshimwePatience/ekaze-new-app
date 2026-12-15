@@ -36,6 +36,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { downloadInvoicePdf } from "@/utils/pdfGenerator";
 
 const TransactionHistory = () => {
@@ -49,6 +50,7 @@ const TransactionHistory = () => {
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
   const [selectedTxIds, setSelectedTxIds] = useState<number[]>([]);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_transactions");
 
   // Modal state for Set Payment Method
   const [showPaymentMethodModal, setShowPaymentMethodModal] = useState(false);
@@ -307,6 +309,10 @@ const TransactionHistory = () => {
   };
 
   const transactions = data?.data?.data || [];
+  const orderedTransactions = useMemo(
+    () => sortWithPinned(transactions, (tx: any) => tx.id),
+    [transactions, sortWithPinned]
+  );
   const pagination = data?.data
     ? {
         current_page: data.data.current_page,
@@ -536,50 +542,69 @@ const TransactionHistory = () => {
 
       {/* Main Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        <StudioFilterBar
-          categories={[
-            {
-              id: "status",
-              label: "Status",
-              options: [
-                { value: "all", label: "All Status" },
-                { value: "completed", label: "Paid on Time" },
-                { value: "overdue", label: "Overdue" },
-              ],
-            },
-            {
-              id: "method",
-              label: "Payment Method",
-              options: [
-                { value: "all", label: "All Methods" },
-                { value: "mobile_money", label: "MTN Mobile Money" },
-                { value: "airtel_money", label: "Airtel Money" },
-                { value: "card", label: "Bank Card" },
-              ],
-            },
-          ]}
-          activeFilters={{
-            status: statusFilter,
-            method: methodFilter,
-          }}
-          onFilterChange={(catId, val) => {
-            if (catId === "status") setStatusFilter(val);
-            if (catId === "method") setMethodFilter(val);
-            setCurrentPage(1);
-          }}
-          searchTerm={searchTerm}
-          searchPlaceholder="Search in Payments & Ledger..."
-          onSearchChange={(val) => {
-            setSearchTerm(val);
-            setCurrentPage(1);
-          }}
-          onClearAll={() => {
-            setSearchTerm("");
-            setStatusFilter("all");
-            setMethodFilter("all");
-            setCurrentPage(1);
-          }}
-        />
+        {selectedTxIds.length === 0 ? (
+          <StudioFilterBar
+            categories={[
+              {
+                id: "status",
+                label: "Status",
+                options: [
+                  { value: "all", label: "All Status" },
+                  { value: "completed", label: "Paid on Time" },
+                  { value: "overdue", label: "Overdue" },
+                ],
+              },
+              {
+                id: "method",
+                label: "Payment Method",
+                options: [
+                  { value: "all", label: "All Methods" },
+                  { value: "mobile_money", label: "MTN Mobile Money" },
+                  { value: "airtel_money", label: "Airtel Money" },
+                  { value: "card", label: "Bank Card" },
+                ],
+              },
+            ]}
+            activeFilters={{
+              status: statusFilter,
+              method: methodFilter,
+            }}
+            onFilterChange={(catId, val) => {
+              if (catId === "status") setStatusFilter(val);
+              if (catId === "method") setMethodFilter(val);
+              setCurrentPage(1);
+            }}
+            searchTerm={searchTerm}
+            searchPlaceholder="Search in Payments & Ledger..."
+            onSearchChange={(val) => {
+              setSearchTerm(val);
+              setCurrentPage(1);
+            }}
+            onClearAll={() => {
+              setSearchTerm("");
+              setStatusFilter("all");
+              setMethodFilter("all");
+              setCurrentPage(1);
+            }}
+          />
+        ) : (
+          <TableBulkActionBar
+            selectedCount={selectedTxIds.length}
+            totalCount={orderedTransactions.length}
+            allSelected={
+              orderedTransactions.length > 0 &&
+              selectedTxIds.length === orderedTransactions.length
+            }
+            onClearSelection={() => setSelectedTxIds([])}
+            onToggleSelectAll={() =>
+              handleSelectAll(
+                !(orderedTransactions.length > 0 && selectedTxIds.length === orderedTransactions.length)
+              )
+            }
+            allPinned={areAllPinned(selectedTxIds)}
+            onTogglePin={() => togglePinIds(selectedTxIds)}
+          />
+        )}
 
         {/* Table Content Section */}
         {isLoading ? (
@@ -634,7 +659,7 @@ const TransactionHistory = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactions.map((tx: any) => {
+                {orderedTransactions.map((tx: any) => {
                   const isSelected = selectedTxIds.includes(tx.id);
                   const workerName = tx.beneficiary?.name || tx.worker_name || "-";
                   const workerPhoto = tx.beneficiary?.photo || tx.worker_photo || null;
@@ -689,10 +714,11 @@ const TransactionHistory = () => {
                               <DefaultAvatarSVG className="w-full h-full" />
                             </AvatarFallback>
                           </Avatar>
-                          <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5 min-w-0">
                             <span className="text-xs font-semibold text-slate-900 truncate">
                               {workerName}
                             </span>
+                            {isPinned(tx.id) && <PinnedIndicator />}
                           </div>
                         </div>
                       </TableCell>

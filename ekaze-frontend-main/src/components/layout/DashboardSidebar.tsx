@@ -131,11 +131,6 @@ export const DashboardSidebar = ({
                 icon: ConsoleGridIcon,
               },
               {
-                id: "wallet",
-                label: "My Wallet",
-                icon: ConsoleBillingIcon,
-              },
-              {
                 id: "work-history",
                 label: "Work History",
                 icon: ConsoleBriefcaseIcon,

@@ -36,6 +36,7 @@ import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 
 // Subtype labels map
 const SUBTYPE_LABELS: Record<string, string> = {
@@ -81,7 +82,9 @@ const IncidentManagement = () => {
     ...(searchTerm && { search: searchTerm }),
   });
 
-  const incidents = data?.data?.data || [];
+  const rawIncidents = data?.data?.data || [];
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_incidents");
+  const incidents = sortWithPinned(rawIncidents, (i) => i.id);
   const pagination = data?.data ? {
     current_page: data.data.current_page,
     last_page: data.data.last_page,
@@ -170,6 +173,7 @@ const IncidentManagement = () => {
 
       {/* Main Studio Styled Table Layout */}
       <div className="w-full bg-white border-t border-slate-200">
+        {selectedIncidentIds.length === 0 ? (
         <StudioFilterBar
           categories={[
             {
@@ -220,6 +224,17 @@ const IncidentManagement = () => {
             setCurrentPage(1);
           }}
         />
+        ) : (
+          <TableBulkActionBar
+            selectedCount={selectedIncidentIds.length}
+            totalCount={incidents.length}
+            allSelected={selectedIncidentIds.length === incidents.length}
+            onClearSelection={() => setSelectedIncidentIds([])}
+            onToggleSelectAll={() => handleSelectAll(selectedIncidentIds.length < incidents.length)}
+            allPinned={areAllPinned(selectedIncidentIds)}
+            onTogglePin={() => togglePinIds(selectedIncidentIds)}
+          />
+        )}
 
         {/* Table Content Section */}
         {isLoading ? (
@@ -293,9 +308,12 @@ const IncidentManagement = () => {
                         />
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="text-xs font-semibold text-slate-900 font-mono">
-                          {incident.incident_number}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-slate-900 font-mono">
+                            {incident.incident_number}
+                          </span>
+                          {isPinned(incident.id) && <PinnedIndicator />}
+                        </div>
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="flex items-center gap-3">

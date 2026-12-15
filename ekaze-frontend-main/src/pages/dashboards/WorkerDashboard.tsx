@@ -8,13 +8,12 @@ import WorkerSchedule from "@/components/worker/WorkerSchedule";
 import WorkerPaymentSchedules from "@/components/worker/WorkerPaymentSchedules";
 import WorkerIncidentManagement from "@/components/worker/WorkerIncidentManagement";
 import WorkHistory from "@/components/worker/WorkHistory";
-import Wallet from "@/components/worker/Wallet";
 import { useAuth, useCurrentUser } from "@/hooks/useAuth";
 
 import { Button } from "@/components/ui/button";
 import { AlertOctagon, ShieldAlert, PhoneCall, LogOut } from "lucide-react";
 
-type TabType = "dashboard" | "work-history" | "wallet" | "jobs" | "schedule" | "incidents" | "profile" | "schedules";
+type TabType = "dashboard" | "work-history" | "jobs" | "schedule" | "incidents" | "profile" | "schedules";
 
 const WorkerDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -50,10 +49,11 @@ const WorkerDashboard = () => {
   ));
 
   const getInitialTab = (): TabType => {
+    const blockedTabs = new Set(["payments", "experience", "schedule", "schedules", "wallet"]);
     const urlTab = searchParams.get("tab") as TabType;
-    if (urlTab && urlTab !== ("payments" as any) && urlTab !== ("experience" as any) && urlTab !== ("schedule" as any) && urlTab !== ("schedules" as any)) return urlTab;
+    if (urlTab && !blockedTabs.has(urlTab)) return urlTab;
     const localTab = localStorage.getItem("worker_active_tab") as TabType;
-    if (localTab && localTab !== ("payments" as any) && localTab !== ("experience" as any) && localTab !== ("schedule" as any) && localTab !== ("schedules" as any)) return localTab;
+    if (localTab && !blockedTabs.has(localTab)) return localTab;
     return "dashboard";
   };
 
@@ -61,7 +61,7 @@ const WorkerDashboard = () => {
 
   useEffect(() => {
     const urlTab = searchParams.get("tab");
-    if (urlTab === "payments" || urlTab === "experience" || urlTab === "schedule" || urlTab === "schedules") {
+    if (urlTab === "payments" || urlTab === "experience" || urlTab === "schedule" || urlTab === "schedules" || urlTab === "wallet") {
       setActiveTab("dashboard");
       localStorage.setItem("worker_active_tab", "dashboard");
       setSearchParams({ tab: "dashboard" }, { replace: true });
@@ -80,7 +80,7 @@ const WorkerDashboard = () => {
   useEffect(() => {
     const handleNavigate = (e: any) => {
       const tab = e?.detail || localStorage.getItem("worker_active_tab");
-      if (tab && tab !== "payments" && tab !== "experience") {
+      if (tab && tab !== "payments" && tab !== "experience" && tab !== "wallet") {
         handleTabChange(tab as TabType);
       }
     };
@@ -109,8 +109,6 @@ const WorkerDashboard = () => {
         return <WorkerStats />;
       case "work-history":
         return <WorkHistory />;
-      case "wallet":
-        return <Wallet />;
       case "incidents":
         return <WorkerIncidentManagement />;
       case "profile":

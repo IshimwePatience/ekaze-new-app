@@ -60,7 +60,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
     <td
       ref={ref}
       className={cn(
-        "p-4 align-middle text-[13.5px] font-normal text-slate-800 [&:has([role=checkbox])]:pr-0",
+        "p-4 align-middle text-[13.5px] font-semibold text-slate-900 [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

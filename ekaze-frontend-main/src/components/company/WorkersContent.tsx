@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
 import { TableTabs } from "@/components/common/TableTabs";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import {
   Table,
   TableBody,
@@ -271,6 +272,9 @@ const WorkersContent = () => {
     }
     return true;
   });
+
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`company_workers_${activeTab}`);
+  const orderedWorkers = sortWithPinned(filteredWorkers, (w) => w.id);
 
   const paginationData = data?.data;
   const pagination = paginationData && typeof paginationData === "object" && "total" in paginationData
@@ -717,48 +721,28 @@ const WorkersContent = () => {
               setCurrentPage(1);
             }}
           />
-        ) : (
-          /* Contextual Bulk Action Bar */
-          <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedIds(new Set())}
-                className="p-1 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="text-xs font-semibold">
-                {selectedIds.size} selected
-              </span>
-              <button
-                onClick={() => handleSelectAll(selectedIds.size < filteredWorkers.length)}
-                className="text-xs text-[#38BDF8] hover:underline font-medium ml-1 cursor-pointer"
-              >
-                ({selectedIds.size === filteredWorkers.length ? "Deselect all" : "Select all"})
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {(() => {
-                const selectedWorkers = filteredWorkers.filter((w) => selectedIds.has(w.id));
-                const allSelectedCardsGenerated = selectedWorkers.length > 0 && selectedWorkers.every(isCardGenerated);
-                return (
-                  <Button
-                    size="sm"
-                    onClick={allSelectedCardsGenerated ? () => openPrintCards(Array.from(selectedIds)) : handleGenerateCards}
-                    disabled={generateCardsMutation.isPending}
-                    className="h-8 text-xs bg-[#2478b8] hover:bg-[#1b6296] text-white rounded-xl px-4 font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {generateCardsMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>
-                      {allSelectedCardsGenerated ? "Get Business Cards" : "Generate Business Cards"} ({selectedIds.size})
-                    </span>
-                  </Button>
-                );
-              })()}
-            </div>
-          </div>
-        )}
+        ) : (() => {
+          const selectedList = orderedWorkers.filter((w) => selectedIds.has(w.id));
+          const paidCardIds = selectedList.filter(isCardGenerated).map((w) => w.id);
+          const unpaidCardIds = selectedList.filter((w) => !isCardGenerated(w)).map((w) => w.id);
+          const allSelectedArr = Array.from(selectedIds);
+          return (
+            <TableBulkActionBar
+              selectedCount={selectedIds.size}
+              totalCount={orderedWorkers.length}
+              allSelected={selectedIds.size === orderedWorkers.length}
+              onClearSelection={() => setSelectedIds(new Set())}
+              onToggleSelectAll={() => handleSelectAll(selectedIds.size < orderedWorkers.length)}
+              allPinned={areAllPinned(allSelectedArr)}
+              onTogglePin={() => togglePinIds(allSelectedArr)}
+              paidCardIds={paidCardIds}
+              unpaidCardIds={unpaidCardIds}
+              isLoadingCards={generateCardsMutation.isPending}
+              onGetCards={(ids) => openPrintCards(ids)}
+              onGenerateCards={(ids) => requestCards(ids, true)}
+            />
+          );
+        })()}
 
         {/* Loading Skeleton */}
         {isLoading ? (
@@ -851,7 +835,7 @@ const WorkersContent = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredWorkers.map((worker) => {
+                {orderedWorkers.map((worker) => {
                   const isSelected = selectedIds.has(worker.id);
                   const rawName = worker.user?.name || worker.name || `${worker.first_name || ""} ${worker.last_name || ""}`.trim();
                   const cleanName = rawName.replace(/\s*\(Worker\)\s*/gi, "").trim();
@@ -881,8 +865,9 @@ const WorkersContent = () => {
                               <DefaultAvatarSVG className="w-full h-full" />
                             </AvatarFallback>
                           </Avatar>
-                          <div>
+                          <div className="flex items-center gap-1.5">
                             <p className="text-xs font-semibold text-slate-900 font-sans">{fullName}</p>
+                            {isPinned(worker.id) && <PinnedIndicator />}
                           </div>
                         </div>
                       </TableCell>

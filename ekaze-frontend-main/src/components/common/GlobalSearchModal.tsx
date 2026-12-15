@@ -146,14 +146,6 @@ const ROLE_SEARCH_CATALOG: Record<string, { recommended: SearchItem[]; allItems:
         keywords: ["dashboard", "home", "stats", "overview"],
       },
       {
-        id: "w-wallet",
-        title: "My Wallet",
-        desc: "Monthly wages, tips, and MTN MoMo disbursements",
-        path: "/worker?tab=wallet",
-        icon: ConsoleBillingIcon,
-        keywords: ["wallet", "salary", "momo", "payout", "money", "earnings", "wages"],
-      },
-      {
         id: "w-history",
         title: "Work History",
         desc: "Completed jobs, previous employers & verified ratings",
@@ -194,14 +186,6 @@ const ROLE_SEARCH_CATALOG: Record<string, { recommended: SearchItem[]; allItems:
         path: "/worker?tab=dashboard",
         icon: ConsoleGridIcon,
         keywords: ["dashboard", "home", "stats", "overview"],
-      },
-      {
-        id: "w-wallet",
-        title: "My Wallet",
-        desc: "Monthly wages, tips, and MTN MoMo disbursements",
-        path: "/worker?tab=wallet",
-        icon: ConsoleBillingIcon,
-        keywords: ["wallet", "salary", "momo", "payout", "money", "earnings", "wages"],
       },
       {
         id: "w-history",

@@ -28,6 +28,7 @@ import CompanyCreateIncidentModal from "./CompanyCreateIncidentModal";
 import { format } from "date-fns";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
 import { jsPDF } from "jspdf";
@@ -61,7 +62,7 @@ const CompanyIncidents = () => {
       }
     : null;
 
-  const filtered = useMemo(() => {
+  const rawFiltered = useMemo(() => {
     return incidents.filter((i) => {
       if (!searchTerm.trim()) return true;
       const term = searchTerm.toLowerCase();
@@ -72,6 +73,12 @@ const CompanyIncidents = () => {
       return num.includes(term) || type.includes(term) || workerName.includes(term) || employerName.includes(term);
     });
   }, [incidents, searchTerm]);
+
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("company_incidents");
+  const filtered = useMemo(
+    () => sortWithPinned(rawFiltered, (i) => i.id),
+    [sortWithPinned, rawFiltered]
+  );
 
   const getStatusLabel = (status: string) => {
     const map: Record<string, string> = {
@@ -238,38 +245,24 @@ const CompanyIncidents = () => {
             }}
           />
         ) : (
-          /* Contextual Bulk Action Bar */
-          <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedIncidentIds([])}
-                className="p-1 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="text-xs font-semibold font-sans">
-                {selectedIncidentIds.length} selected
-              </span>
-              <button
-                onClick={() => handleSelectAll(selectedIncidentIds.length < filtered.length)}
-                className="text-xs text-[#38BDF8] hover:underline font-medium ml-1 font-sans cursor-pointer"
-              >
-                ({selectedIncidentIds.length === filtered.length ? "Deselect all" : "Select all"})
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleExport}
-                className="h-7 text-xs text-white hover:bg-slate-800 rounded font-medium cursor-pointer"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 mr-1" />
-                Export Selected PDF
-              </Button>
-            </div>
-          </div>
+          <TableBulkActionBar
+            selectedCount={selectedIncidentIds.length}
+            totalCount={filtered.length}
+            allSelected={selectedIncidentIds.length === filtered.length}
+            onClearSelection={() => setSelectedIncidentIds([])}
+            onToggleSelectAll={() => handleSelectAll(selectedIncidentIds.length < filtered.length)}
+            allPinned={areAllPinned(selectedIncidentIds)}
+            onTogglePin={() => togglePinIds(selectedIncidentIds)}
+          >
+            <button
+              type="button"
+              onClick={handleExport}
+              className="h-8 px-3.5 rounded-full bg-white hover:bg-slate-100 border border-slate-300/80 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Export Selected PDF</span>
+            </button>
+          </TableBulkActionBar>
         )}
 
         {/* Table Content Section */}
@@ -380,9 +373,13 @@ const CompanyIncidents = () => {
                         />
                       </TableCell>
                       <TableCell className="py-3">
-                        <span className="text-xs font-semibold text-slate-900 font-sans">
-                          {incident.incident_number || `INC-${incident.id}`}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-slate-900 font-sans">
+                            {incident.incident_number || `INC-${incident.id}`}
+                          </span>
+                          {isPinned(incident.id) && <PinnedIndicator />}
+                        </div>
+                      </TableCell>
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="flex items-center gap-3">

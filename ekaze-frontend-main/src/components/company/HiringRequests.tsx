@@ -28,6 +28,7 @@ import type { HiringRequestItem } from "@/types/hiring-request.types";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { CustomDropdown } from "@/components/ui/custom-dropdown";
@@ -75,6 +76,9 @@ const HiringRequests = () => {
     : Array.isArray(data?.data)
     ? (data.data as unknown as HiringRequestItem[])
     : [];
+
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`company_hiring_${activeTab}`);
+  const orderedRequests = sortWithPinned(displayedRequests, (r) => r.id);
 
   // Filter requests strictly based on active tab:
   // "new" tab -> pending approval only
@@ -251,28 +255,20 @@ const HiringRequests = () => {
               setCurrentPage(1);
             }}
           />
-        ) : (
-          /* Contextual Bulk Action Bar */
-          <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedIds(new Set())}
-                className="p-1 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="text-xs font-semibold">
-                {selectedIds.size} selected
-              </span>
-              <button
-                onClick={() => handleSelectAll(selectedIds.size < displayedRequests.length)}
-                className="text-xs text-[#38BDF8] hover:underline font-medium ml-1 cursor-pointer"
-              >
-                ({selectedIds.size === displayedRequests.length ? "Deselect all" : "Select all"})
-              </button>
-            </div>
-          </div>
-        )}
+        ) : (() => {
+          const selectedArr = Array.from(selectedIds);
+          return (
+            <TableBulkActionBar
+              selectedCount={selectedIds.size}
+              totalCount={orderedRequests.length}
+              allSelected={selectedIds.size === orderedRequests.length}
+              onClearSelection={() => setSelectedIds(new Set())}
+              onToggleSelectAll={() => handleSelectAll(selectedIds.size < orderedRequests.length)}
+              allPinned={areAllPinned(selectedArr)}
+              onTogglePin={() => togglePinIds(selectedArr)}
+            />
+          );
+        })()}
 
         {/* Loading Skeleton */}
         {isLoading ? (
@@ -361,7 +357,7 @@ const HiringRequests = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {displayedRequests.map((request) => {
+                {orderedRequests.map((request) => {
                   const isSelected = selectedIds.has(request.id);
                   const workerName =
                     `${request.worker?.first_name || ""} ${request.worker?.last_name || ""}`.trim() ||
@@ -394,9 +390,12 @@ const HiringRequests = () => {
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="text-xs font-semibold text-slate-900 font-sans">
-                              {workerName}
-                            </p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="text-xs font-semibold text-slate-900 font-sans">
+                                {workerName}
+                              </p>
+                              {isPinned(request.id) && <PinnedIndicator />}
+                            </div>
                             <p className="text-[11px] text-slate-500">
                               {request.worker?.user?.phone || request.worker?.experience_level || "Worker"}
                             </p>

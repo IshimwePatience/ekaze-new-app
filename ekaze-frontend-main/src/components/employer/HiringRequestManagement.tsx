@@ -43,6 +43,7 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
 
@@ -66,7 +67,9 @@ const HiringRequestManagement = () => {
 
   const cancelMutation = useCancelHiringRequest();
 
-  const requests = data?.data?.data || [];
+  const rawRequests = data?.data?.data || [];
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_hiring_requests");
+  const requests = sortWithPinned(rawRequests, (r) => r.id);
   const pagination = data?.data ? {
     current_page: data.data.current_page,
     last_page: data.data.last_page,
@@ -129,6 +132,7 @@ const HiringRequestManagement = () => {
 
       {/* Main Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
+        {selectedReqIds.length === 0 ? (
         <StudioFilterBar
           categories={[
             {
@@ -162,6 +166,17 @@ const HiringRequestManagement = () => {
             setCurrentPage(1);
           }}
         />
+        ) : (
+          <TableBulkActionBar
+            selectedCount={selectedReqIds.length}
+            totalCount={requests.length}
+            allSelected={selectedReqIds.length === requests.length}
+            onClearSelection={() => setSelectedReqIds([])}
+            onToggleSelectAll={() => handleSelectAll(selectedReqIds.length < requests.length)}
+            allPinned={areAllPinned(selectedReqIds)}
+            onTogglePin={() => togglePinIds(selectedReqIds)}
+          />
+        )}
 
         {/* Table Content Section */}
         {isLoading ? (
@@ -227,9 +242,12 @@ const HiringRequestManagement = () => {
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="text-xs font-semibold text-slate-900">
-                              {request.worker.full_name}
-                            </p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="text-xs font-semibold text-slate-900">
+                                {request.worker.full_name}
+                              </p>
+                              {isPinned(request.id) && <PinnedIndicator />}
+                            </div>
                             <div className="flex items-center gap-1">
                               <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                               <span className="text-[11px] text-slate-500 font-medium">

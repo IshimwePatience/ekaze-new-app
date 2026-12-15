@@ -26,11 +26,16 @@ import { format } from "date-fns";
 import { StudioFilterBar, type FilterCategory } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
+import { CustomDropdown } from "@/components/ui/custom-dropdown";
+import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
+import { useAuth } from "@/hooks/useAuth";
+import { downloadInvoiceOrReceiptPDF } from "@/lib/invoicePdf";
 import CompanyTransactionDetailsModal from "./CompanyTransactionDetailsModal";
 import { companyTransactionApi } from "@/api/companyTransactionService";
 import type { CompanyTransactionFilters, CompanyTransactionItem } from "@/types/company-transaction.types";
 
 const CompanyTransactions = () => {
+  const { user } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(15);
   const [searchTerm, setSearchTerm] = useState("");
@@ -69,6 +74,11 @@ const CompanyTransactions = () => {
   }, [data?.data?.data, searchTerm]);
 
   const pagination = data?.data;
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("company_transactions");
+  const displayedTransactions = useMemo(
+    () => sortWithPinned(transactions, (t) => t.id),
+    [sortWithPinned, transactions]
+  );
 
   // Currency Formatter
   const formatCurrency = (amount: string | number): string => {
@@ -123,17 +133,7 @@ const CompanyTransactions = () => {
     <div className="w-full space-y-4 animate-in fade-in duration-300">
       {/* Top Page Header Breadcrumb */}
       <div className="flex items-center justify-between pb-1">
-        <PageHeaderBreadcrumb title="Card Payments">
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => handleExport("pdf")}
-              className="bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs cursor-pointer"
-            >
-              <span>Export Report</span>
-            </Button>
-          </div>
-        </PageHeaderBreadcrumb>
+        <PageHeaderBreadcrumb title="Card Payments" />
       </div>
 
       {/* Main Flat Studio Layout */}
@@ -163,37 +163,24 @@ const CompanyTransactions = () => {
             }}
           />
         ) : (
-          <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedIds([])}
-                className="p-1 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="text-xs font-semibold font-sans">
-                {selectedIds.length} selected
-              </span>
-              <button
-                onClick={() => handleSelectAll(selectedIds.length < currentListIds.length)}
-                className="text-xs text-[#38BDF8] hover:underline font-medium ml-1 font-sans cursor-pointer"
-              >
-                ({selectedIds.length === currentListIds.length ? "Deselect all" : "Select all"})
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => handleExport("csv")}
-                className="h-7 text-xs text-white hover:bg-slate-800 rounded font-medium cursor-pointer"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 mr-1" />
-                Export CSV
-              </Button>
-            </div>
-          </div>
+          <TableBulkActionBar
+            selectedCount={selectedIds.length}
+            totalCount={currentListIds.length}
+            allSelected={selectedIds.length === currentListIds.length}
+            onClearSelection={() => setSelectedIds([])}
+            onToggleSelectAll={() => handleSelectAll(selectedIds.length < currentListIds.length)}
+            allPinned={areAllPinned(selectedIds)}
+            onTogglePin={() => togglePinIds(selectedIds)}
+          >
+            <button
+              type="button"
+              onClick={() => handleExport("csv")}
+              className="h-8 px-3.5 rounded-full bg-white hover:bg-slate-100 border border-slate-300/80 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Export CSV</span>
+            </button>
+          </TableBulkActionBar>
         )}
 
         {/* Loading Skeletons */}
@@ -268,13 +255,16 @@ const CompanyTransactions = () => {
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">
                     Status
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3 pr-4">
+                  <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3">
                     Date Paid
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-slate-900 font-sans py-3 text-right pr-2">
+                    Actions
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactions.map((transaction) => {
+                {displayedTransactions.map((transaction) => {
                   const isSelected = selectedIds.includes(transaction.id);
                   const isSuccess =
                     transaction.status === "completed" ||
@@ -292,6 +282,23 @@ const CompanyTransactions = () => {
                     (transaction as any)?.metadata?.pay_phone ||
                     transaction.user?.phone ||
                     "—";
+                  const receiptPayload = {
+                    invoiceNo:
+                      transaction.payment_reference ||
+                      transaction.transaction_id ||
+                      `TX-${transaction.id}`,
+                    item: `Platform ID Card Verification Fee (${cardsCount} ${cardsCount === 1 ? "Driver Card" : "Driver Cards"})`,
+                    amount: `${Number(transaction.amount || 0).toLocaleString()} RWF`,
+                    paymentChannel: "MTN Mobile Money",
+                    date: transaction.created_at
+                      ? format(new Date(transaction.created_at), "MMM dd, yyyy")
+                      : format(new Date(), "MMM dd, yyyy"),
+                    clientName:
+                      (user as any)?.company?.company_name ||
+                      user?.name ||
+                      "Company",
+                    clientType: "Company" as const,
+                  };
 
                   return (
                     <TableRow
@@ -310,9 +317,12 @@ const CompanyTransactions = () => {
 
                       {/* Cards Paid For */}
                       <TableCell className="py-3">
-                        <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
-                          {cardsCount} {cardsCount === 1 ? "Driver Card" : "Driver Cards"}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-normal text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+                            {cardsCount} {cardsCount === 1 ? "Driver Card" : "Driver Cards"}
+                          </span>
+                          {isPinned(transaction.id) && <PinnedIndicator />}
+                        </div>
                       </TableCell>
 
                       {/* MTN MoMo Number */}
@@ -358,12 +368,38 @@ const CompanyTransactions = () => {
                       </TableCell>
 
                       {/* Date */}
-                      <TableCell className="py-3 pr-4">
+                      <TableCell className="py-3">
                         <span className="text-xs text-slate-600 font-sans">
                           {transaction.created_at
                             ? format(new Date(transaction.created_at), "MMM dd, yyyy 'at' h:mm a")
                             : "—"}
                         </span>
+                      </TableCell>
+
+                      {/* Actions */}
+                      <TableCell className="py-3 pr-2 text-right">
+                        <CustomDropdown
+                          widthClass="w-48"
+                          trigger={
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 w-8 p-0 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded cursor-pointer"
+                            >
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          }
+                          items={[
+                            {
+                              label: "Download Invoice",
+                              onClick: () => downloadInvoiceOrReceiptPDF(receiptPayload, "Invoice"),
+                            },
+                            {
+                              label: "Download Receipt",
+                              onClick: () => downloadInvoiceOrReceiptPDF(receiptPayload, "Receipt"),
+                            },
+                          ]}
+                        />
                       </TableCell>
                     </TableRow>
                   );
