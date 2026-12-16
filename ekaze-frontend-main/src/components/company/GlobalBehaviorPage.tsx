@@ -131,28 +131,29 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
     const incidents: any[] = Array.isArray(driverData.incidents) ? driverData.incidents : [];
 
     return (
-      <div className="w-full bg-white min-h-[70vh] pb-12 animate-in fade-in duration-200">
-        {/* Top Breadcrumb Bar matching screenshots 5/6/7 */}
-        <div className="pt-1 pb-4">
-          <PageHeaderBreadcrumb
-            title={subTitle}
-            items={[
-              {
-                label: "Global Behavior",
-                onClick: () => setSubView("overview"),
-              },
-            ]}
-          >
-            <button
-              type="button"
-              onClick={() => setSubView("overview")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer transition-colors"
+      <div className="fixed inset-0 z-[100] w-screen h-screen bg-white text-slate-900 font-sans overflow-y-auto animate-in fade-in duration-200">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-12">
+          {/* Top Breadcrumb Bar matching dedicated view */}
+          <div className="pb-4">
+            <PageHeaderBreadcrumb
+              title={subTitle}
+              items={[
+                {
+                  label: "Global Behavior",
+                  onClick: () => setSubView("overview"),
+                },
+              ]}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-          </PageHeaderBreadcrumb>
-        </div>
+              <button
+                type="button"
+                onClick={() => setSubView("overview")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
+            </PageHeaderBreadcrumb>
+          </div>
 
         {/* Sub-view 1: Basic Information & Company Status */}
         {subView === "basic" && (
@@ -414,20 +415,22 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
             )}
           </div>
         )}
+        </div>
       </div>
     );
   }
 
-  // ── Main Search & Driver Profile Overview matching screenshots 1 & 2 ──
+  // ── Main Search & Driver Profile Overview matching dedicated full-screen page ──
   const driverPhoto = resolvePhotoUrl(driverData?.profile_photo);
   const ratingsCount = Array.isArray(driverData?.ratings) ? driverData.ratings.length : 0;
   const suspensionsCount = Array.isArray(driverData?.suspensions) ? driverData.suspensions.length : 0;
   const incidentsCount = Array.isArray(driverData?.incidents) ? driverData.incidents.length : 0;
 
   return (
-    <div className="w-full bg-white min-h-[75vh] pb-12 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] w-screen h-screen bg-white text-slate-900 font-sans overflow-y-auto animate-in fade-in duration-200">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-14">
       {/* Top Header: Title on Left + Back pill button on Right */}
-      <div className="max-w-4xl mx-auto pt-2 pb-5 flex items-center justify-between">
+      <div className="max-w-4xl mx-auto pt-1 pb-5 flex items-center justify-between">
         <h1 className="text-xl font-semibold text-slate-900">Global Behavior</h1>
         <button
           type="button"
@@ -676,6 +679,7 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };
