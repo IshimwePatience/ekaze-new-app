@@ -169,7 +169,7 @@ export const DistrictWorkforce = () => {
     setSelectedWorkerIds([]);
   };
 
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`supervisor_workforce_${workerTab}`);
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin(`supervisor_workforce_${workerTab}`);
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
@@ -210,6 +210,7 @@ export const DistrictWorkforce = () => {
         />
         {selectedWorkerIds.length === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={[
               {
                 id: "type",

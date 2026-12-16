@@ -74,7 +74,7 @@ const CompanyIncidents = () => {
     });
   }, [incidents, searchTerm]);
 
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("company_incidents");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("company_incidents");
   const filtered = useMemo(
     () => sortWithPinned(rawFiltered, (i) => i.id),
     [sortWithPinned, rawFiltered]
@@ -192,6 +192,7 @@ const CompanyIncidents = () => {
       <div className="w-full bg-white border-t border-slate-200">
         {selectedIncidentIds.length === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={[
               {
                 id: "status",

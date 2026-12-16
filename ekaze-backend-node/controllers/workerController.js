@@ -1,6 +1,7 @@
 const { Worker, User, Company, Incident, Employment, Employer, Transaction, Notification } = require('../models');
 const { Op } = require('sequelize');
 const { getSettingValue } = require('./settingsController');
+const { formatDriverCardNumber } = require('../utils/cardNumber');
 
 const isSlotBookedHelper = (s) => Boolean(
   s && (s.is_booked || s.is_hired || s.employer_id || s.status === 'booked' || s.status === 'hired')
@@ -4132,7 +4133,8 @@ const verifyWorkerCardPublic = async (req, res, next) => {
     const raw = worker.toJSON();
     const rawName = raw.user?.name || raw.full_name || '';
     const cleanName = rawName.replace(/\s*\(Worker\)\s*/gi, '').trim() || 'Worker';
-    const cardNumber = `RW-CARD-${String(raw.id).padStart(6, '0')}`;
+    const rawExt = typeof raw.extended_profile === 'string' ? JSON.parse(raw.extended_profile || '{}') : (raw.extended_profile || {});
+    const cardNumber = formatDriverCardNumber(raw.id, rawExt.card_number);
     const photo = raw.user?.profile_photo || raw.profile_photo || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80';
     const phone = raw.user?.phone || raw.phone || '+250 788 000 000';
     const email = raw.user?.email || raw.email || 'worker@ekaze.rw';

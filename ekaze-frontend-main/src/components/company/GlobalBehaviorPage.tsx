@@ -453,7 +453,7 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by National ID, Passport, or ID Card number (e.g. RW-CARD-000001)..."
+            placeholder="Search by National ID, Passport, or 10-digit ID Card number (e.g. 25...)..."
             className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           {searchQuery && (
@@ -514,7 +514,7 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
             title="No driver found"
             description={
               searchError ||
-              `No registered driver matched "${submittedQuery}". Please verify the National ID, Passport, or ID Card number (RW-CARD-...) and try again.`
+              `No registered driver matched "${submittedQuery}". Please verify the National ID, Passport, or 10-digit ID Card number (starting with 25) and try again.`
             }
           />
         </div>

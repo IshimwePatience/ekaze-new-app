@@ -274,7 +274,7 @@ const WorkersContent = () => {
     return true;
   });
 
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`company_workers_${activeTab}`);
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin(`company_workers_${activeTab}`);
   const orderedWorkers = sortWithPinned(filteredWorkers, (w) => w.id);
 
   const paginationData = data?.data;
@@ -675,6 +675,7 @@ const WorkersContent = () => {
         {/* Studio Filter Bar or Contextual Bulk Action Bar */}
         {selectedIds.size === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={[
               {
                 id: "experience",

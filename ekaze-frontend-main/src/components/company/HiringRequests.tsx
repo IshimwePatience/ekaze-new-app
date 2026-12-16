@@ -77,7 +77,7 @@ const HiringRequests = () => {
     ? (data.data as unknown as HiringRequestItem[])
     : [];
 
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`company_hiring_${activeTab}`);
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin(`company_hiring_${activeTab}`);
   const orderedRequests = sortWithPinned(displayedRequests, (r) => r.id);
 
   // Filter requests strictly based on active tab:
@@ -221,6 +221,7 @@ const HiringRequests = () => {
         {/* Studio Filter Bar or Contextual Bulk Action Bar */}
         {selectedIds.size === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={
               activeTab === "history"
                 ? [

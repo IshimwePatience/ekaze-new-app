@@ -111,7 +111,7 @@ const ActiveWorkers = () => {
 
   // Selection & Pinning
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_active_workers");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("employer_active_workers");
 
   // Modals
   const [detailsWorkerId, setDetailsWorkerId] = useState<number | null>(null);
@@ -425,6 +425,7 @@ const ActiveWorkers = () => {
         />
         {selectedIds.size === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={[
               {
                 id: "affiliation",

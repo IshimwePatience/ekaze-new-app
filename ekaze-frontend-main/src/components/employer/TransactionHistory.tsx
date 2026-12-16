@@ -50,7 +50,7 @@ const TransactionHistory = () => {
   const [selectedTransactionId, setSelectedTransactionId] = useState<number | null>(null);
   const [selectedTxIds, setSelectedTxIds] = useState<number[]>([]);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_transactions");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("employer_transactions");
 
   // Modal state for Set Payment Method
   const [showPaymentMethodModal, setShowPaymentMethodModal] = useState(false);
@@ -544,6 +544,7 @@ const TransactionHistory = () => {
       <div className="w-full bg-white border-t border-slate-200">
         {selectedTxIds.length === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={[
               {
                 id: "status",

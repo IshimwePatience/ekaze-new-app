@@ -8,6 +8,7 @@ import logo from '@/assets/dashboard logo.png';
 import idCardBgFront from '@/assets/id card bg.jpeg';
 import idCardBgBack from '@/assets/back bg.jpeg';
 import { api } from '@/lib/api';
+import { formatDriverCardNumber } from '@/utils/cardNumber';
 
 const getFullPhotoUrl = (photoUrl?: string) => {
   if (!photoUrl) return 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80';
@@ -100,9 +101,7 @@ const formatProfession = (prof?: string): string => {
 };
 
 const formatEkazeId = (id: number | string | undefined, existingId?: string): string => {
-  if (existingId && /^\d{10}$/.test(existingId)) return existingId;
-  const num = parseInt(String(id || '10').replace(/\D/g, ''), 10) || 10;
-  return `100${String(num).padStart(7, '0')}`;
+  return formatDriverCardNumber(id, existingId);
 };
 
 export const WorkerCardsPrintPage: React.FC = () => {
@@ -607,7 +606,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
                       {/* Bottom Row: Card ID No & QR Code */}
                       <div className="flex items-end justify-between px-2.5 z-10 pb-0.5">
                         <div className="text-[11.5px] font-extrabold text-slate-900 mb-7 pl-1">
-                          Card ID No: {worker.card_number}
+                          Card ID No: {formatDriverCardNumber(worker.id, worker.card_number)}
                         </div>
 
                         <div className="p-0.5 bg-white rounded-[6px] shadow-sm border border-slate-200/90 inline-flex items-center justify-center mb-0.5">

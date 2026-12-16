@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { X, Pin, Loader2 } from "lucide-react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { X, Pin, Loader2, ChevronDown } from "lucide-react";
 
 /**
  * ID Card icon matching the Get Cards / Generate Cards pills.
@@ -41,6 +41,7 @@ export function useTablePin(tableKey: string) {
       return new Set();
     }
   });
+  const [pinFilter, setPinFilter] = useState<"all" | "pinned" | "unpinned">("all");
 
   useEffect(() => {
     try {
@@ -49,6 +50,12 @@ export function useTablePin(tableKey: string) {
       // ignore storage errors
     }
   }, [storageKey, pinnedSet]);
+
+  useEffect(() => {
+    if (pinnedSet.size === 0 && pinFilter !== "all") {
+      setPinFilter("all");
+    }
+  }, [pinnedSet.size, pinFilter]);
 
   const isPinned = useCallback(
     (id: string | number) => pinnedSet.has(String(id)),
@@ -78,20 +85,37 @@ export function useTablePin(tableKey: string) {
 
   const sortWithPinned = useCallback(
     <T,>(rows: T[], getId: (row: T) => string | number): T[] => {
-      if (pinnedSet.size === 0 || !Array.isArray(rows) || rows.length <= 1) return rows;
+      if (!Array.isArray(rows)) return rows;
+      let working = rows;
+      if (pinFilter === "pinned") {
+        working = rows.filter((r) => pinnedSet.has(String(getId(r))));
+      } else if (pinFilter === "unpinned") {
+        working = rows.filter((r) => !pinnedSet.has(String(getId(r))));
+      }
+      if (pinnedSet.size === 0 || working.length <= 1) return working;
       const pinned: T[] = [];
       const rest: T[] = [];
-      for (const r of rows) {
+      for (const r of working) {
         if (pinnedSet.has(String(getId(r)))) pinned.push(r);
         else rest.push(r);
       }
       return [...pinned, ...rest];
     },
-    [pinnedSet]
+    [pinnedSet, pinFilter]
   );
+
+  const hasPinned = pinnedSet.size > 0;
 
   return {
     pinnedSet,
+    hasPinned,
+    pinFilter,
+    setPinFilter,
+    pinFilterProps: {
+      hasPinned,
+      pinFilter,
+      onPinFilterChange: setPinFilter,
+    },
     isPinned,
     togglePinIds,
     areAllPinned,
@@ -130,6 +154,20 @@ export const TableBulkActionBar: React.FC<TableBulkActionBarProps> = ({
   onGenerateCards,
   children,
 }) => {
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!actionsOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (actionsRef.current && !actionsRef.current.contains(e.target as Node)) {
+        setActionsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [actionsOpen]);
+
   const showSelectToggle =
     typeof totalCount === "number" && totalCount > 0 && typeof onToggleSelectAll === "function";
 
@@ -204,6 +242,44 @@ export const TableBulkActionBar: React.FC<TableBulkActionBarProps> = ({
         )}
 
         {children}
+
+        {/* Actions Dropdown matching reference pill toolbar */}
+        <div className="relative" ref={actionsRef}>
+          <button
+            type="button"
+            onClick={() => setActionsOpen((prev) => !prev)}
+            className="h-8 px-3.5 rounded-full bg-white hover:bg-slate-100 border border-slate-300/80 text-slate-800 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+          >
+            <span>Actions</span>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+          </button>
+          {actionsOpen && (
+            <div className="absolute left-0 top-full mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <button
+                type="button"
+                onClick={() => {
+                  onTogglePin();
+                  setActionsOpen(false);
+                }}
+                className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+              >
+                <Pin className={`w-3.5 h-3.5 ${allPinned ? "text-[#1b6eb2] fill-[#1b6eb2]" : "text-slate-500"}`} />
+                <span>{allPinned ? "Unpin Selected" : "Pin Selected"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClearSelection();
+                  setActionsOpen(false);
+                }}
+                className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5 text-slate-500" />
+                <span>Clear Selection</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

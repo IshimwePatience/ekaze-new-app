@@ -168,7 +168,7 @@ const UserManagement = () => {
     per_page: perPage,
   });
 
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin(`admin_users_${activeTab}`);
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin(`admin_users_${activeTab}`);
 
   const { data: statisticsData } = useUserStatistics();
 
@@ -621,6 +621,7 @@ const UserManagement = () => {
         {/* YouTube Studio Filter & Active Chips Line (White & Blue) */}
         {selectedUserIds.length === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={(() => {
               const districtList = Array.from(
                 new Set([

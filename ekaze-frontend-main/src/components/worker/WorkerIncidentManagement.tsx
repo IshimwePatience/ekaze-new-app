@@ -71,7 +71,7 @@ const WorkerIncidentManagement = () => {
     );
   });
 
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("worker_incidents");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("worker_incidents");
   const filtered = sortWithPinned(rawFiltered, (i) => i.id);
 
   const getStatusLabel = (status: string) => {
@@ -195,6 +195,7 @@ const WorkerIncidentManagement = () => {
       <div className="w-full bg-white border-t border-slate-200">
         {selectedIncidentIds.length === 0 ? (
         <StudioFilterBar
+          {...pinFilterProps}
           categories={[
             {
               id: "status",

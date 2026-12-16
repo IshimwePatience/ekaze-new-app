@@ -74,7 +74,7 @@ const CompanyTransactions = () => {
   }, [data?.data?.data, searchTerm]);
 
   const pagination = data?.data;
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("company_transactions");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("company_transactions");
   const displayedTransactions = useMemo(
     () => sortWithPinned(transactions, (t) => t.id),
     [sortWithPinned, transactions]
@@ -140,6 +140,7 @@ const CompanyTransactions = () => {
       <div className="w-full bg-white border-t border-slate-200">
         {selectedIds.length === 0 ? (
           <StudioFilterBar
+            {...pinFilterProps}
             categories={filterCategories}
             activeFilters={{
               status: statusFilter,

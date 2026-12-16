@@ -68,7 +68,7 @@ const HiringRequestManagement = () => {
   const cancelMutation = useCancelHiringRequest();
 
   const rawRequests = data?.data?.data || [];
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_hiring_requests");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("employer_hiring_requests");
   const requests = sortWithPinned(rawRequests, (r) => r.id);
   const pagination = data?.data ? {
     current_page: data.data.current_page,
@@ -134,6 +134,7 @@ const HiringRequestManagement = () => {
       <div className="w-full bg-white border-t border-slate-200">
         {selectedReqIds.length === 0 ? (
         <StudioFilterBar
+          {...pinFilterProps}
           categories={[
             {
               id: "status",

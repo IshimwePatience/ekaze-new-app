@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, AlertCircle, Loader2, ShieldAlert } from "lucide-react";
+import { formatDriverCardNumber } from "@/utils/cardNumber";
 
 interface SuspendWorkerModalProps {
   worker: any | null;
@@ -45,7 +46,7 @@ export const SuspendWorkerModal: React.FC<SuspendWorkerModalProps> = ({
     `${worker?.first_name || ""} ${worker?.last_name || ""}`.trim() ||
     "this driver";
   const cleanName = rawName.replace(/\s*\(Worker\)\s*/gi, "").trim();
-  const cardNumber = `RW-CARD-${String(worker.id).padStart(6, "0")}`;
+  const cardNumber = formatDriverCardNumber(worker.id, worker?.extended_profile?.card_number);
   const nationalId = worker?.user?.national_id || worker?.national_id || null;
 
   const handleSubmit = async () => {

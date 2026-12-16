@@ -83,7 +83,7 @@ const IncidentManagement = () => {
   });
 
   const rawIncidents = data?.data?.data || [];
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("employer_incidents");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("employer_incidents");
   const incidents = sortWithPinned(rawIncidents, (i) => i.id);
   const pagination = data?.data ? {
     current_page: data.data.current_page,
@@ -175,6 +175,7 @@ const IncidentManagement = () => {
       <div className="w-full bg-white border-t border-slate-200">
         {selectedIncidentIds.length === 0 ? (
         <StudioFilterBar
+          {...pinFilterProps}
           categories={[
             {
               id: "status",

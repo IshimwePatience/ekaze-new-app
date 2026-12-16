@@ -139,7 +139,7 @@ const CompanyManagement = () => {
   } = useCardPaymentFlow(() => setSelectedWorkerIds([]));
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { isPinned, togglePinIds, areAllPinned, sortWithPinned } = useTablePin("admin_company_workers");
+  const { isPinned, togglePinIds, areAllPinned, sortWithPinned, pinFilterProps } = useTablePin("admin_company_workers");
 
   const invalidatePaymentViews = () => {
     queryClient.invalidateQueries({ queryKey: ["company-full-details"] });
@@ -803,6 +803,7 @@ const CompanyManagement = () => {
               );
             })() : (
               <StudioFilterBar
+                {...(companyActiveTab === "workers" ? pinFilterProps : {})}
                 categories={
                   companyActiveTab === "workers"
                     ? companyWorkerCategories

@@ -4,6 +4,7 @@ const QRCode = require('qrcode');
 const paymentService = require('../services/paymentService');
 const { sendEmail } = require('../services/emailService');
 const { sendSMS } = require('../services/smsService');
+const { formatDriverCardNumber, decodeCardNumberToWorkerId } = require('../utils/cardNumber');
 
 const getCompanyDashboard = async (req, res, next) => {
   try {
@@ -906,6 +907,19 @@ const generateBusinessCards = async (req, res, next) => {
       ).catch(() => { });
     }
 
+    // Persist unique 10-digit "25..." card number on each generated driver's extended_profile
+    await Promise.all(
+      workers.map(async (w) => {
+        const ext = parseExtendedProfile(w.extended_profile);
+        const cardNum = formatDriverCardNumber(w.id, ext.card_number);
+        if (ext.card_number !== cardNum) {
+          w.extended_profile = { ...ext, card_number: cardNum };
+          w.changed('extended_profile', true);
+          await w.save().catch(() => { });
+        }
+      })
+    );
+
     const idsParam = workerIds.join(',');
     const frontendUrl = process.env.FRONTEND_URL || 'https://ekaze.benofinance.rw';
     const pdfUrl = `${frontendUrl}/company/workers/print-cards?ids=${idsParam}`;
@@ -916,7 +930,7 @@ const generateBusinessCards = async (req, res, next) => {
       data: {
         pdf_url: pdfUrl,
         cards_count: workers.length,
-        card_numbers: workers.map(w => `RW-CARD-${String(w.id).padStart(6, '0')}`)
+        card_numbers: workers.map(w => formatDriverCardNumber(w.id, parseExtendedProfile(w.extended_profile).card_number))
       }
     });
   } catch (error) {
@@ -964,8 +978,9 @@ const getWorkersCardsData = async (req, res, next) => {
       const raw = w.toJSON();
       const rawName = raw.user?.name || raw.full_name || '';
       const cleanName = rawName.replace(/\s*\(Worker\)\s*/gi, '').trim() || 'Worker Name';
-      const cardNumber = `RW-CARD-${String(raw.id).padStart(6, '0')}`;
-      const ekazeId = `100${String(raw.id).padStart(7, '0')}`;
+      const ext = parseExtendedProfile(raw.extended_profile);
+      const cardNumber = formatDriverCardNumber(raw.id, ext.card_number);
+      const ekazeId = cardNumber;
       const photo = raw.user?.profile_photo || raw.profile_photo || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80';
       const phone = raw.user?.phone || raw.phone || '+250 788 000 000';
       const email = raw.user?.email || raw.email || 'worker@ekaze.rw';
@@ -3651,6 +3666,8 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
     const rwCardMatch = rawQuery.match(/^RW-CARD-(\d+)$/i);
     if (rwCardMatch) {
       parsedCardWorkerId = parseInt(rwCardMatch[1], 10);
+    } else if (/^25\d{8}$/.test(stripped)) {
+      parsedCardWorkerId = decodeCardNumberToWorkerId(stripped);
     } else if (/^100\d{7}$/.test(stripped)) {
       parsedCardWorkerId = parseInt(stripped.slice(3), 10);
     } else if (/^\d{1,7}$/.test(stripped)) {
@@ -3722,8 +3739,8 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
     const ext = parseExtendedProfile(worker.extended_profile);
     const workerUser = worker.user || {};
     const cleanName = String(workerUser.name || 'Driver').replace(/\s*\(Worker\)\s*/gi, '').trim();
-    const cardNumber = `RW-CARD-${String(worker.id).padStart(6, '0')}`;
-    const ekazeId = `100${String(worker.id).padStart(7, '0')}`;
+    const cardNumber = formatDriverCardNumber(worker.id, ext.card_number);
+    const ekazeId = cardNumber;
 
     const rawRatings = Array.isArray(ext.ratings) ? ext.ratings : [];
     const enrichedRatings = await Promise.all(

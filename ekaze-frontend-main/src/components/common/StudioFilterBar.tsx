@@ -27,6 +27,9 @@ interface StudioFilterBarProps {
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
   onClearAll: () => void;
+  hasPinned?: boolean;
+  pinFilter?: "all" | "pinned" | "unpinned";
+  onPinFilterChange?: (value: "all" | "pinned" | "unpinned") => void;
 }
 
 export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
@@ -41,6 +44,9 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
   onSearchChange,
   searchPlaceholder = "Search in this table...",
   onClearAll,
+  hasPinned = false,
+  pinFilter = "all",
+  onPinFilterChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
@@ -49,14 +55,40 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
   const popoverRef = useRef<HTMLDivElement>(null);
 
   const term = (searchTerm ?? searchValue ?? "");
-  const catList = categories || filters || [];
+  const baseCats = categories || filters || [];
+  const showPinCategory = Boolean(onPinFilterChange && (hasPinned || pinFilter !== "all"));
+  const catList: FilterCategory[] = showPinCategory
+    ? [
+        ...baseCats,
+        {
+          id: "__pin__",
+          label: "Pin",
+          searchable: true,
+          options: [
+            { value: "all", label: "All" },
+            { value: "pinned", label: "Pinned" },
+            { value: "unpinned", label: "Unpinned" },
+          ],
+        },
+      ]
+    : baseCats;
 
-  const activeMap: Record<string, string> = activeFilters || catList.reduce((acc, cat) => {
-    if (cat.currentValue) acc[cat.id] = cat.currentValue;
-    return acc;
-  }, {} as Record<string, string>);
+  const activeMap: Record<string, string> = activeFilters
+    ? { ...activeFilters }
+    : catList.reduce((acc, cat) => {
+        if (cat.currentValue) acc[cat.id] = cat.currentValue;
+        return acc;
+      }, {} as Record<string, string>);
+
+  if (showPinCategory && pinFilter && pinFilter !== "all") {
+    activeMap["__pin__"] = pinFilter;
+  }
 
   const handleSelect = (catId: string, val: string) => {
+    if (catId === "__pin__" && onPinFilterChange) {
+      onPinFilterChange((val as "all" | "pinned" | "unpinned") || "all");
+      return;
+    }
     if (val === "all" || !val) {
       if (onRemoveFilter) onRemoveFilter(catId);
       else if (onFilterChange) onFilterChange(catId, "all");
@@ -68,6 +100,10 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
   };
 
   const handleRemove = (catId: string) => {
+    if (catId === "__pin__" && onPinFilterChange) {
+      onPinFilterChange("all");
+      return;
+    }
     if (onRemoveFilter) onRemoveFilter(catId);
     else if (onFilterChange) onFilterChange(catId, "all");
     else if (onFilterSelect) onFilterSelect(catId, "all");
@@ -142,6 +178,7 @@ export const StudioFilterBar: React.FC<StudioFilterBarProps> = ({
                   <button
                     onClick={() => {
                       onClearAll();
+                      onPinFilterChange?.("all");
                       setIsOpen(false);
                       setActiveCategoryId(null);
                     }}

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { QRCode } from 'antd';
 import { ChevronDown, Check, ArrowLeft } from 'lucide-react';
 import logo from '@/assets/reallogo.png';
+import { formatDriverCardNumber } from '@/utils/cardNumber';
 
 // AWS-Style Isometric Floating Amber Cubes Background Vector from mfa-setup
 const AwsCubesBackground = () => (
@@ -122,7 +123,7 @@ export const WorkerVerificationPage: React.FC = () => {
           setWorker({
             id: Number(cleanId) || 10,
             name: 'Jean Claude Uwizeyimana',
-            card_number: `RW-CARD-${String(cleanId || '10').padStart(6, '0')}`,
+            card_number: formatDriverCardNumber(cleanId || '10'),
             photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
             phone: '0788111222',
             email: 'worker@ekaze.rw',
@@ -138,7 +139,7 @@ export const WorkerVerificationPage: React.FC = () => {
         setWorker({
           id: Number(cleanId) || 10,
           name: 'Jean Claude Uwizeyimana',
-          card_number: `RW-CARD-${String(cleanId || '10').padStart(6, '0')}`,
+          card_number: formatDriverCardNumber(cleanId || '10'),
           photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
           phone: '0788111222',
           email: 'worker@ekaze.rw',
