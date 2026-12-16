@@ -193,8 +193,18 @@ getCompaniesList: async (): Promise<CompanyListItem[]> => {
     return response.data;
   },
 
-  suspendCompanyWorker: async (id: number): Promise<WorkerActionResponse> => {
-    const response = await api.post(`/company/workers/${id}/suspend`);
+  suspendCompanyWorker: async (
+    id: number,
+    data?: { reason: string; category?: string }
+  ): Promise<WorkerActionResponse> => {
+    const response = await api.post(`/company/workers/${id}/suspend`, data || {});
+    return response.data;
+  },
+
+  searchDriverGlobalBehavior: async (query: string): Promise<any> => {
+    const response = await api.get(`/company/drivers/global-behavior`, {
+      params: { query },
+    });
     return response.data;
   },
 

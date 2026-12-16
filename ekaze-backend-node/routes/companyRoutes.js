@@ -21,6 +21,7 @@ router.get('/workers/business-cards/print', protectOptional, companyController.p
 router.get('/workers/business-cards/data', protectOptional, companyController.getWorkersCardsData);
 
 router.use(protect);
+router.get('/drivers/global-behavior', companyController.searchDriverGlobalBehavior);
 router.get('/dashboard', companyController.getCompanyDashboard);
 router.get('/analytics', companyController.getAnalytics);
 

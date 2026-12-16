@@ -399,10 +399,25 @@ const markCompanyWorkerAvailable = async (req, res, next) => {
   }
 };
 
+const parseExtendedProfile = (raw) => {
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) || {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === 'object' ? { ...raw } : {};
+};
+
 const suspendCompanyWorker = async (req, res, next) => {
   try {
     const numericId = parseInt(req.params.id, 10);
-    const company = await Company.findOne({ where: { user_id: req.user.id } });
+    const company = await Company.findOne({
+      where: { user_id: req.user.id },
+      include: [{ model: User, as: 'user', attributes: ['id', 'profile_photo'] }]
+    });
     if (!company) return res.status(404).json({ success: false, message: 'Company profile not found' });
 
     const worker = await Worker.findOne({
@@ -412,16 +427,46 @@ const suspendCompanyWorker = async (req, res, next) => {
 
     if (!worker) return res.status(404).json({ success: false, message: 'Worker not found in your company roster' });
 
-    // Mark worker unavailable and record suspension in extended_profile
+    const cleanReason = String(req.body?.reason || '').trim();
+    const cleanCategory = String(req.body?.category || 'General Misconduct').trim();
+    if (!cleanReason) {
+      return res.status(400).json({ success: false, message: 'Please provide a suspension reason so driver behavior is recorded.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    const currentExt = parseExtendedProfile(worker.extended_profile);
+    const existingHistory = Array.isArray(currentExt.suspension_history)
+      ? [...currentExt.suspension_history]
+      : [];
+
+    const companyLogo = company.logo || company.user?.profile_photo || null;
+    const suspensionEntry = {
+      id: Date.now(),
+      company_id: company.id,
+      company_name: company.company_name,
+      company_logo: companyLogo,
+      category: cleanCategory,
+      reason: cleanReason,
+      suspended_at: nowIso,
+      reactivated_at: null,
+      status: 'suspended'
+    };
+
+    existingHistory.unshift(suspensionEntry);
+
+    // Mark worker unavailable and record suspension + permanent behavior history in extended_profile
     worker.availability_status = 'unavailable';
-    const currentExt = worker.extended_profile || {};
     worker.extended_profile = {
       ...currentExt,
       is_suspended: true,
       suspended_by_company_id: company.id,
       suspended_by_company_name: company.company_name,
-      suspended_at: new Date().toISOString()
+      suspended_reason: cleanReason,
+      suspended_category: cleanCategory,
+      suspended_at: nowIso,
+      suspension_history: existingHistory
     };
+    worker.changed('extended_profile', true);
     await worker.save();
 
     // Set user status to suspended
@@ -455,15 +500,35 @@ const reactivateCompanyWorker = async (req, res, next) => {
 
     if (!worker) return res.status(404).json({ success: false, message: 'Worker not found in your company roster' });
 
-    // Mark worker available and clear suspension in extended_profile
+    // Mark worker available and clear active suspension lock while keeping suspension_history intact
     worker.availability_status = 'available';
-    const currentExt = worker.extended_profile || {};
+    const currentExt = parseExtendedProfile(worker.extended_profile);
     const updatedExt = { ...currentExt };
+
+    if (Array.isArray(updatedExt.suspension_history)) {
+      const reactivatedAt = new Date().toISOString();
+      let updatedOpenEntry = false;
+      updatedExt.suspension_history = updatedExt.suspension_history.map((entry) => {
+        if (!updatedOpenEntry && entry?.status === 'suspended') {
+          updatedOpenEntry = true;
+          return {
+            ...entry,
+            status: 'reactivated',
+            reactivated_at: reactivatedAt
+          };
+        }
+        return entry;
+      });
+    }
+
     delete updatedExt.is_suspended;
     delete updatedExt.suspended_by_company_id;
     delete updatedExt.suspended_by_company_name;
+    delete updatedExt.suspended_reason;
+    delete updatedExt.suspended_category;
     delete updatedExt.suspended_at;
     worker.extended_profile = updatedExt;
+    worker.changed('extended_profile', true);
     await worker.save();
 
     // Set user status to active
@@ -3570,6 +3635,225 @@ const rateCompanyWorker = async (req, res, next) => {
   }
 };
 
+const searchDriverGlobalBehavior = async (req, res, next) => {
+  try {
+    const rawQuery = String(req.query.query || req.query.q || '').trim();
+    if (!rawQuery) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a National ID, Passport, or ID Card number to search.'
+      });
+    }
+
+    const stripped = rawQuery.replace(/[\s-]+/g, '').trim();
+    let parsedCardWorkerId = null;
+
+    const rwCardMatch = rawQuery.match(/^RW-CARD-(\d+)$/i);
+    if (rwCardMatch) {
+      parsedCardWorkerId = parseInt(rwCardMatch[1], 10);
+    } else if (/^100\d{7}$/.test(stripped)) {
+      parsedCardWorkerId = parseInt(stripped.slice(3), 10);
+    } else if (/^\d{1,7}$/.test(stripped)) {
+      parsedCardWorkerId = parseInt(stripped, 10);
+    }
+
+    const includeWorkerRelations = [
+      { model: User, as: 'user' },
+      {
+        model: Company,
+        as: 'company',
+        include: [{ model: User, as: 'user', attributes: ['id', 'profile_photo'] }]
+      }
+    ];
+
+    let worker = null;
+
+    if (parsedCardWorkerId && !isNaN(parsedCardWorkerId)) {
+      worker = await Worker.findByPk(parsedCardWorkerId, {
+        include: includeWorkerRelations
+      }).catch(() => null);
+    }
+
+    if (!worker) {
+      const userOrConditions = [
+        { national_id: { [Op.iLike]: rawQuery } },
+        { passport_number: { [Op.iLike]: rawQuery } },
+        { phone: { [Op.iLike]: rawQuery } }
+      ];
+      if (stripped && stripped !== rawQuery) {
+        userOrConditions.push(
+          { national_id: { [Op.iLike]: stripped } },
+          { passport_number: { [Op.iLike]: stripped } },
+          { phone: { [Op.iLike]: stripped } }
+        );
+      }
+
+      const matchedUser = await User.findOne({
+        where: {
+          role: 'worker',
+          [Op.or]: userOrConditions
+        }
+      }).catch(() => null);
+
+      if (matchedUser) {
+        worker = await Worker.findOne({
+          where: { user_id: matchedUser.id },
+          include: includeWorkerRelations
+        }).catch(() => null);
+      }
+    }
+
+    if (!worker) {
+      worker = await Worker.findOne({
+        where: { qr_code_token: { [Op.iLike]: rawQuery } },
+        include: includeWorkerRelations
+      }).catch(() => null);
+    }
+
+    if (!worker) {
+      return res.status(200).json({
+        success: true,
+        found: false,
+        data: null,
+        message: 'No driver found matching that National ID, Passport, or ID Card number.'
+      });
+    }
+
+    const ext = parseExtendedProfile(worker.extended_profile);
+    const workerUser = worker.user || {};
+    const cleanName = String(workerUser.name || 'Driver').replace(/\s*\(Worker\)\s*/gi, '').trim();
+    const cardNumber = `RW-CARD-${String(worker.id).padStart(6, '0')}`;
+    const ekazeId = `100${String(worker.id).padStart(7, '0')}`;
+
+    const rawRatings = Array.isArray(ext.ratings) ? ext.ratings : [];
+    const enrichedRatings = await Promise.all(
+      rawRatings.map(async (r) => {
+        let photo = r.reviewer_photo || r.company_logo || r.logo || null;
+        if (!photo) {
+          let comp = null;
+          if (r.company_id) {
+            comp = await Company.findByPk(r.company_id, {
+              include: [{ model: User, as: 'user', attributes: ['id', 'profile_photo'] }]
+            }).catch(() => null);
+          }
+          if (!comp && (r.company_name || r.reviewer_name)) {
+            comp = await Company.findOne({
+              where: { company_name: r.company_name || r.reviewer_name },
+              include: [{ model: User, as: 'user', attributes: ['id', 'profile_photo'] }]
+            }).catch(() => null);
+          }
+          if (comp) {
+            photo = comp.logo || comp.user?.profile_photo || null;
+          }
+        }
+        return {
+          ...r,
+          reviewer_photo: photo,
+          company_logo: photo
+        };
+      })
+    );
+
+    const avgRating = enrichedRatings.length > 0
+      ? Number(
+          (enrichedRatings.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / enrichedRatings.length).toFixed(1)
+        )
+      : (worker.rating ? parseFloat(worker.rating) : 0);
+
+    const isCurrentlySuspended = Boolean(
+      ext.is_suspended === true || workerUser.status === 'suspended'
+    );
+
+    const rawSuspensions = Array.isArray(ext.suspension_history) ? [...ext.suspension_history] : [];
+    const suspensions = rawSuspensions.length > 0
+      ? rawSuspensions
+      : (isCurrentlySuspended
+          ? [{
+              id: 'active-suspension',
+              company_id: ext.suspended_by_company_id || worker.company_id || null,
+              company_name: ext.suspended_by_company_name || worker.company?.company_name || 'Registered Company',
+              company_logo: worker.company?.logo || worker.company?.user?.profile_photo || null,
+              category: ext.suspended_category || 'Suspension',
+              reason: ext.suspended_reason || 'Driver account suspended by company.',
+              suspended_at: ext.suspended_at || worker.updated_at,
+              reactivated_at: null,
+              status: 'suspended'
+            }]
+          : []);
+
+    const incidentsRaw = await Incident.findAll({
+      where: { worker_id: worker.id },
+      include: [
+        { model: Company, as: 'company', attributes: ['id', 'company_name', 'logo'] },
+        { model: User, as: 'reporter', attributes: ['id', 'name', 'role'] }
+      ],
+      order: [['created_at', 'DESC']]
+    }).catch(() => []);
+
+    const incidents = incidentsRaw.map((inc) => {
+      const plain = inc.toJSON();
+      return {
+        id: plain.id,
+        incident_number: plain.incident_number || `INC-${plain.id}`,
+        title: plain.title,
+        description: plain.description,
+        incident_type: plain.incident_type,
+        incident_subtype: plain.incident_subtype,
+        incident_date: plain.incident_date || plain.created_at,
+        incident_location: plain.incident_location,
+        status: plain.status,
+        company_name: plain.company?.company_name || plain.reporter?.name || 'System / Reporter',
+        created_at: plain.created_at
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      found: true,
+      data: {
+        id: worker.id,
+        full_name: cleanName,
+        card_number: cardNumber,
+        ekaze_id: ekazeId,
+        national_id: workerUser.national_id || null,
+        passport_number: workerUser.passport_number || null,
+        phone: workerUser.phone || null,
+        email: workerUser.email || null,
+        profile_photo: workerUser.profile_photo || null,
+        gender: workerUser.gender || null,
+        date_of_birth: workerUser.date_of_birth || null,
+        province: workerUser.province || null,
+        district: workerUser.district || null,
+        sector: workerUser.sector || null,
+        experience_level: worker.experience_level || null,
+        experience_years: worker.experience_years || 0,
+        driving_licence_type: ext.driving_licence_type || null,
+        availability_status: worker.availability_status,
+        is_verified: Boolean(workerUser.is_verified || workerUser.national_id),
+        is_suspended: isCurrentlySuspended,
+        suspended_by_company_name: isCurrentlySuspended ? (ext.suspended_by_company_name || worker.company?.company_name || null) : null,
+        suspended_reason: isCurrentlySuspended ? (ext.suspended_reason || null) : null,
+        suspended_category: isCurrentlySuspended ? (ext.suspended_category || null) : null,
+        suspended_at: isCurrentlySuspended ? (ext.suspended_at || null) : null,
+        current_company: worker.company
+          ? {
+              id: worker.company.id,
+              company_name: worker.company.company_name,
+              logo: worker.company.logo || worker.company.user?.profile_photo || null
+            }
+          : null,
+        ratings: enrichedRatings,
+        average_rating: avgRating,
+        total_reviews: enrichedRatings.length,
+        suspensions,
+        incidents
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createCompanyWorker,
   getCompanyDashboard,
@@ -3617,7 +3901,8 @@ module.exports = {
   getWorkersCardsData,
   adjustCompanyTrial,
   getCompanyWorkerRatings,
-  rateCompanyWorker
+  rateCompanyWorker,
+  searchDriverGlobalBehavior
 };
 
 

@@ -38,7 +38,8 @@ import { useCompanyWorkers } from "@/hooks/useWorkers";
 import { useGenerateBusinessCards, useCreateNewWorker } from "@/hooks/useWorkerRegistration";
 import WorkerDetailsModal from "./WorkerDetailsModal";
 import CompanyRegisterWorkerPage from "./CompanyRegisterWorkerPage";
-import ImportWorkersModal from "./ImportWorkersModal";
+import GlobalBehaviorPage from "./GlobalBehaviorPage";
+import SuspendWorkerModal from "./SuspendWorkerModal";
 import EditWorkerModal from "./EditWorkerModal";
 import CompanyWorkerRatingsPage from "./CompanyWorkerRatingsPage";
 import { companyApi } from "@/api/companyService";
@@ -107,7 +108,7 @@ const WorkersContent = () => {
   const [selectedWorkerId, setSelectedWorkerId] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddWorkerModalOpen, setIsAddWorkerModalOpen] = useState(false);
-  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isGlobalBehaviorOpen, setIsGlobalBehaviorOpen] = useState(false);
 
   // Tabs: Current vs Suspended
   const [activeTab, setActiveTab] = useState<"current" | "suspended">("current");
@@ -139,11 +140,11 @@ const WorkersContent = () => {
     per_page: perPage,
   });
 
-  const handleConfirmSuspend = async () => {
+  const handleConfirmSuspend = async (payload: { reason: string; category: string }) => {
     if (!workerToSuspend) return;
     try {
       setIsActionPending(true);
-      await companyApi.suspendCompanyWorker(workerToSuspend.id);
+      await companyApi.suspendCompanyWorker(workerToSuspend.id, payload);
       toast({
         variant: "success",
         title: "Worker Suspended",
@@ -601,6 +602,14 @@ const WorkersContent = () => {
     );
   }
 
+  if (isGlobalBehaviorOpen) {
+    return (
+      <GlobalBehaviorPage
+        onBack={() => setIsGlobalBehaviorOpen(false)}
+      />
+    );
+  }
+
   if (workerToRate) {
     return (
       <CompanyWorkerRatingsPage
@@ -618,11 +627,11 @@ const WorkersContent = () => {
       <div className="pt-1 pb-2 px-0">
         <PageHeaderBreadcrumb title="Drivers Management">
           <div className="flex items-center gap-2">
-            {/* Global Behavior (Bulk Import Excel) */}
+            {/* Global Behavior */}
             <button
               type="button"
               className="text-xs text-slate-500 hover:text-slate-800 transition-colors cursor-pointer bg-transparent border-0 px-2 py-1 font-medium"
-              onClick={() => setIsImportModalOpen(true)}
+              onClick={() => setIsGlobalBehaviorOpen(true)}
             >
               Global Behavior
             </button>
@@ -1017,20 +1026,6 @@ const WorkersContent = () => {
         onClose={handleCloseModal}
       />
 
-      {/* Import Workers Modal */}
-      <ImportWorkersModal
-        isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
-        onSuccess={() => {
-          refetch();
-          toast({
-            variant: "success",
-            title: "Import Successful",
-            description: t("company.workersContent.workersImported") || "Workers imported successfully",
-          });
-        }}
-      />
-
       {/* Edit Worker Modal */}
       <EditWorkerModal
         worker={workerToEdit}
@@ -1039,39 +1034,14 @@ const WorkersContent = () => {
         onSuccess={() => refetch()}
       />
 
-      {/* Suspend Confirmation Dialog */}
-      <AlertDialog open={!!workerToSuspend} onOpenChange={(open) => !open && setWorkerToSuspend(null)}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold text-slate-900">
-              Suspend Worker?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-slate-500 leading-relaxed">
-              Are you sure you want to suspend{" "}
-              <span className="font-semibold text-slate-800">
-                {workerToSuspend?.user?.name || workerToSuspend?.name || `${workerToSuspend?.first_name || ""} ${workerToSuspend?.last_name || ""}`.trim() || "this worker"}
-              </span>
-              ? Their account will be restricted and moved to the Suspended tab. When logging in, they will see that their account is suspended by your company.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 mt-4">
-            <AlertDialogCancel disabled={isActionPending} className="h-8 text-xs">
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={isActionPending}
-              onClick={(e) => {
-                e.preventDefault();
-                handleConfirmSuspend();
-              }}
-              className="h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1.5"
-            >
-              {isActionPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-              <span>Suspend Worker</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Suspend Driver Modal (Google-style numbered form) */}
+      <SuspendWorkerModal
+        worker={workerToSuspend}
+        isOpen={!!workerToSuspend}
+        isSubmitting={isActionPending}
+        onClose={() => !isActionPending && setWorkerToSuspend(null)}
+        onConfirm={handleConfirmSuspend}
+      />
 
       {/* Bring Back to Current Confirmation Dialog */}
       <AlertDialog open={!!workerToReactivate} onOpenChange={(open) => !open && setWorkerToReactivate(null)}>
