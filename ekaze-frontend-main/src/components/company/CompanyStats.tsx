@@ -5,15 +5,15 @@ import {
   CreditCard,
   CheckCircle2,
   AlertCircle,
-  Briefcase,
-  FileText,
-  Plus
+  ShieldAlert,
+  UserX,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCompanyDashboard } from "@/hooks/useCompanies";
 import { useCompanyTransactionStatistics } from "@/hooks/useCompanyTransactions";
 import { useEmployers } from "@/hooks/useEmployers";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 
 const CompanyStats = () => {
   const { t } = useLanguage();
@@ -21,7 +21,10 @@ const CompanyStats = () => {
   const { data: txStatsData } = useCompanyTransactionStatistics();
   const { data: employersData } = useEmployers(1, { per_page: 1 });
 
-  const navigateTo = (tab: string) => {
+  const navigateTo = (tab: string, workersSubTab?: "current" | "suspended") => {
+    if (workersSubTab) {
+      sessionStorage.setItem("company_workers_initial_tab", workersSubTab);
+    }
     localStorage.setItem('company_active_tab', tab);
     window.dispatchEvent(new CustomEvent('company-navigate', { detail: tab }));
   };
@@ -67,76 +70,55 @@ const CompanyStats = () => {
 
   const { statistics } = data?.data || {};
 
-  const workersTotal = statistics?.workers?.total ?? 0;
-  const workersAvailable = statistics?.workers?.available ?? 0;
-  const activeEmploymentsCount = statistics?.employments?.active ?? 0;
-  const pendingRequestsCount = statistics?.hiring_requests?.pending ?? 0;
-  const employersTotal =
-    (statistics as any)?.employers?.total ??
-    (employersData?.data as any)?.total ??
-    0;
-
-  const companyCutNum =
-    Number((statistics as any)?.commissions?.company_cut) ||
-    Number((statistics as any)?.revenue?.company_cut) ||
-    Number((txStatsData?.data as any)?.summary?.company_cut) ||
-    Number(statistics?.revenue?.total) ||
-    0;
-
-  const formatCurrency = (amount: number): string => {
-    return new Intl.NumberFormat("en-RW", {
-      style: "currency",
-      currency: "RWF",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount || 0);
-  };
-
-  const stats = [
-    {
-      id: "revenue",
-      category: "revenue",
-      tabId: "revenue",
-      title: "Money Cut (Commissions)",
-      value: formatCurrency(companyCutNum),
-      subtitle: "Worker placements cut (10%)",
-      percentage: "Commission cut",
-      icon: CreditCard,
-    },
-    {
-      id: "workers",
-      category: "workers",
-      tabId: "workers",
-      title: "Total Workers",
-      value: workersTotal.toLocaleString(),
-      subtitle: `${workersAvailable} available on roster`,
-      percentage: `${activeEmploymentsCount} hired`,
-      icon: Users,
-    },
-    {
-      id: "employers",
-      category: "employers",
-      tabId: "employers",
-      title: "Total Employers",
-      value: employersTotal.toLocaleString(),
-      subtitle: "Client companies & hirers",
-      percentage: "Active clients",
-      icon: Briefcase,
-    },
-    {
-      id: "requests",
-      category: "requests",
-      tabId: "requests",
-      title: "Pending Requests",
-      value: pendingRequestsCount.toLocaleString(),
-      subtitle: "Awaiting company review",
-      percentage: pendingRequestsCount > 0 ? "Action required" : "Up to date",
-      icon: FileText,
-    },
-  ];
+  const workersTotal = Number(statistics?.workers?.total ?? 0);
+  const workersAvailable = Number(statistics?.workers?.available ?? 0);
+  const suspendedDriversCount = Number((statistics?.workers as any)?.suspended ?? 0);
+  const incidentsTotal = Number((statistics as any)?.incidents?.total ?? 0);
+  const incidentsUnresolved = Number((statistics as any)?.incidents?.unresolved ?? 0);
+  const moneyPaid = Number(
+    (statistics as any)?.revenue?.money_paid ??
+    (txStatsData?.data as any)?.summary?.total_amount ??
+    0
+  );
 
   return (
     <div className="space-y-6 bg-white p-2 min-h-screen">
+      {/* KPI Summary Cards (White & Blue theme) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <DashboardStatCard
+          title="Money Paid"
+          value={`${formatCompactNumber(moneyPaid)} RWF`}
+          subtitle="Card & verification payments"
+          meta="View card payments"
+          icon={CreditCard}
+          onClick={() => navigateTo("revenue")}
+        />
+        <DashboardStatCard
+          title="Drivers"
+          value={formatCompactNumber(workersTotal)}
+          subtitle={`${workersAvailable} active on roster`}
+          meta="Manage registered drivers"
+          icon={Users}
+          onClick={() => navigateTo("workers", "current")}
+        />
+        <DashboardStatCard
+          title="Incidents"
+          value={formatCompactNumber(incidentsTotal)}
+          subtitle={`${incidentsUnresolved} open / investigating`}
+          meta="Open incident management"
+          icon={ShieldAlert}
+          onClick={() => navigateTo("incidents")}
+        />
+        <DashboardStatCard
+          title="Suspended Drivers"
+          value={formatCompactNumber(suspendedDriversCount)}
+          subtitle="Restricted company drivers"
+          meta="View suspended list"
+          icon={UserX}
+          onClick={() => navigateTo("workers", "suspended")}
+        />
+      </div>
+
       {/* Company Homepage Hero Welcome Banner (Canvas Style) */}
       <div className="bg-white border border-[#e1e4e8] rounded-xl p-6 shadow-2xs relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

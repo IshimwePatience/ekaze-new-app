@@ -4,19 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Briefcase,
-  Clock,
-  CreditCard,
   CheckCircle2,
-  Calendar,
   AlertCircle,
   Star,
-  User,
-  Building,
-  MapPin,
-  CreditCardIcon,
-  Plus,
-  Lock,
+  ShieldAlert,
 } from "lucide-react";
+import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -101,28 +94,10 @@ const WorkerStats = () => {
   const { user, worker, statistics, current_employment } = data.data;
   const isHired = worker.availability_status === 'hired' || Boolean(statistics?.active_employment) || Boolean(current_employment && (current_employment as any).status === 'active');
 
-  const stats = [
-    {
-      title: "Active Jobs",
-      value: (statistics?.active_employments ?? statistics?.active_jobs ?? (current_employment ? 1 : 0)).toString(),
-      subtitle: "currently working",
-      percentage: "this week",
-      icon: Briefcase,
-      color: "text-[#2478b8]",
-      bgColor: "bg-blue-50 border border-blue-100",
-      tab: "work-history",
-    },
-    {
-      title: "Rating",
-      value: (Number(statistics?.average_rating ?? statistics?.rating ?? worker?.rating ?? 5.0)).toFixed(1),
-      subtitle: "out of 5.0",
-      percentage: "average score",
-      icon: Star,
-      color: "text-[#2478b8]",
-      bgColor: "bg-blue-50 border border-blue-100",
-      tab: "profile",
-    },
-  ];
+  const incidentsCount = Number((statistics as any)?.incidents_count ?? (statistics as any)?.incidents ?? 0);
+  const activeJobsCount = Number(statistics?.active_employments ?? statistics?.active_jobs ?? (current_employment ? 1 : 0));
+  const avgRating = Number(statistics?.average_rating ?? statistics?.rating ?? worker?.rating ?? 5.0);
+  const totalReviews = Number((statistics as any)?.total_ratings ?? 0);
 
   const navigateTo = (tab: string) => {
     localStorage.setItem('worker_active_tab', tab);
@@ -131,6 +106,34 @@ const WorkerStats = () => {
 
   return (
     <div className="space-y-6 bg-white p-2">
+      {/* Driver KPI Summary Cards (White & Blue theme) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <DashboardStatCard
+          title="Incidents"
+          value={formatCompactNumber(incidentsCount)}
+          subtitle="Reported incident records"
+          meta="View incident reports"
+          icon={ShieldAlert}
+          onClick={() => navigateTo("incidents")}
+        />
+        <DashboardStatCard
+          title="Active Job"
+          value={formatCompactNumber(activeJobsCount)}
+          subtitle={activeJobsCount > 0 ? "Active driving contract" : "No active placement"}
+          meta="View work history"
+          icon={Briefcase}
+          onClick={() => navigateTo("work-history")}
+        />
+        <DashboardStatCard
+          title="Rating"
+          value={`${avgRating.toFixed(1)} ★`}
+          subtitle={`Out of 5.0 (${totalReviews} reviews)`}
+          meta="View driver profile"
+          icon={Star}
+          onClick={() => navigateTo("profile")}
+        />
+      </div>
+
       {/* GCP Console Homepage Hero Welcome Banner (White & Coursera Blue) */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -179,45 +182,6 @@ const WorkerStats = () => {
               )}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* GCP Resource Cards Grid */}
-      <div className="space-y-3 pt-2">
-        <h2 className="text-lg font-normal text-slate-900 tracking-tight">
-          Worker Overview & Performance
-        </h2>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={index}
-                onClick={stat.tab ? () => navigateTo(stat.tab) : undefined}
-                className="bg-white border border-slate-200 hover:border-slate-400 rounded-lg p-4 transition-all flex flex-col justify-between h-36 cursor-pointer shadow-2xs group"
-              >
-                <div className="flex items-start gap-3">
-                  <div className={`p-2 rounded ${stat.bgColor} ${stat.color} group-hover:scale-105 transition-transform shrink-0`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#2478b8] transition-colors">
-                      {stat.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 font-normal mt-0.5">
-                      {stat.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-normal">
-                  <span className="text-lg font-bold text-slate-900">{stat.value}</span>
-                  <span className="text-slate-400">{stat.percentage}</span>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
 

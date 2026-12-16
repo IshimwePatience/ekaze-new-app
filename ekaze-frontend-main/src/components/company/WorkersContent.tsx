@@ -111,7 +111,14 @@ const WorkersContent = () => {
   const [isGlobalBehaviorOpen, setIsGlobalBehaviorOpen] = useState(false);
 
   // Tabs: Current vs Suspended
-  const [activeTab, setActiveTab] = useState<"current" | "suspended">("current");
+  const [activeTab, setActiveTab] = useState<"current" | "suspended">(() => {
+    const requested = sessionStorage.getItem("company_workers_initial_tab");
+    if (requested === "current" || requested === "suspended") {
+      sessionStorage.removeItem("company_workers_initial_tab");
+      return requested;
+    }
+    return "current";
+  });
 
   // Worker action modals & dialogs
   const [workerToEdit, setWorkerToEdit] = useState<any | null>(null);

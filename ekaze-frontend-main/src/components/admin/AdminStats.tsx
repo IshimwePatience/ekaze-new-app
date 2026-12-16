@@ -1,19 +1,27 @@
 import { Card, CardContent } from "@/components/ui/card";
 import {
   AlertTriangle,
-  CheckCircle2
+  CheckCircle2,
+  Building2,
+  Users,
+  ShieldAlert,
+  Wallet,
 } from "lucide-react";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 
 const AdminStats = () => {
   const { t } = useLanguage();
   const { data, isLoading, isError } = useAdminDashboard();
 
-  const navigateTo = (tab: string) => {
+  const navigateTo = (tab: string, userSubTab?: "companies" | "workers" | "admins") => {
+    if (userSubTab) {
+      sessionStorage.setItem("admin_users_initial_tab", userSubTab);
+    }
     localStorage.setItem('admin_active_tab', tab);
-    window.dispatchEvent(new CustomEvent('admin-navigate', { detail: tab }));
+    window.dispatchEvent(new CustomEvent('admin-tab-change', { detail: tab }));
   };
 
   if (isLoading) {
@@ -50,8 +58,50 @@ const AdminStats = () => {
     );
   }
 
+  const stats: any = (data as any)?.data?.statistics || (data as any)?.statistics || {};
+  const companiesTotal = Number(stats?.companies?.total ?? stats?.users?.companies ?? 0);
+  const driversTotal = Number(stats?.workers?.total ?? stats?.users?.workers ?? 0);
+  const incidentsTotal = Number(stats?.incidents?.total ?? 0);
+  const revenueTotal = Number(stats?.transactions?.total_revenue ?? 0);
+
   return (
     <div className="space-y-6 bg-white p-2 min-h-screen">
+      {/* KPI Summary Cards (White & Blue theme) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <DashboardStatCard
+          title="Companies"
+          value={formatCompactNumber(companiesTotal)}
+          subtitle="Registered partner companies"
+          meta="View all companies"
+          icon={Building2}
+          onClick={() => navigateTo("companies")}
+        />
+        <DashboardStatCard
+          title="Drivers"
+          value={formatCompactNumber(driversTotal)}
+          subtitle="Registered fleet drivers"
+          meta="View drivers directory"
+          icon={Users}
+          onClick={() => navigateTo("users", "workers")}
+        />
+        <DashboardStatCard
+          title="Incidents"
+          value={formatCompactNumber(incidentsTotal)}
+          subtitle="Reported incident cases"
+          meta="Open incident reports"
+          icon={ShieldAlert}
+          onClick={() => navigateTo("incidents")}
+        />
+        <DashboardStatCard
+          title="Total Revenue"
+          value={`${formatCompactNumber(revenueTotal)} RWF`}
+          subtitle="Collected platform fees"
+          meta="View payments ledger"
+          icon={Wallet}
+          onClick={() => navigateTo("payments")}
+        />
+      </div>
+
       {/* GCP Console Homepage Hero Welcome Banner (White & Coursera Blue) */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -116,7 +116,14 @@ const UserManagement = () => {
   const [cardPaidFilter, setCardPaidFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState<"companies" | "workers" | "admins">("companies");
+  const [activeTab, setActiveTab] = useState<"companies" | "workers" | "admins">(() => {
+    const requested = sessionStorage.getItem("admin_users_initial_tab");
+    if (requested === "companies" || requested === "workers" || requested === "admins") {
+      sessionStorage.removeItem("admin_users_initial_tab");
+      return requested;
+    }
+    return "companies";
+  });
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
