@@ -2,13 +2,12 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import {
-  Briefcase,
-  CheckCircle2,
-  AlertCircle,
-  Star,
-  ShieldAlert,
-} from "lucide-react";
+  ConsoleAlertIcon,
+  ConsoleBriefcaseIcon,
+  ConsoleSparkleIcon,
+} from "@/components/ui/ConsoleSidebarIcons";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import {
   AlertDialog,
@@ -113,7 +112,7 @@ const WorkerStats = () => {
           value={formatCompactNumber(incidentsCount)}
           subtitle="Reported incident records"
           meta="View incident reports"
-          icon={ShieldAlert}
+          icon={ConsoleAlertIcon}
           onClick={() => navigateTo("incidents")}
         />
         <DashboardStatCard
@@ -121,7 +120,7 @@ const WorkerStats = () => {
           value={formatCompactNumber(activeJobsCount)}
           subtitle={activeJobsCount > 0 ? "Active driving contract" : "No active placement"}
           meta="View work history"
-          icon={Briefcase}
+          icon={ConsoleBriefcaseIcon}
           onClick={() => navigateTo("work-history")}
         />
         <DashboardStatCard
@@ -129,7 +128,7 @@ const WorkerStats = () => {
           value={`${avgRating.toFixed(1)} ★`}
           subtitle={`Out of 5.0 (${totalReviews} reviews)`}
           meta="View driver profile"
-          icon={Star}
+          icon={ConsoleSparkleIcon}
           onClick={() => navigateTo("profile")}
         />
       </div>

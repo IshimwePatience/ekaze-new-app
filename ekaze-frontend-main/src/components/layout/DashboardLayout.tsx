@@ -105,7 +105,13 @@ export const DashboardLayout = ({
                 : "px-4 md:px-6 lg:px-8 pt-2 pb-8"
             }`}
           >
-            <div className="w-full min-w-0">{children}</div>
+            <div
+              className={`w-full min-w-0 transition-all duration-300 ${
+                isCollapsed ? "max-w-7xl mx-auto" : ""
+              }`}
+            >
+              {children}
+            </div>
           </main>
         </div>
 

@@ -1,12 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import {
-  AlertTriangle,
-  CheckCircle2,
-  Building2,
-  Users,
-  ShieldAlert,
-  Wallet,
-} from "lucide-react";
+  ConsoleBuildingIcon,
+  ConsoleUsersIcon,
+  ConsoleAlertIcon,
+  ConsoleBillingIcon,
+} from "@/components/ui/ConsoleSidebarIcons";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -73,7 +72,7 @@ const AdminStats = () => {
           value={formatCompactNumber(companiesTotal)}
           subtitle="Registered partner companies"
           meta="View all companies"
-          icon={Building2}
+          icon={ConsoleBuildingIcon}
           onClick={() => navigateTo("companies")}
         />
         <DashboardStatCard
@@ -81,7 +80,7 @@ const AdminStats = () => {
           value={formatCompactNumber(driversTotal)}
           subtitle="Registered fleet drivers"
           meta="View drivers directory"
-          icon={Users}
+          icon={ConsoleUsersIcon}
           onClick={() => navigateTo("users", "workers")}
         />
         <DashboardStatCard
@@ -89,7 +88,7 @@ const AdminStats = () => {
           value={formatCompactNumber(incidentsTotal)}
           subtitle="Reported incident cases"
           meta="Open incident reports"
-          icon={ShieldAlert}
+          icon={ConsoleAlertIcon}
           onClick={() => navigateTo("incidents")}
         />
         <DashboardStatCard
@@ -97,7 +96,7 @@ const AdminStats = () => {
           value={`${formatCompactNumber(revenueTotal)} RWF`}
           subtitle="Collected platform fees"
           meta="View payments ledger"
-          icon={Wallet}
+          icon={ConsoleBillingIcon}
           onClick={() => navigateTo("payments")}
         />
       </div>

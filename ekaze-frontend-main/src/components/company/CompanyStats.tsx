@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import {
-  Users,
-  CreditCard,
-  CheckCircle2,
-  AlertCircle,
-  ShieldAlert,
-  UserX,
-} from "lucide-react";
+  ConsoleBillingIcon,
+  ConsoleUserCheckIcon,
+  ConsoleAlertIcon,
+  ConsoleShieldUserIcon,
+} from "@/components/ui/ConsoleSidebarIcons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCompanyDashboard } from "@/hooks/useCompanies";
 import { useCompanyTransactionStatistics } from "@/hooks/useCompanyTransactions";
@@ -90,7 +89,7 @@ const CompanyStats = () => {
           value={`${formatCompactNumber(moneyPaid)} RWF`}
           subtitle="Card & verification payments"
           meta="View card payments"
-          icon={CreditCard}
+          icon={ConsoleBillingIcon}
           onClick={() => navigateTo("revenue")}
         />
         <DashboardStatCard
@@ -98,7 +97,7 @@ const CompanyStats = () => {
           value={formatCompactNumber(workersTotal)}
           subtitle={`${workersAvailable} active on roster`}
           meta="Manage registered drivers"
-          icon={Users}
+          icon={ConsoleUserCheckIcon}
           onClick={() => navigateTo("workers", "current")}
         />
         <DashboardStatCard
@@ -106,7 +105,7 @@ const CompanyStats = () => {
           value={formatCompactNumber(incidentsTotal)}
           subtitle={`${incidentsUnresolved} open / investigating`}
           meta="Open incident management"
-          icon={ShieldAlert}
+          icon={ConsoleAlertIcon}
           onClick={() => navigateTo("incidents")}
         />
         <DashboardStatCard
@@ -114,7 +113,7 @@ const CompanyStats = () => {
           value={formatCompactNumber(suspendedDriversCount)}
           subtitle="Restricted company drivers"
           meta="View suspended list"
-          icon={UserX}
+          icon={ConsoleShieldUserIcon}
           onClick={() => navigateTo("workers", "suspended")}
         />
       </div>
