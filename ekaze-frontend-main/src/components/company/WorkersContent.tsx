@@ -618,13 +618,13 @@ const WorkersContent = () => {
       <div className="pt-1 pb-2 px-0">
         <PageHeaderBreadcrumb title="Drivers Management">
           <div className="flex items-center gap-2">
-            {/* Import Excel */}
+            {/* Global Behavior (Bulk Import Excel) */}
             <button
               type="button"
               className="text-xs text-slate-500 hover:text-slate-800 transition-colors cursor-pointer bg-transparent border-0 px-2 py-1 font-medium"
               onClick={() => setIsImportModalOpen(true)}
             >
-              Import Excel
+              Global Behavior
             </button>
 
             {/* Add Driver */}
@@ -768,21 +768,22 @@ const WorkersContent = () => {
                 : "No drivers found"
             }
             description={
-              searchTerm || statusFilter !== "all" || experienceFilter !== "all"
+              searchTerm || experienceFilter !== "all" || cardPaidFilter !== "all" || verifiedFilter !== "all"
                 ? "No drivers match your search and filter criteria."
                 : activeTab === "suspended"
                 ? "There are currently no suspended drivers in your company directory."
                 : "No registered drivers found in your company directory yet."
             }
             action={
-              searchTerm || statusFilter !== "all" || experienceFilter !== "all" ? (
+              searchTerm || experienceFilter !== "all" || cardPaidFilter !== "all" || verifiedFilter !== "all" ? (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
                     setSearchTerm("");
-                    setStatusFilter("all");
                     setExperienceFilter("all");
+                    setCardPaidFilter("all");
+                    setVerifiedFilter("all");
                     setCurrentPage(1);
                   }}
                   className="rounded-lg border-slate-300 font-medium text-xs h-9 cursor-pointer"

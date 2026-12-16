@@ -4334,7 +4334,7 @@ company: {
     // Buttons
     generateCards: "Generate Cards",
     generating: "Generating...",
-    importExcel: "Import Excel",
+    importExcel: "Global Behavior",
     addWorker: "Add Worker",
     
     // Search
