@@ -78,7 +78,9 @@ class _SheetFrame extends StatelessWidget {
             ),
           ),
         ),
-        Container(
+        // Flexible: the sheet shrinks (and scrolls) when the keyboard takes space, instead of overflowing.
+        Flexible(
+          child: Container(
           width: double.infinity,
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
           decoration: BoxDecoration(
@@ -101,6 +103,7 @@ class _SheetFrame extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ],
     );

@@ -88,7 +88,7 @@ class SettingsGroup extends StatelessWidget {
 }
 
 class SettingsTile extends StatelessWidget {
-  const SettingsTile({super.key, required this.title, this.subtitle, this.icon, this.leading, this.trailing, this.onTap, this.danger = false});
+  const SettingsTile({super.key, required this.title, this.subtitle, this.icon, this.leading, this.trailing, this.onTap, this.danger = false, this.color});
 
   final String title;
   final String? subtitle;
@@ -98,11 +98,14 @@ class SettingsTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool danger;
 
+  /// Tile background; defaults to the surface color.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
-    final color = danger ? AppColors.red : AppColors.text;
+    final fg = danger ? AppColors.red : AppColors.text;
     return Material(
-      color: AppColors.surface,
+      color: color ?? AppColors.surface,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -110,12 +113,12 @@ class SettingsTile extends StatelessWidget {
           child: Row(
             children: [
               if (leading != null) ...[leading!, const SizedBox(width: 16)],
-              if (icon != null) ...[Icon(icon, color: color, size: 24), const SizedBox(width: 16)],
+              if (icon != null) ...[Icon(icon, color: fg, size: 24), const SizedBox(width: 16)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: color)),
+                    Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: fg)),
                     if (subtitle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),

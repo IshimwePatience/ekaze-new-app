@@ -12,6 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { tripsApi } from "@/api/abasareService";
+import AbasareTripsNowCard from "@/components/abasare/AbasareTripsNowCard";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import {
   AlertDialog,
@@ -180,6 +181,8 @@ const WorkerStats = () => {
           onClick={() => navigateTo("profile")}
         />
       </div>
+
+      {isVipDriver && <AbasareTripsNowCard own />}
 
       {/* GCP Console Homepage Hero Welcome Banner (White & Coursera Blue) */}
       {!isVipDriver && (

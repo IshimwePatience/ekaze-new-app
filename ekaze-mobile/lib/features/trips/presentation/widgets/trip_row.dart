@@ -36,11 +36,14 @@ class TripRow extends StatelessWidget {
     );
   }
 
-  Future<void> _showDetails(BuildContext context) => showContentSheet<void>(
+  Future<void> _showDetails(BuildContext context) {
+    FocusScope.of(context).unfocus(); // close the keyboard (e.g. from search) first
+    return showContentSheet<void>(
         context,
         title: trip.active ? 'Trip in progress' : 'Trip',
         child: _TripDetails(trip: trip, showDriver: showDriver, onFinish: onFinish),
       );
+  }
 }
 
 class _TripDetails extends StatefulWidget {

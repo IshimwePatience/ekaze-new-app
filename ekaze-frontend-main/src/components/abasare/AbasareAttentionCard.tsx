@@ -28,10 +28,6 @@ const AbasareAttentionCard = () => {
     queryKey: ["abasare-bar-attention"],
     queryFn: () => abasareApi.barDrivers({ status: "blocked", per_page: 50 }),
   });
-  const { data: stats } = useQuery({
-    queryKey: ["abasare-stats", "bar", "attention"],
-    queryFn: () => abasareApi.stats("bar", "month"),
-  });
   const actions = useAbasareActions("bar", () => {
     queryClient.invalidateQueries({ queryKey: ["abasare-bar-attention"] });
     queryClient.invalidateQueries({ queryKey: ["abasare-stats"] });
@@ -55,28 +51,6 @@ const AbasareAttentionCard = () => {
           items={(Object.keys(FILTERS) as Filter[]).map((k) => ({ label: FILTERS[k], active: k === filter, onClick: () => setFilter(k) }))}
         />
       </div>
-
-      {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div className="rounded-lg bg-slate-50 px-4 py-3">
-            <p className="text-xs text-[#59636C]">Abasare</p>
-            <p className="text-lg font-semibold text-[#2D3B45]">{stats.totals.drivers}</p>
-            <p className="text-[11px] text-[#59636C]">{stats.totals.registered_in_period} registered this month</p>
-          </div>
-          <div className="rounded-lg bg-green-50 px-4 py-3">
-            <p className="text-xs text-green-800">Allowed (Green)</p>
-            <p className="text-lg font-semibold text-green-700">{stats.totals.allowed}</p>
-            <p className="text-[11px] text-[#59636C]">Allowed to work now</p>
-          </div>
-          <div className="rounded-lg bg-red-50 px-4 py-3">
-            <p className="text-xs text-red-800">Blocked (Red)</p>
-            <p className="text-lg font-semibold text-red-700">{stats.totals.blocked}</p>
-            <p className="text-[11px] text-[#59636C]">
-              {stats.totals.blocked_by_police} by Police · {stats.totals.blocked_by_bar} by Bar
-            </p>
-          </div>
-        </div>
-      )}
 
       {isLoading ? (
         <div className="space-y-3">

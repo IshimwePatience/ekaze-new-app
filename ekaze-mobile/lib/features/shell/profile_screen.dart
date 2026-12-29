@@ -8,7 +8,7 @@ import '../../shared/widgets/option_sheet.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/ekaze_logo.dart';
-import '../../shared/widgets/rows.dart';
+import '../settings/presentation/settings_screen.dart';
 import '../../shared/widgets/state_views.dart';
 import '../../shared/widgets/user_avatar.dart';
 import '../../shared/widgets/classic_refresh.dart';
@@ -23,48 +23,63 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).user;
     if (user == null) return const SizedBox();
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          children: [
-            Row(
-              children: [
-                _PhotoPicker(photo: user.photo),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(user.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
-                      Text(user.roleLabel, style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
-                    ],
+      backgroundColor: AppColors.surface,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          SettingsGroup(children: [
+            Container(
+              color: AppColors.surfaceMuted,
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  _PhotoPicker(photo: user.photo),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(user.name, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.text)),
+                        const SizedBox(height: 4),
+                        Text(user.roleLabel, style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 24),
-            if (user.phone != null) ListRow(title: user.phone!, subtitle: 'Phone number', leading: const Icon(Icons.phone_outlined)),
+          ]),
+          const SizedBox(height: 16),
+          SettingsGroup(children: [
+            if (user.phone != null) SettingsTile(color: AppColors.surfaceMuted, icon: Icons.phone_outlined, title: user.phone!, subtitle: 'Phone number'),
             if (user.email != null && user.email!.isNotEmpty)
-              ListRow(title: user.email!, subtitle: 'Email', leading: const Icon(Icons.email_outlined)),
-            if (user.companyName != null)
-              ListRow(title: user.companyName!, subtitle: 'Bar', leading: const Icon(Icons.storefront_outlined)),
-            if (user.role == AppRole.policeAdmin)
-              ListRow(
+              SettingsTile(color: AppColors.surfaceMuted, icon: Icons.email_outlined, title: user.email!, subtitle: 'Email'),
+            if (user.companyName != null) SettingsTile(color: AppColors.surfaceMuted, icon: Icons.storefront_outlined, title: user.companyName!, subtitle: 'Bar'),
+          ]),
+          if (user.role == AppRole.policeAdmin) ...[
+            const SizedBox(height: 16),
+            SettingsGroup(children: [
+              SettingsTile(color: AppColors.surfaceMuted, 
+                icon: Icons.local_police_outlined,
                 title: 'Police officers',
                 subtitle: 'Add, edit, suspend or delete police',
-                leading: Icon(Icons.local_police_outlined, color: AppColors.primary),
+                trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
                 onTap: () => context.push('/officers'),
               ),
-            ListRow(
+            ]),
+          ],
+          const SizedBox(height: 16),
+          SettingsGroup(children: [
+            SettingsTile(color: AppColors.surfaceMuted, 
+              icon: Icons.logout,
               title: 'Sign out',
-              leading: Icon(Icons.logout, color: AppColors.red),
+              danger: true,
               onTap: () => ref.read(authControllerProvider.notifier).signOut(),
             ),
-            const SizedBox(height: 40),
-            const Center(child: EkazeLogo(height: 26)),
-          ],
-        ),
+          ]),
+          const SizedBox(height: 40),
+          const Center(child: EkazeLogo(height: 26)),
+        ],
       ),
     );
   }

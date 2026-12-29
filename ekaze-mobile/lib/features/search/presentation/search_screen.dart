@@ -191,7 +191,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             title: d.name,
             subtitle: [if (scope == AbasareScope.police) d.bar?.name, d.phone].whereType<String>().join(' · '),
             trailing: StatusBadge(blocked: d.blocked),
-            onTap: () => context.push('/drivers/${d.id}'),
+            onTap: () {
+              FocusScope.of(context).unfocus();
+              context.push('/drivers/${d.id}');
+            },
           ),
           empty: empty,
         );
@@ -209,7 +212,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             title: r.plate ?? 'No plate',
             subtitle: [Formatters.dateTime(r.createdAt), r.location].whereType<String>().join(' · '),
-            onTap: () => showContentSheet<void>(context, title: 'Street report', child: ReportCard(report: r)),
+            onTap: () {
+              FocusScope.of(context).unfocus(); // close the keyboard first
+              showContentSheet<void>(context, title: 'Street report', child: ReportCard(report: r));
+            },
           ),
           empty: empty,
         );

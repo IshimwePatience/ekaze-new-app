@@ -92,6 +92,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
           return false;
         },
         child: ListView.builder(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: widget.padding,
           itemCount: _items.length + 1 + offset,
           itemBuilder: (context, index) {
