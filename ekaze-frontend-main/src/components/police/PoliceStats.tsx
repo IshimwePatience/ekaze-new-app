@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import AbasareTripsNowCard from "@/components/abasare/AbasareTripsNowCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertTriangle,
@@ -96,6 +97,7 @@ const PoliceStats = () => {
 
   return (
     <div className="space-y-6 bg-white p-2 min-h-screen">
+      <AbasareTripsNowCard />
       {/* GCP Console Homepage Hero Welcome Banner (White & Coursera Blue) */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

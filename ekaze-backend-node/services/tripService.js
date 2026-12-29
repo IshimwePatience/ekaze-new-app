@@ -189,16 +189,24 @@ const finishTrip = async (userId, tripId, body = {}) => {
 
 const escapeLike = (s) => String(s).replace(/[\\%_]/g, (c) => `\\${c}`);
 
-// viewer: { role, userId }. Driver sees own trips only; police / admin see all.
+// viewer: { role, userId }. Driver sees own trips only; a VIP Cars Bar sees its drivers' trips;
+// police / admin see all and can filter by Bar and driver.
 const listTrips = async (viewer, query = {}) => {
   const where = {};
   const and = [];
   if (viewer.role === 'worker') {
     const worker = await loadDriverForUser(viewer.userId);
     where.worker_id = worker.id;
+  } else if (viewer.role === 'company') {
+    const company = await Company.findOne({ where: { user_id: viewer.userId }, attributes: ['id', 'company_category'] });
+    if (!company || company.company_category !== VIP_CARS) throw new AbasareError(403, 'Only VIP Cars Bars can view Abasare trips.');
+    where.company_id = company.id; // trips made while the driver worked for this Bar
   } else if (!['police', 'admin'].includes(viewer.role)) {
     throw new AbasareError(403, 'You cannot view Abasare trips.');
+  } else if (/^\d+$/.test(String(query.company_id || ''))) {
+    where.company_id = query.company_id;
   }
+  if (viewer.role !== 'worker' && /^\d+$/.test(String(query.driver_id || ''))) where.worker_id = query.driver_id;
   if (['active', 'finished'].includes(query.status)) where.status = query.status;
   const tripPeriod = periodLiteral('AbasareTrip', 'started_at', query.period);
   if (tripPeriod) and.push(tripPeriod);
@@ -229,9 +237,19 @@ const listTrips = async (viewer, query = {}) => {
   });
   // Drivers see their own trip codes; police / admin see them to check a trip with the client
   return {
-    trips: rows.map((t) => serializeTrip(t, { showOtp: true })),
+    trips: rows.map((t) => serializeTrip(t, { showOtp: viewer.role !== 'company' })),
     pagination: { current_page: page, per_page: limit, total: count, last_page: Math.max(1, Math.ceil(count / limit)) }
   };
+};
+
+// VIP Cars Bars, for the Bar filter on the trips table (police / admin).
+const tripBars = async () => {
+  const rows = await Company.findAll({
+    where: { company_category: VIP_CARS },
+    attributes: ['id', 'company_name'],
+    order: [['company_name', 'ASC']]
+  });
+  return rows.map((c) => ({ id: c.id, name: c.company_name }));
 };
 
 // Police quick street report: plate typed and/or photo, optional note and location.
@@ -358,6 +376,7 @@ const tripCounts = async (period) => {
 };
 
 module.exports = {
+  tripBars,
   normalizePlate,
   normalizeRwandaPhone,
   driverHome,

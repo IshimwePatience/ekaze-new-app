@@ -68,7 +68,7 @@ import type { NotificationItem } from "@/types/notification.types";
 import { formatDistanceToNow } from "date-fns";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-type TabType = "overview" | "workers" | "requests" | "companyAgents" | "employers" | "incidents" | "revenue" | "profile" | "settings"
+type TabType = "overview" | "workers" | "requests" | "companyAgents" | "employers" | "incidents" | "revenue" | "profile" | "settings" | "abasare-trips"
 
 interface CompanyHeaderProps {
   activeTab: TabType;

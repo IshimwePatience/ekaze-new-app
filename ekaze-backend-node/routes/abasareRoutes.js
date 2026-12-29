@@ -13,7 +13,8 @@ router.post('/trips', authorize('worker'), trip.singlePhoto('plate_photo'), trip
 router.post('/trips/:id/finish', authorize('worker'), trip.finishTrip);
 
 // Trips: driver sees own; police, police admin and system admin see all
-router.get('/trips', authorize('worker', 'police', 'admin'), trip.listTrips);
+router.get('/trips', authorize('worker', 'company', 'police', 'admin'), trip.listTrips);
+router.get('/trip-bars', authorize('police', 'admin'), trip.tripBars);
 
 // Police quick street reports, visible to all police
 router.post('/street-reports', authorize('police', 'admin'), trip.singlePhoto('photo'), trip.createStreetReport);

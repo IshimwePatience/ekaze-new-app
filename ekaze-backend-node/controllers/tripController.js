@@ -57,6 +57,10 @@ const listTrips = handle(async (req, res) => {
   res.json({ success: true, data: await trips.listTrips({ role: req.user.role, userId: req.user.id }, req.query) });
 });
 
+const tripBars = handle(async (req, res) => {
+  res.json({ success: true, data: await trips.tripBars() });
+});
+
 const createStreetReport = handle(async (req, res) => {
   const report = await trips.createStreetReport(req.user.id, req.body, req.file);
   res.status(201).json({ success: true, message: 'Report sent. All police can see it.', data: report });
@@ -76,6 +80,7 @@ module.exports = {
   startTrip,
   finishTrip,
   listTrips,
+  tripBars,
   createStreetReport,
   listStreetReports,
   getStreetReport

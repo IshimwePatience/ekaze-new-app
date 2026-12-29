@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import AbasareTripsNowCard from "@/components/abasare/AbasareTripsNowCard";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import {
   ConsoleBuildingIcon,
@@ -65,6 +66,7 @@ const AdminStats = () => {
 
   return (
     <div className="space-y-6 bg-white p-2 min-h-screen">
+      <AbasareTripsNowCard />
       {/* KPI Summary Cards (White & Blue theme) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <DashboardStatCard

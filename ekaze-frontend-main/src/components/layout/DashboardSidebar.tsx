@@ -69,6 +69,7 @@ export const DashboardSidebar = ({
   );
 
   const isVipDriver = (user as any)?.worker?.driver_category === "vip_cars";
+  const isVipCompany = ((user as any)?.company_category ?? (user as any)?.company?.company_category) === "vip_cars";
 
   const workerPrefs = (user as any)?.worker?.work_type_preferences
     || (user as any)?.work_type_preferences
@@ -169,6 +170,7 @@ export const DashboardSidebar = ({
             category: "WORKFORCE MANAGEMENT",
             items: [
               { id: "workers", label: "Registered Drivers", icon: ConsoleUserCheckIcon },
+              ...(isVipCompany ? [{ id: "abasare-trips", label: "Abasare Trips", icon: ConsoleClockIcon }] : []),
             ],
           },
           {

@@ -7,7 +7,11 @@ import {
   ConsoleAlertIcon,
   ConsoleBriefcaseIcon,
   ConsoleSparkleIcon,
+  ConsoleClockIcon,
 } from "@/components/ui/ConsoleSidebarIcons";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { tripsApi } from "@/api/abasareService";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import {
   AlertDialog,
@@ -28,6 +32,24 @@ const WorkerStats = () => {
   const { t } = useLanguage();
 
   const { data, isLoading, isError } = useWorkerDashboard();
+  const { user: authUser } = useAuth();
+  const isVipDriver = (authUser as any)?.worker?.driver_category === "vip_cars";
+  // VIP Cars drivers: trips instead of job placement
+  const finishedTrips = useQuery({
+    queryKey: ["abasare-trips", "own-finished-count"],
+    queryFn: () => tripsApi.list({ status: "finished", per_page: 1 }),
+    enabled: isVipDriver,
+  });
+  const activeTrips = useQuery({
+    queryKey: ["abasare-trips", "own-active-count"],
+    queryFn: () => tripsApi.list({ status: "active", per_page: 1 }),
+    enabled: isVipDriver,
+  });
+  const openMyTrips = (tab: "all" | "active" | "finished") => {
+    sessionStorage.setItem("abasare_trips_initial_tab", tab);
+    localStorage.setItem("worker_active_tab", "my-trips");
+    window.dispatchEvent(new CustomEvent("worker-navigate", { detail: "my-trips" }));
+  };
   const updateAvailability = useUpdateWorkerAvailability();
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<'available' | 'unavailable' | null>(null);
@@ -115,14 +137,36 @@ const WorkerStats = () => {
           icon={ConsoleAlertIcon}
           onClick={() => navigateTo("incidents")}
         />
-        <DashboardStatCard
-          title="Active Job"
-          value={formatCompactNumber(activeJobsCount)}
-          subtitle={activeJobsCount > 0 ? "Active driving contract" : "No active placement"}
-          meta="View work history"
-          icon={ConsoleBriefcaseIcon}
-          onClick={() => navigateTo("work-history")}
-        />
+        {isVipDriver ? (
+          (activeTrips.data?.pagination.total ?? 0) > 0 ? (
+            <DashboardStatCard
+              title="Trip in progress"
+              value={formatCompactNumber(activeTrips.data?.pagination.total ?? 0)}
+              subtitle={`${formatCompactNumber(finishedTrips.data?.pagination.total ?? 0)} trips completed`}
+              meta="Open to finish the trip"
+              icon={ConsoleClockIcon}
+              onClick={() => openMyTrips("active")}
+            />
+          ) : (
+            <DashboardStatCard
+              title="Trips completed"
+              value={formatCompactNumber(finishedTrips.data?.pagination.total ?? 0)}
+              subtitle="Trips you finished"
+              meta="View completed trips"
+              icon={ConsoleClockIcon}
+              onClick={() => openMyTrips("finished")}
+            />
+          )
+        ) : (
+          <DashboardStatCard
+            title="Active Job"
+            value={formatCompactNumber(activeJobsCount)}
+            subtitle={activeJobsCount > 0 ? "Active driving contract" : "No active placement"}
+            meta="View work history"
+            icon={ConsoleBriefcaseIcon}
+            onClick={() => navigateTo("work-history")}
+          />
+        )}
         <DashboardStatCard
           title="Rating"
           value={totalReviews > 0 ? `${avgRating.toFixed(1)} ★` : "—"}
@@ -138,6 +182,7 @@ const WorkerStats = () => {
       </div>
 
       {/* GCP Console Homepage Hero Welcome Banner (White & Coursera Blue) */}
+      {!isVipDriver && (
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-3">
@@ -187,6 +232,7 @@ const WorkerStats = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Confirmation Dialog for changing availability */}
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>

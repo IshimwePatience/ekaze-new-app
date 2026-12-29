@@ -11,6 +11,7 @@ import CompanyIncidents from "@/components/company/CompanyIncidents";
 import CompanyTransactions from "@/components/company/CompanyTransactions";
 import CompanyProfile from "@/components/company/CompanyProfile";
 import CompanySettings from "@/components/company/CompanySettings";
+import AbasareTripsTable from "@/components/abasare/AbasareTripsTable";
 
 const CompanyDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -93,6 +94,8 @@ const CompanyDashboard = () => {
         return <CompanyProfile />;
       case "settings":
         return <CompanySettings />;
+      case "abasare-trips":
+        return <AbasareTripsTable bar />;
       default:
         return <CompanyStats />;
     }

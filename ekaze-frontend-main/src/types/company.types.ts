@@ -146,7 +146,7 @@ export interface FinalizeWorkerRegistrationResult {
   data: Worker;
 }
 
-export type TabType = "overview" | "workers" | "requests" | "employers" | "incidents" | "revenue" | "profile" | "settings";
+export type TabType = "overview" | "workers" | "requests" | "employers" | "incidents" | "revenue" | "profile" | "settings" | "abasare-trips";
 
 export interface WorkerUser {
   id: number;

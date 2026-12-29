@@ -175,10 +175,16 @@ export interface ListParams {
   status?: string;
   page?: number;
   per_page?: number;
+  company_id?: number | string;
+  driver_id?: number | string;
 }
 
 export const tripsApi = {
   list: async (params: ListParams) => (await api.get("/abasare/trips", { params })).data.data as Paged<"trips", AbasareTrip>,
+  // VIP Cars Bars for the Bar filter (police / admin)
+  bars: async () => (await api.get("/abasare/trip-bars")).data.data as Array<{ id: number; name: string }>,
+  // Driver finishes their own trip
+  finish: async (id: number) => (await api.post(`/abasare/trips/${id}/finish`, {})).data as { success: boolean; message?: string },
   streetReports: async (params: ListParams) =>
     (await api.get("/abasare/street-reports", { params })).data.data as Paged<"reports", StreetReport>,
 };

@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
-type TabType = "overview" | "workers" | "requests" | "employers" | "incidents" | "revenue" | "profile" | "settings" | "companyAgents";
+type TabType = "overview" | "workers" | "requests" | "employers" | "incidents" | "revenue" | "profile" | "settings" | "companyAgents" | "abasare-trips";
 
 interface CompanyLayoutProps {
   children: React.ReactNode;

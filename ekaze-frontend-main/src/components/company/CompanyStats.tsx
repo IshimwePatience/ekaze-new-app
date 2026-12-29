@@ -15,6 +15,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import { useAuth } from "@/hooks/useAuth";
 import AbasareAttentionCard from "@/components/abasare/AbasareAttentionCard";
+import AbasareTripsNowCard from "@/components/abasare/AbasareTripsNowCard";
 import AbasareUpdatesCard from "@/components/abasare/AbasareUpdatesCard";
 
 const CompanyStats = () => {
@@ -125,6 +126,7 @@ const CompanyStats = () => {
 
       {/* VIP Cars Bars: drivers that need attention instead of the welcome banner */}
       {isVipBar && <AbasareAttentionCard />}
+      {isVipBar && <AbasareTripsNowCard showBar={false} />}
 
       {/* Company Homepage Hero Welcome Banner (Canvas Style) */}
       {!isVipBar && (
