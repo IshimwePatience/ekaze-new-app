@@ -47,6 +47,13 @@ const AbasareUpdatesCard = ({ onOpenDrivers }: { onOpenDrivers?: () => void }) =
         />
       </div>
 
+      {data && (
+        <p className="text-xs text-[#59636C] mb-3">
+          This month: {data.period_totals.blocks} new blocks · {data.period_totals.unblocks} blocks lifted ·{" "}
+          {data.period_totals.transfers} transfers
+        </p>
+      )}
+
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (

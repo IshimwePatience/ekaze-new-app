@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/network_photo.dart';
 import '../../../../shared/widgets/option_sheet.dart';
@@ -30,6 +31,7 @@ class TripRow extends StatelessWidget {
       label: _line,
       value: trip.plate,
       state: trip.active ? StepStatus.current : StepStatus.done,
+      leading: TripAvatar(trip: trip),
       onTap: () => _showDetails(context),
     );
   }
@@ -92,6 +94,54 @@ class _TripDetailsState extends State<_TripDetails> {
             ),
           ],
           const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cartoon character for a trip: yellow with a clock while in progress, green with a tick when finished.
+/// The same trip always gets the same character.
+class TripAvatar extends StatelessWidget {
+  const TripAvatar({super.key, required this.trip, this.size = 48});
+
+  final Trip trip;
+  final double size;
+
+  static const _count = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = trip.active;
+    final n = (trip.id.abs() % _count) + 1;
+    return SizedBox(
+      width: size + 4,
+      height: size + 4,
+      child: Stack(
+        children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: active ? const Color(0xFFFFD166) : const Color(0xFFB7E4C7),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Image.asset('assets/images/peeps/p$n.png', fit: BoxFit.cover),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: active ? AppColors.amber : AppColors.green,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: Icon(active ? Icons.schedule : Icons.check, size: 11, color: Colors.white),
+            ),
+          ),
         ],
       ),
     );

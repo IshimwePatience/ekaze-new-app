@@ -6,13 +6,16 @@ enum StepStatus { done, current, todo }
 
 /// Step row with a status circle: green check (done), amber dot (current), grey (todo).
 class StepRow extends StatelessWidget {
-  const StepRow({super.key, required this.label, this.value, required this.state, this.onTap, this.trailing});
+  const StepRow({super.key, required this.label, this.value, required this.state, this.onTap, this.trailing, this.leading});
 
   final String label;
   final String? value;
   final StepStatus state;
   final VoidCallback? onTap;
   final Widget? trailing;
+
+  /// Replaces the status circle.
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,7 @@ class StepRow extends StatelessWidget {
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
         child: Row(
           children: [
-            _StepCircle(state: state),
+            leading ?? _StepCircle(state: state),
             const SizedBox(width: 18),
             Expanded(
               child: Column(

@@ -14,7 +14,6 @@ import { useEmployers } from "@/hooks/useEmployers";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import { useAuth } from "@/hooks/useAuth";
-import AbasareDashboard from "@/components/abasare/AbasareDashboard";
 import AbasareAttentionCard from "@/components/abasare/AbasareAttentionCard";
 import AbasareUpdatesCard from "@/components/abasare/AbasareUpdatesCard";
 
@@ -172,17 +171,6 @@ const CompanyStats = () => {
           </div>
         </div>
       </div>
-      )}
-
-      {/* VIP Cars Bars: Abasare street status (Green / Red) by today, week, month */}
-      {isVipBar && (
-        <AbasareDashboard
-          scope="bar"
-          embedded
-          title="Your Abasare in the streets"
-          subtitle="Bar · your VIP Cars drivers"
-          onOpenDrivers={() => navigateTo("workers", "current")}
-        />
       )}
 
       {isVipBar && <AbasareUpdatesCard onOpenDrivers={() => navigateTo("workers", "current")} />}
