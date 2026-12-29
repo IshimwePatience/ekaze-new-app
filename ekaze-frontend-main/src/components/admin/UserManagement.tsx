@@ -406,7 +406,7 @@ const UserManagement = () => {
   const handleAdminCreateDriver = async (formData: any) => {
     setIsDriverSubmitting(true);
     try {
-      await companyApi.registerNewWorker(formData);
+      await companyApi.createNewWorker(formData);
       toast({
         variant: "success",
         title: "Driver Registered",
@@ -418,7 +418,7 @@ const UserManagement = () => {
       toast({
         variant: "destructive",
         title: "Registration Failed",
-        description: err?.response?.data?.message || "Failed to register driver.",
+        description: err?.response?.data?.message || err?.message || "Failed to register driver.",
       });
     } finally {
       setIsDriverSubmitting(false);
