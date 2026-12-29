@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -11,47 +13,55 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const _Slideshow(images: ['assets/images/login_kigali.jpg', 'assets/images/login_bg.jpg']),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x99000000), Color(0x22000000), Color(0xAA000000)],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlayOnDark,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const _Slideshow(images: ['assets/images/login_kigali.jpg', 'assets/images/login_bg.jpg']),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x99000000), Color(0x22000000), Color(0xAA000000)],
+                ),
               ),
             ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                const Padding(padding: EdgeInsets.only(top: 32), child: EkazeLogo(white: true, height: 48)),
-                const Spacer(),
-                Container(
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(32)),
-                  child: Column(
-                    children: [
-                      const Text('Welcome',
+            SafeArea(
+              child: Column(
+                children: [
+                  const Padding(padding: EdgeInsets.only(top: 32), child: EkazeLogo(white: true, height: 48)),
+                  const Spacer(),
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(32)),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'Welcome',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-                      const SizedBox(height: 10),
-                      Text('Log in with your phone number',
-                          textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: AppColors.text)),
-                      const SizedBox(height: 28),
-                      PrimaryButton(label: 'Log in', onPressed: () => context.push('/login')),
-                    ],
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Log in with your phone number',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 15, color: AppColors.text),
+                        ),
+                        const SizedBox(height: 28),
+                        PrimaryButton(label: 'Log in', onPressed: () => context.push('/login')),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

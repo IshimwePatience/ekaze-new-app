@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
@@ -44,7 +45,10 @@ class _EkazeAppState extends ConsumerState<EkazeApp> with WidgetsBindingObserver
       theme: AppTheme.build(),
       routerConfig: ref.watch(appRouterProvider),
       // Rebuild every screen when the theme changes so all colors follow.
-      builder: (_, child) => KeyedSubtree(key: ValueKey(dark), child: child!),
+      builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.overlay(),
+        child: KeyedSubtree(key: ValueKey(dark), child: child!),
+      ),
     );
   }
 }

@@ -15,6 +15,7 @@ class PagedList<T> extends StatefulWidget {
     required this.empty,
     this.onLoaded,
     this.header,
+    this.grouped = false,
     this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 100),
   });
 
@@ -25,6 +26,9 @@ class PagedList<T> extends StatefulWidget {
 
   /// Scrolls with the list, above the items.
   final Widget? header;
+
+  /// Items look like one rounded group (Settings style): small gaps, round outer corners.
+  final bool grouped;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -98,7 +102,21 @@ class _PagedListState<T> extends State<PagedList<T>> {
           itemBuilder: (context, index) {
             if (index < offset) return widget.header!;
             final i = index - offset;
-            if (i < _items.length) return widget.itemBuilder(context, _items[i]);
+            if (i < _items.length) {
+              final item = widget.itemBuilder(context, _items[i]);
+              if (!widget.grouped) return item;
+              final first = i == 0, last = i == _items.length - 1 && !_hasMore;
+              return Padding(
+                padding: EdgeInsets.only(top: first ? 0 : 3),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(first ? 22 : 6),
+                    bottom: Radius.circular(last ? 22 : 6),
+                  ),
+                  child: item,
+                ),
+              );
+            }
             if (_error != null) {
               return TextButton(onPressed: _load, child: Text('$_error  Tap to try again.'));
             }

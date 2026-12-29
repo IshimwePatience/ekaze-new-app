@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/countries.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/camera/plate_camera_screen.dart';
 import '../../../shared/widgets/car_header.dart';
@@ -36,7 +37,8 @@ class _StartTripScreenState extends ConsumerState<StartTripScreen> {
   bool _sending = false;
 
   bool get _plateOk => Validators.isValidPlate(_plate);
-  String? get _clientPhone => Validators.normalizeRwandaPhone(_phone.text);
+  Country _country = rwanda;
+  String? get _clientPhone => Validators.normalizeIntlPhone(_country.dialCode, _phone.text);
   bool get _ready => _photo != null && _plateOk && _clientPhone != null;
 
   @override
@@ -144,7 +146,13 @@ class _StartTripScreenState extends ConsumerState<StartTripScreen> {
                   state: _clientPhone != null ? StepStatus.done : (_plateOk ? StepStatus.current : StepStatus.todo),
                 ),
                 const SizedBox(height: 16),
-                PhoneField(controller: _phone, label: 'Client phone number', onChanged: (_) => setState(() {})),
+                PhoneField(
+                  controller: _phone,
+                  label: 'Client phone number',
+                  country: _country,
+                  onCountryChanged: (c) => setState(() => _country = c),
+                  onChanged: (_) => setState(() {}),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   'No confirmation is needed. The trip starts as soon as you tap Start.',

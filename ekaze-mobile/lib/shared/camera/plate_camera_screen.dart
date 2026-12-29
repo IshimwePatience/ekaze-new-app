@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 
 import '../../core/services/plate_scanner.dart';
 import '../../core/theme/app_colors.dart';
@@ -124,6 +125,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
+        systemOverlayStyle: AppTheme.overlayOnDark,
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         title: Text(widget.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),

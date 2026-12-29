@@ -10,10 +10,13 @@ import '../../data/models/trip.dart';
 
 /// One trip as a row: status circle, small grey line, plate number, chevron.
 class TripRow extends StatelessWidget {
-  const TripRow({super.key, required this.trip, this.showDriver = true, this.onFinish});
+  const TripRow({super.key, required this.trip, this.showDriver = true, this.onFinish, this.boxed = false});
 
   final Trip trip;
   final bool showDriver;
+
+  /// Grey rounded-group look (trips list).
+  final bool boxed;
 
   /// Set for the driver's own trip in progress.
   final Future<void> Function()? onFinish;
@@ -32,6 +35,7 @@ class TripRow extends StatelessWidget {
       value: trip.plate,
       state: trip.active ? StepStatus.current : StepStatus.done,
       leading: TripAvatar(trip: trip),
+      boxed: boxed,
       onTap: () => _showDetails(context),
     );
   }

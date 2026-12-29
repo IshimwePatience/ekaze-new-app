@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
 class AppTheme {
   AppTheme._();
+
+  /// Phone top bar (time, battery %, signal) and bottom bar: dark icons on the light theme,
+  /// light icons on the dark theme, so they always show.
+  static SystemUiOverlayStyle overlay() => SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: AppColors.dark ? Brightness.light : Brightness.dark, // Android
+        statusBarBrightness: AppColors.dark ? Brightness.dark : Brightness.light, // iOS
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: AppColors.dark ? Brightness.light : Brightness.dark,
+      );
+
+  /// For screens over a dark photo or camera: light icons.
+  static const SystemUiOverlayStyle overlayOnDark = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: Colors.black,
+    systemNavigationBarIconBrightness: Brightness.light,
+  );
 
   /// Uses the current [AppColors.dark] setting.
   static ThemeData build() {
@@ -26,6 +46,7 @@ class AppTheme {
     return base.copyWith(
       textTheme: text,
       appBarTheme: AppBarTheme(
+        systemOverlayStyle: overlay(),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.text,
         elevation: 0,

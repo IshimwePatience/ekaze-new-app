@@ -7,6 +7,8 @@ const axios = require('axios');
 const formatPhoneNumber = (phone) => {
   if (!phone) return '';
   let cleaned = String(phone).replace(/\D/g, '');
+  // Already has a country code (e.g. a foreign client +33...): send as it is
+  if (String(phone).trim().startsWith('+')) return cleaned;
   if (cleaned.startsWith('0')) {
     cleaned = '250' + cleaned.slice(1);
   } else if (!cleaned.startsWith('250') && cleaned.length === 9) {

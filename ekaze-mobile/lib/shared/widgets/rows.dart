@@ -6,7 +6,7 @@ enum StepStatus { done, current, todo }
 
 /// Step row with a status circle: green check (done), amber dot (current), grey (todo).
 class StepRow extends StatelessWidget {
-  const StepRow({super.key, required this.label, this.value, required this.state, this.onTap, this.trailing, this.leading});
+  const StepRow({super.key, required this.label, this.value, required this.state, this.onTap, this.trailing, this.leading, this.boxed = false});
 
   final String label;
   final String? value;
@@ -17,14 +17,19 @@ class StepRow extends StatelessWidget {
   /// Replaces the status circle.
   final Widget? leading;
 
+  /// Grey rounded-group look (like Settings) instead of a line under the row.
+  final bool boxed;
+
   @override
   Widget build(BuildContext context) {
     final hasValue = value != null && value!.isNotEmpty;
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
+        padding: EdgeInsets.symmetric(vertical: 14, horizontal: boxed ? 16 : 0),
+        decoration: boxed
+            ? BoxDecoration(color: AppColors.surfaceMuted)
+            : BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
         child: Row(
           children: [
             leading ?? _StepCircle(state: state),

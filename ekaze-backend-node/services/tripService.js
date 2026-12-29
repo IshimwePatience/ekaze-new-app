@@ -30,6 +30,17 @@ const normalizeRwandaPhone = (raw) => {
   return /^7[2389]\d{7}$/.test(local) ? `+250${local}` : null;
 };
 
+// Client phone, any country: "+33 6 12 34 56 78" / "0033..." -> +33612345678 (E.164, 8-15 digits);
+// a number without a country code is read as a Rwanda number.
+const normalizeClientPhone = (raw) => {
+  const typed = String(raw || '').trim();
+  let digits = typed.replace(/\D/g, '');
+  if (!typed.startsWith('+') && !digits.startsWith('00')) return normalizeRwandaPhone(digits);
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('250')) return normalizeRwandaPhone(digits);
+  return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
+};
+
 const toCoord = (v, max) => {
   const n = Number(v);
   return v !== undefined && v !== null && v !== '' && Number.isFinite(n) && Math.abs(n) <= max ? n : null;
@@ -131,9 +142,9 @@ const startTrip = async (userId, body = {}, file = null) => {
   if (!file) throw new AbasareError(400, 'Take a photo of the full plate number.');
   const plate = normalizePlate(body.plate_number);
   if (!isValidPlate(plate)) throw new AbasareError(400, 'Enter a valid plate number, e.g. RAB123A.');
-  const clientPhone = normalizeRwandaPhone(body.client_phone);
-  if (!clientPhone) throw new AbasareError(400, 'Enter the client\'s phone number, e.g. 0788123456.');
-  if (worker.user?.phone && normalizeRwandaPhone(worker.user.phone) === clientPhone) {
+  const clientPhone = normalizeClientPhone(body.client_phone);
+  if (!clientPhone) throw new AbasareError(400, 'Enter the client\'s phone number, e.g. 0788123456, or with the country code for a foreign number, e.g. +33612345678.');
+  if (worker.user?.phone && normalizeClientPhone(worker.user.phone) === clientPhone) {
     throw new AbasareError(400, 'The client phone number cannot be your own number.');
   }
 
@@ -379,6 +390,7 @@ module.exports = {
   tripBars,
   normalizePlate,
   normalizeRwandaPhone,
+  normalizeClientPhone,
   driverHome,
   startTrip,
   finishTrip,

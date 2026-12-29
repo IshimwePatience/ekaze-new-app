@@ -59,6 +59,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
         // a driver's list reloads when a trip starts or ends (home data changes)
         key: ValueKey('$_status|$_period|$_search|$_version|$homeKey'),
         padding: const EdgeInsets.only(bottom: 100),
+        grouped: true,
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -84,6 +85,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                     FilterPills<String>(options: _statuses, value: _status, onChanged: (v) => setState(() => _status = v)),
                     const SizedBox(height: 8),
                     FilterPills<String>(options: _periods, value: _period, onChanged: (v) => setState(() => _period = v)),
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),
@@ -94,6 +96,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
         itemBuilder: (_, t) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: TripRow(
+            boxed: true,
             trip: t,
             showDriver: !widget.ownTrips,
             onFinish: widget.ownTrips && t.active ? () => _finish(t) : null,
