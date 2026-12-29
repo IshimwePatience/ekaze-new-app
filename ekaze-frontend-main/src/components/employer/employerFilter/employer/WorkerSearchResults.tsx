@@ -111,7 +111,7 @@ export const WorkerSearchResults = ({
     <div
       className="flex-1 space-y-6"
       style={{
-        fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       {/* Worker Grid Container (Spotify 5-column Card Grid Layout) */}

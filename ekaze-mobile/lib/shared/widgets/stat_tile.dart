@@ -27,7 +27,7 @@ class StatTile extends StatelessWidget {
             children: [
               Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
-              Text(value, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: color, letterSpacing: -0.5)),
+              Text(value, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: color, letterSpacing: -0.5)),
               if (caption != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -80,5 +80,33 @@ class PeriodSelector extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Two cards per row. Each row is as tall as its tallest card, so text never overflows.
+class StatGrid extends StatelessWidget {
+  const StatGrid({super.key, required this.children, this.padding = EdgeInsets.zero, this.spacing = 12});
+
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += 2) {
+      if (i > 0) rows.add(SizedBox(height: spacing));
+      rows.add(IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: children[i]),
+            SizedBox(width: spacing),
+            Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox()),
+          ],
+        ),
+      ));
+    }
+    return Padding(padding: padding, child: Column(children: rows));
   }
 }

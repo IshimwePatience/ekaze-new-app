@@ -215,7 +215,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
                   ]),
                   const SizedBox(height: 12),
                 ] else if (found) ...[
-                  const Text('Plate found', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  const Text('Plate found', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 12),
                   PlateText(_plate!, large: true),
                   const SizedBox(height: 20),
@@ -223,7 +223,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
                   const SizedBox(height: 8),
                   Center(child: TextButton(onPressed: _retake, child: const Text('Retake'))),
                 ] else ...[
-                  const Text('Full plate not visible', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  const Text('Full plate not visible', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   const Text('Move closer and keep the whole plate inside the frame, with good light.',
                       style: TextStyle(fontSize: 15, color: AppColors.textMuted)),

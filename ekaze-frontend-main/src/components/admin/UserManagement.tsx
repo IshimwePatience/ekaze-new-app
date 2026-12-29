@@ -116,9 +116,9 @@ const UserManagement = () => {
   const [cardPaidFilter, setCardPaidFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState<"companies" | "workers" | "admins">(() => {
+  const [activeTab, setActiveTab] = useState<"companies" | "workers" | "admins" | "police">(() => {
     const requested = sessionStorage.getItem("admin_users_initial_tab");
-    if (requested === "companies" || requested === "workers" || requested === "admins") {
+    if (requested === "companies" || requested === "workers" || requested === "admins" || requested === "police") {
       sessionStorage.removeItem("admin_users_initial_tab");
       return requested;
     }
@@ -166,9 +166,9 @@ const UserManagement = () => {
 
   const { data: allUsersData, isLoading: isLoadingAll } = useUsers(currentPage, {
     search: searchTerm || undefined,
-    role: activeTab === 'companies' ? 'company' : activeTab === 'workers' ? 'worker' : 'admin',
+    role: activeTab === 'companies' ? 'company' : activeTab === 'workers' ? 'worker' : activeTab === 'police' ? 'police' : 'admin',
     status: statusFilter !== 'all' ? statusFilter : undefined,
-    is_verified: activeTab !== 'admins' ? (verifiedFilter === 'true' ? true : verifiedFilter === 'false' ? false : undefined) : undefined,
+    is_verified: activeTab !== 'admins' && activeTab !== 'police' ? (verifiedFilter === 'true' ? true : verifiedFilter === 'false' ? false : undefined) : undefined,
     district: locationFilter !== 'all' ? locationFilter : undefined,
     card_paid: activeTab === 'workers' && cardPaidFilter !== 'all' ? cardPaidFilter : undefined,
     company_id: activeTab === 'workers' && companyFilter !== 'all' ? companyFilter : undefined,
@@ -192,11 +192,15 @@ const UserManagement = () => {
     per_page: 1,
   });
 
-  const handleTabChange = (value: "companies" | "workers" | "admins") => {
+  const { data: policeData } = useUsersByRole('police', {
+    per_page: 1,
+  });
+
+  const handleTabChange = (value: "companies" | "workers" | "admins" | "police") => {
     setActiveTab(value);
     setCardPaidFilter("all");
     setCompanyFilter("all");
-    if (value === "admins") setVerifiedFilter("all");
+    if (value === "admins" || value === "police") setVerifiedFilter("all");
     setCurrentPage(1);
     setSelectedUserIds([]);
   };
@@ -606,7 +610,7 @@ const UserManagement = () => {
 
       {/* Main YouTube Studio Styled Content Layout */}
       <div className="w-full bg-white border-t border-slate-200">
-        {/* Three Tabs: Companies, Drivers & Super Admins */}
+        {/* Tabs: Companies, Drivers, Super Admins & Police */}
         <TableTabs
           activeTab={activeTab}
           onChange={handleTabChange}
@@ -625,6 +629,11 @@ const UserManagement = () => {
               key: "admins",
               label: "Super Admins",
               count: adminsData?.data?.total ?? statisticsData?.data?.roles?.admin ?? 0,
+            },
+            {
+              key: "police",
+              label: "Police",
+              count: policeData?.data?.total ?? 0,
             },
           ]}
         />
@@ -681,7 +690,7 @@ const UserManagement = () => {
                     { value: "suspended", label: "Suspended" },
                   ],
                 },
-                ...(activeTab !== "admins"
+                ...(activeTab !== "admins" && activeTab !== "police"
                   ? [
                       {
                         id: "verified",
@@ -750,7 +759,7 @@ const UserManagement = () => {
               ...(activeTab === "workers"
                 ? { company: companyFilter, card_paid: cardPaidFilter }
                 : {}),
-              ...(activeTab !== "admins" ? { verified: verifiedFilter } : {}),
+              ...(activeTab !== "admins" && activeTab !== "police" ? { verified: verifiedFilter } : {}),
               location: locationFilter,
             }}
             onFilterChange={(catId, val) => {
@@ -767,7 +776,9 @@ const UserManagement = () => {
                 ? "Search in Companies..."
                 : activeTab === "workers"
                   ? "Search in Drivers..."
-                  : "Search in Super Admins..."
+                  : activeTab === "police"
+                    ? "Search in Police..."
+                    : "Search in Super Admins..."
             }
             onSearchChange={(val) => {
               setSearchTerm(val);
@@ -848,7 +859,7 @@ const UserManagement = () => {
                   size="sm"
                   onClick={() => {
                     setSelectedCreateRole(
-                      activeTab === "companies" ? "company" : activeTab === "workers" ? "worker" : "admin"
+                      activeTab === "companies" ? "company" : activeTab === "workers" ? "worker" : activeTab === "police" ? "police" : "admin"
                     );
                     setIsCreateModalOpen(true);
                   }}
@@ -857,6 +868,8 @@ const UserManagement = () => {
                   <span>
                     {activeTab === "admins"
                       ? "Add Super Admin"
+                      : activeTab === "police"
+                        ? "Add Police"
                       : activeTab === "workers"
                         ? "Add Driver"
                         : t("admin.userManagement.addNewUser")}
@@ -878,7 +891,7 @@ const UserManagement = () => {
                     />
                   </TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">
-                    {activeTab === "companies" ? "Company" : activeTab === "workers" ? "Driver" : "Super Admin"}
+                    {activeTab === "companies" ? "Company" : activeTab === "workers" ? "Driver" : activeTab === "police" ? "Police" : "Super Admin"}
                   </TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">Email</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.contact")}</TableHead>
@@ -891,7 +904,7 @@ const UserManagement = () => {
                     </TableHead>
                   )}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.status")}</TableHead>
-                  {activeTab !== "admins" && (
+                  {activeTab !== "admins" && activeTab !== "police" && (
                     <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.verified")}</TableHead>
                   )}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">{t("admin.userManagement.location")}</TableHead>
@@ -949,7 +962,7 @@ const UserManagement = () => {
                           </span>
                         ) : (
                           <span className="text-xs font-normal text-slate-700 font-sans">
-                            Super Admin
+                            {activeTab === "police" ? (user.is_station_admin ? "Police Admin" : "Police") : "Super Admin"}
                           </span>
                         )}
                       </TableCell>
@@ -972,7 +985,7 @@ const UserManagement = () => {
                           {getStatusText(user.status)}
                         </span>
                       </TableCell>
-                      {activeTab !== "admins" && (
+                      {activeTab !== "admins" && activeTab !== "police" && (
                       <TableCell className="py-3">
                         {["admin", "police", "supervisor"].includes(user.role?.toLowerCase()) ? (
                           <span className="text-xs font-semibold text-slate-400 font-sans">N/A</span>
@@ -1022,7 +1035,6 @@ const UserManagement = () => {
                               : []),
                             { label: "Logs", onClick: () => window.open(`/user-logs?user_id=${user.id}`, "_blank") },
                             { label: "Edit User", onClick: () => setEditingUser(user) },
-                            ...(user.role === "police" ? [{ label: "Assign Jurisdiction", onClick: () => setSelectedOfficer({ id: user.id, name: user.name }) }] : []),
                             "separator",
                             { label: "Delete User", danger: true, onClick: () => setUserToDelete(user) },
                           ]}

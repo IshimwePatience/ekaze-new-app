@@ -16,7 +16,7 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.surface,
     );
-    final text = GoogleFonts.montserratTextTheme(base.textTheme).apply(
+    final text = GoogleFonts.golosTextTextTheme(base.textTheme).apply(
       bodyColor: AppColors.text,
       displayColor: AppColors.text,
     );
@@ -58,7 +58,7 @@ class AppTheme {
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primarySoft,
         labelTextStyle: WidgetStatePropertyAll(
-          GoogleFonts.montserrat(fontSize: 11, fontWeight: FontWeight.w600),
+          GoogleFonts.golosText(fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ),
     );

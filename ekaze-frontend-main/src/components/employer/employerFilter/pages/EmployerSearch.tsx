@@ -816,7 +816,7 @@ const EmployerSearch = ({ statusSearch }: EmployerSearchProps) => {
             ref={filterDropdownRef}
             className="relative bg-[#0062b8] rounded-[24px] sm:rounded-[32px] p-6 sm:p-8 mb-8 text-white shadow-2xl border border-blue-400/30"
             style={{
-              fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+              fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
             }}
           >
             {/* Top Row: 3 Dropdowns (Choose country/district, Models & variants, Max. price) */}
@@ -1114,7 +1114,7 @@ const EmployerSearch = ({ statusSearch }: EmployerSearchProps) => {
           <div
             className="flex items-center justify-between gap-3 mb-4"
             style={{
-              fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+              fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
             }}
           >
             <span className="text-sm sm:text-base font-semibold text-[#0062b8]">

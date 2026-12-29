@@ -23,7 +23,7 @@ class DriverAvatar extends StatelessWidget {
       child: url != null
           ? null
           : Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: radius * 0.8)),
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: radius * 0.8)),
     );
   }
 }

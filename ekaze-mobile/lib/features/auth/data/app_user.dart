@@ -1,3 +1,5 @@
+import '../../../shared/models/json.dart';
+
 /// Which part of the app a signed-in person uses.
 enum AppRole { driver, bar, police, policeAdmin, unsupported }
 
@@ -61,14 +63,14 @@ class AppUser {
 
     final name = (j['name'] ?? '').toString().replaceAll(RegExp(r'\s*\(Worker\)\s*', caseSensitive: false), '').trim();
     return AppUser(
-      id: (j['id'] as num).toInt(),
+      id: asInt(j['id']), // the server sends big ids as text
       name: name.isEmpty ? 'Ekaze user' : name,
       phone: j['phone']?.toString(),
       email: j['email']?.toString(),
       role: role,
       rawRole: rawRole,
       mustChangePassword: j['must_change_password'] == true,
-      companyName: (company['company_name'] ?? (worker['company'] is Map ? worker['company']['company_name'] : null))?.toString(),
+      companyName: (company['company_name'] ?? asMap(worker['company'])['company_name'])?.toString(),
       unsupportedReason: reason,
     );
   }

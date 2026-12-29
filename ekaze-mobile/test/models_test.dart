@@ -5,6 +5,10 @@ import 'package:ekaze_mobile/shared/models/paged.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('id sent as text (Postgres BIGINT)', () {
+    expect(AppUser.fromJson({'id': '12', 'role': 'police'}).id, 12);
+  });
+
   test('roles', () {
     expect(AppUser.fromJson({'id': 1, 'role': 'worker', 'worker': {'driver_category': 'vip_cars'}}).role, AppRole.driver);
     expect(AppUser.fromJson({'id': 1, 'role': 'worker', 'worker': {'driver_category': 'heavy_truck'}}).role, AppRole.unsupported);

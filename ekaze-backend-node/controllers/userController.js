@@ -87,6 +87,7 @@ const getUsers = async (req, res, next) => {
       attributes: { exclude: ['password'] },
       include: [
         { model: Company, as: 'company', attributes: ['id', 'company_name', 'company_category'] },
+        { model: Police, as: 'policeProfile', attributes: ['id', 'is_station_admin'], required: false },
         workerInclude
       ],
       distinct: true,
@@ -127,7 +128,8 @@ const getUsers = async (req, res, next) => {
         card_paid: Boolean(plain.worker?.card_paid || plain.worker?.card_paid_at),
         card_paid_at: plain.worker?.card_paid_at || null,
         workers_count: workersCount,
-        company_name: companyName
+        company_name: companyName,
+        is_station_admin: plain.role === 'police' ? Boolean(plain.policeProfile?.is_station_admin) : undefined
       };
     });
 

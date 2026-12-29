@@ -85,7 +85,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(d.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                        Text(d.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
                         StatusBadge(blocked: d.blocked, large: true),
                       ],
@@ -136,7 +136,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
                   child: Text('A blocked driver cannot be transferred.', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                 ),
               const SizedBox(height: 24),
-              const Text('Block & transfer history', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              const Text('Block & transfer history', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               if (dd.history.isEmpty)
                 const Text('Nothing yet.', style: TextStyle(color: AppColors.textMuted))

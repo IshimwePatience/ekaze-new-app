@@ -8,12 +8,13 @@ import WorkerSchedule from "@/components/worker/WorkerSchedule";
 import WorkerPaymentSchedules from "@/components/worker/WorkerPaymentSchedules";
 import WorkerIncidentManagement from "@/components/worker/WorkerIncidentManagement";
 import WorkHistory from "@/components/worker/WorkHistory";
+import AbasareTripsTable from "@/components/abasare/AbasareTripsTable";
 import { useAuth, useCurrentUser } from "@/hooks/useAuth";
 
 import { Button } from "@/components/ui/button";
 import { AlertOctagon, ShieldAlert, PhoneCall, LogOut } from "lucide-react";
 
-type TabType = "dashboard" | "work-history" | "jobs" | "schedule" | "incidents" | "profile" | "schedules";
+type TabType = "dashboard" | "work-history" | "jobs" | "schedule" | "incidents" | "profile" | "schedules" | "my-trips";
 
 const WorkerDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -109,6 +110,8 @@ const WorkerDashboard = () => {
         return <WorkerStats />;
       case "work-history":
         return <WorkHistory />;
+      case "my-trips":
+        return <AbasareTripsTable own />;
       case "incidents":
         return <WorkerIncidentManagement />;
       case "profile":

@@ -8,6 +8,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../shared/widgets/car_header.dart';
 import '../../../shared/widgets/info_card.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/stat_tile.dart';
@@ -65,7 +66,6 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final home = ref.watch(driverHomeProvider);
-    final data = home.value;
     return Scaffold(
       body: SafeArea(
         child: home.when(
@@ -77,7 +77,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
                 Text('Hello, ${h.name.split(' ').first}',
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6)),
                 if (h.bar != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -86,17 +86,21 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
                 const SizedBox(height: 20),
                 _WorkStatusCard(home: h),
                 const SizedBox(height: 16),
-                if (h.activeTrip != null) _ActiveTripCard(trip: h.activeTrip!, finishing: _finishing, onFinish: () => _finish(h.activeTrip!)),
+                if (h.activeTrip != null)
+                  _ActiveTripCard(trip: h.activeTrip!, finishing: _finishing, onFinish: () => _finish(h.activeTrip!))
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: CarActionCard(
+                      title: 'Start trip',
+                      subtitle: h.blocked ? 'You are blocked and cannot start trips.' : 'Plate photo and client phone number',
+                      onTap: h.blocked ? null : _startTrip,
+                    ),
+                  ),
                 const SizedBox(height: 8),
-                const Text('My trips', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                const Text('My trips', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.6,
+                StatGrid(
                   children: [
                     StatTile(label: 'Today', value: '${h.counts['today'] ?? 0}'),
                     StatTile(label: 'This Week', value: '${h.counts['week'] ?? 0}'),
@@ -109,11 +113,6 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: data == null || data.activeTrip != null
-          ? null
-          : BottomActionBar(
-              child: PrimaryButton(label: data.blocked ? 'Blocked: cannot start trips' : 'Start trip', onPressed: data.blocked ? null : _startTrip),
-            ),
     );
   }
 }
@@ -137,7 +136,7 @@ class _WorkStatusCard extends StatelessWidget {
             Icon(blocked ? Icons.block : Icons.check_circle, color: Colors.white, size: 30),
             const SizedBox(width: 10),
             Text(blocked ? 'Blocked' : 'Allowed to work',
-                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 8),
           if (!blocked)
@@ -173,7 +172,7 @@ class _ActiveTripCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Trip in progress', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          const Text('Trip in progress', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           PlateText(trip.plate, large: true),
           const SizedBox(height: 6),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/car_banner.dart';
 import '../../../shared/widgets/ekaze_logo.dart';
 import '../../../shared/widgets/info_card.dart';
 import '../../../shared/widgets/stat_tile.dart';
@@ -34,9 +35,9 @@ class _AbasareDashboardScreenState extends ConsumerState<AbasareDashboardScreen>
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               const Padding(padding: EdgeInsets.fromLTRB(24, 12, 24, 4), child: Align(alignment: Alignment.centerLeft, child: EkazeLogo(height: 30))),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 12, 24, 16),
-                child: Text('Dashboard', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: CarBanner(title: 'Dashboard', subtitle: isPolice ? 'Abasare in the streets' : 'Your Abasare in the streets'),
               ),
               PeriodSelector(value: _period, onChanged: (p) => setState(() => _period = p)),
               const SizedBox(height: 16),
@@ -59,20 +60,11 @@ class _StatsBody extends StatelessWidget {
   final AbasareStats stats;
   final bool isPolice;
 
-  Widget _grid(List<Widget> tiles) => GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.45,
-        children: tiles,
-      );
+  Widget _grid(List<Widget> tiles) => StatGrid(padding: const EdgeInsets.symmetric(horizontal: 20), children: tiles);
 
   Widget _title(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-        child: Text(t, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+        child: Text(t, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       );
 
   @override
@@ -150,6 +142,6 @@ class _Count extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
-        child: Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
+        child: Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w700)),
       );
 }

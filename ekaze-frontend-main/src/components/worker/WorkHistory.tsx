@@ -197,11 +197,7 @@ const WorkHistory = () => {
       <div className="pt-1 pb-2 px-0">
         <PageHeaderBreadcrumb title="Work History" />
 
-        <div className="border-b border-slate-200 pb-3 flex items-center justify-between gap-4">
-          <div className="text-sm font-semibold text-slate-800">
-            Company Information
-          </div>
-
+        <div className="border-b border-slate-200 pb-3 flex items-center justify-end gap-4">
           {/* Export Action Button */}
           <div>
             <Button

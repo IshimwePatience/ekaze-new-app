@@ -505,7 +505,7 @@ const LoginPage = () => {
     <div
       className="relative min-h-screen bg-white"
       style={{
-        fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       {/* Background Home Page so user stays on home with Hero inline login */}

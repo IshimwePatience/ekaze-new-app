@@ -10,10 +10,10 @@ import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/camera/plate_camera_screen.dart';
+import '../../../shared/widgets/car_header.dart';
 import '../../../shared/widgets/fields.dart';
 import '../../../shared/widgets/info_card.dart';
 import '../../../shared/widgets/option_sheet.dart';
-import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/rows.dart';
 import '../../../shared/widgets/state_views.dart';
@@ -106,15 +106,18 @@ class _StartTripScreenState extends ConsumerState<StartTripScreen> {
   Widget build(BuildContext context) {
     final hasPhoto = _photo != null;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1))),
+      backgroundColor: const Color(0xFFF6F5F1),
       body: ListView(
         children: [
-          const PageHeader(
-            title: 'Start trip',
-            subtitle: 'Take a photo of the car plate, then enter the client phone number. The client gets the trip code by SMS.',
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+          const CarHeader(title: 'Start trip', subtitle: 'Take a photo of the car plate, then enter the client phone number'),
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height * 0.5),
             child: Column(
               children: [
                 StepRow(

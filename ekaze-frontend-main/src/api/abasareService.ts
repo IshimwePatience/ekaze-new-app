@@ -88,6 +88,15 @@ export const abasareApi = {
     const r = await api.get(url, { params: { period } });
     return r.data.data;
   },
+  // A Bar's own Abasare drivers
+  barDrivers: async (params: { search?: string; status?: string; page?: number; per_page?: number }) => {
+    const r = await api.get("/company/abasare/drivers", { params });
+    return r.data.data as {
+      drivers: AbasareDriver[];
+      counts: { all: number; allowed: number; blocked: number };
+      pagination: { current_page: number; per_page: number; total: number; last_page: number };
+    };
+  },
   listDrivers: async (params: { search?: string; status?: string; company_id?: string; page?: number; per_page?: number }) => {
     const r = await api.get("/police/abasare", { params });
     return r.data.data as {

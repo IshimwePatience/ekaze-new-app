@@ -75,7 +75,7 @@ export const WorkerCard = ({ worker, onViewDetails }: WorkerCardProps) => {
       onClick={() => onViewDetails(worker)}
       className="group cursor-pointer select-none flex flex-col transition-transform duration-150"
       style={{
-        fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       {/* ── 1. SPOTIFY TILE (Rounded Alone in gray-50) ── */}

@@ -15,6 +15,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
 import { useAuth } from "@/hooks/useAuth";
 import AbasareDashboard from "@/components/abasare/AbasareDashboard";
+import AbasareAttentionCard from "@/components/abasare/AbasareAttentionCard";
+import AbasareUpdatesCard from "@/components/abasare/AbasareUpdatesCard";
 
 const CompanyStats = () => {
   const { t } = useLanguage();
@@ -122,7 +124,11 @@ const CompanyStats = () => {
         />
       </div>
 
+      {/* VIP Cars Bars: drivers that need attention instead of the welcome banner */}
+      {isVipBar && <AbasareAttentionCard />}
+
       {/* Company Homepage Hero Welcome Banner (Canvas Style) */}
+      {!isVipBar && (
       <div className="bg-white border border-[#e1e4e8] rounded-xl p-6 shadow-2xs relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-3">
@@ -166,6 +172,7 @@ const CompanyStats = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* VIP Cars Bars: Abasare street status (Green / Red) by today, week, month */}
       {isVipBar && (
@@ -177,6 +184,8 @@ const CompanyStats = () => {
           onOpenDrivers={() => navigateTo("workers", "current")}
         />
       )}
+
+      {isVipBar && <AbasareUpdatesCard onOpenDrivers={() => navigateTo("workers", "current")} />}
     </div>
   );
 };

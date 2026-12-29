@@ -22,7 +22,8 @@ const formatDuration = (min: number | null) => {
 };
 
 // Trips recorded by Abasare drivers in the mobile app (Police, Police Admin, System Admin).
-const AbasareTripsTable = () => {
+// own = a driver's own trips (the server returns only theirs).
+const AbasareTripsTable = ({ own = false }: { own?: boolean }) => {
   const [tab, setTab] = useState<TripTab>("all");
   const [period, setPeriod] = useState("all");
   const [search, setSearch] = useState("");
@@ -36,7 +37,7 @@ const AbasareTripsTable = () => {
   }, [search]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["abasare-trips", tab, period, debounced, page, perPage],
+    queryKey: ["abasare-trips", own, tab, period, debounced, page, perPage],
     queryFn: () =>
       tripsApi.list({
         status: tab === "all" ? undefined : tab,
@@ -59,7 +60,7 @@ const AbasareTripsTable = () => {
   return (
     <div className="w-full bg-white space-y-0">
       <div className="pt-1 pb-2 px-0">
-        <PageHeaderBreadcrumb title="Abasare Trips" />
+        <PageHeaderBreadcrumb title={own ? "My Trips" : "Abasare Trips"} />
       </div>
 
       <div className="w-full bg-white border-t border-slate-200">
@@ -95,7 +96,7 @@ const AbasareTripsTable = () => {
             setPage(1);
           }}
           searchTerm={search}
-          searchPlaceholder="Search by plate, driver, licence or client phone..."
+          searchPlaceholder={own ? "Search by plate or client phone..." : "Search by plate, driver, licence or client phone..."}
           onSearchChange={(val) => {
             setSearch(val);
             setPage(1);
@@ -120,7 +121,7 @@ const AbasareTripsTable = () => {
           <CharacterIllustration
             type="requests"
             title="No trips found"
-            description={hasFilters ? "No trips match your search and filter criteria." : "Trips started by Abasare drivers in the mobile app appear here."}
+            description={hasFilters ? "No trips match your search and filter criteria." : own ? "Trips you start in the Ekaze mobile app appear here." : "Trips started by Abasare drivers in the mobile app appear here."}
             action={
               hasFilters ? (
                 <Button variant="outline" size="sm" onClick={clearAll} className="rounded-lg border-slate-300 font-medium text-xs h-9 cursor-pointer">
@@ -136,8 +137,8 @@ const AbasareTripsTable = () => {
                 <TableRow className="hover:bg-transparent border-b border-slate-200">
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans pl-2">Plate</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">Photo</TableHead>
-                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">Driver</TableHead>
-                  <TableHead className="text-xs font-semibold text-slate-900 font-sans">Bar</TableHead>
+                  {!own && <TableHead className="text-xs font-semibold text-slate-900 font-sans">Driver</TableHead>}
+                  {!own && <TableHead className="text-xs font-semibold text-slate-900 font-sans">Bar</TableHead>}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">Client Phone</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">Trip Code</TableHead>
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans whitespace-nowrap">Started</TableHead>
@@ -152,11 +153,13 @@ const AbasareTripsTable = () => {
                     <TableCell className="py-3">
                       <PlatePhoto path={t.plate_photo} alt={t.plate_number} />
                     </TableCell>
-                    <TableCell className="py-3 text-xs font-sans">
-                      <div className="font-semibold text-slate-900">{t.driver?.name || "—"}</div>
-                      {t.driver?.driving_licence_number && <div className="text-[11px] text-slate-500">Licence: {t.driver.driving_licence_number}</div>}
-                    </TableCell>
-                    <TableCell className="py-3 text-xs text-slate-700 font-sans">{t.company?.name || "—"}</TableCell>
+                    {!own && (
+                      <TableCell className="py-3 text-xs font-sans">
+                        <div className="font-semibold text-slate-900">{t.driver?.name || "—"}</div>
+                        {t.driver?.driving_licence_number && <div className="text-[11px] text-slate-500">Licence: {t.driver.driving_licence_number}</div>}
+                      </TableCell>
+                    )}
+                    {!own && <TableCell className="py-3 text-xs text-slate-700 font-sans">{t.company?.name || "—"}</TableCell>}
                     <TableCell className="py-3 text-xs text-slate-700 font-sans">{t.client_phone}</TableCell>
                     <TableCell className="py-3 text-xs text-slate-700 font-sans">{t.client_otp || "—"}</TableCell>
                     <TableCell className="py-3 text-xs text-slate-700 font-sans whitespace-nowrap">{format(new Date(t.started_at), "MMM dd, yyyy 'at' hh:mm a")}</TableCell>

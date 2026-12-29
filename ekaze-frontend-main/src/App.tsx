@@ -86,7 +86,7 @@ const App = () => (
     <ConfigProvider
       theme={{
         token: {
-          fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+          fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
           borderRadius: 6,
           borderRadiusLG: 8,
           borderRadiusSM: 4,

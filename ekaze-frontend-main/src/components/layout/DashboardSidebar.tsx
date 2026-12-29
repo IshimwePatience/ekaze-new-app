@@ -68,6 +68,8 @@ export const DashboardSidebar = ({
     (user as any)?.policeProfile?.is_station_admin || (user as any)?.role_profile?.is_station_admin
   );
 
+  const isVipDriver = (user as any)?.worker?.driver_category === "vip_cars";
+
   const workerPrefs = (user as any)?.worker?.work_type_preferences
     || (user as any)?.work_type_preferences
     || (user as any)?.workerProfile?.work_type_preferences
@@ -139,6 +141,7 @@ export const DashboardSidebar = ({
                 label: "Work History",
                 icon: ConsoleBriefcaseIcon,
               },
+              ...(isVipDriver ? [{ id: "my-trips", label: "My Trips", icon: ConsoleClockIcon }] : []),
               {
                 id: "incidents",
                 label: "Incident Reports",

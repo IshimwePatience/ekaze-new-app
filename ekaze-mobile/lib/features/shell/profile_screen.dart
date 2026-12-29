@@ -26,14 +26,14 @@ class ProfileScreen extends ConsumerWidget {
                   radius: 34,
                   backgroundColor: AppColors.primary,
                   child: Text(user.name[0].toUpperCase(),
-                      style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(user.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                      Text(user.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       Text(user.roleLabel, style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
                     ],

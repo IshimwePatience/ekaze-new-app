@@ -32,13 +32,13 @@ class StepRow extends StatelessWidget {
                 children: [
                   Text(label,
                       style: TextStyle(
-                        fontSize: hasValue ? 13 : 17,
+                        fontSize: hasValue ? 15 : 19,
                         color: hasValue || state == StepStatus.current ? AppColors.textMuted : AppColors.textFaint,
                       )),
                   if (hasValue)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(value!, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                      child: Text(value!, style: const TextStyle(fontSize: 20)),
                     ),
                 ],
               ),
@@ -102,11 +102,11 @@ class ListRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500)),
+                  Text(title, style: const TextStyle(fontSize: 19)),
                   if (subtitle != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 3),
-                      child: Text(subtitle!, style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+                      child: Text(subtitle!, style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
                     ),
                 ],
               ),
