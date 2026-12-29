@@ -14,6 +14,7 @@ class AppUser {
     this.mustChangePassword = false,
     this.companyName,
     this.unsupportedReason,
+    this.photo,
   });
 
   final int id;
@@ -25,6 +26,7 @@ class AppUser {
   final bool mustChangePassword;
   final String? companyName;
   final String? unsupportedReason;
+  final String? photo;
 
   bool get isPolice => role == AppRole.police || role == AppRole.policeAdmin;
 
@@ -63,6 +65,7 @@ class AppUser {
 
     final name = (j['name'] ?? '').toString().replaceAll(RegExp(r'\s*\(Worker\)\s*', caseSensitive: false), '').trim();
     return AppUser(
+      photo: _photo(j['profile_photo']),
       id: asInt(j['id']), // the server sends big ids as text
       name: name.isEmpty ? 'Ekaze user' : name,
       phone: j['phone']?.toString(),
@@ -73,5 +76,12 @@ class AppUser {
       companyName: (company['company_name'] ?? asMap(worker['company'])['company_name'])?.toString(),
       unsupportedReason: reason,
     );
+  }
+
+  static String? _photo(Object? v) {
+    final p = v?.toString() ?? '';
+    // very long data: URLs are not real files
+    if (p.isEmpty || p.startsWith('data:')) return null;
+    return p;
   }
 }

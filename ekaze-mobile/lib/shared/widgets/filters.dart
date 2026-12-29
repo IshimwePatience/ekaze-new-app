@@ -28,7 +28,7 @@ class FilterPills<T> extends StatelessWidget {
                 onSelected: (_) => onChanged(e.key),
                 showCheckmark: false,
                 labelStyle: TextStyle(
-                  fontSize: 15,
+                  fontSize: 13.5,
                   fontWeight: value == e.key ? FontWeight.w700 : FontWeight.w500,
                   color: value == e.key ? AppColors.primaryDark : AppColors.text,
                 ),

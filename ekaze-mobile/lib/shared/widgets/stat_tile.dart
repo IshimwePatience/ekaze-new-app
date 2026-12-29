@@ -25,13 +25,13 @@ class StatTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
+              Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
-              Text(value, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: color, letterSpacing: -0.5)),
+              Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color, letterSpacing: -0.5)),
               if (caption != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(caption!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  child: Text(caption!, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                 ),
             ],
           ),
@@ -66,7 +66,7 @@ class PeriodSelector extends StatelessWidget {
                 onSelected: (_) => onChanged(e.key),
                 showCheckmark: false,
                 labelStyle: TextStyle(
-                  fontSize: 15,
+                  fontSize: 13.5,
                   fontWeight: value == e.key ? FontWeight.w700 : FontWeight.w500,
                   color: value == e.key ? AppColors.primaryDark : AppColors.text,
                 ),

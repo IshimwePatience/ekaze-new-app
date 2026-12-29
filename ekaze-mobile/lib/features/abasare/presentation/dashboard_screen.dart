@@ -11,6 +11,7 @@ import '../../../shared/widgets/state_views.dart';
 import '../application/abasare_providers.dart';
 import '../data/abasare_repository.dart';
 import '../data/models/abasare_stats.dart';
+import '../../../shared/widgets/classic_refresh.dart';
 
 /// Abasare in the streets: Today / This Week / This Month.
 class AbasareDashboardScreen extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _AbasareDashboardScreenState extends ConsumerState<AbasareDashboardScreen>
     final stats = ref.watch(abasareStatsProvider(_period));
     return Scaffold(
       body: SafeArea(
-        child: RefreshIndicator(
+        child: ClassicRefresh(
           onRefresh: () => ref.refresh(abasareStatsProvider(_period).future),
           child: ListView(
             padding: const EdgeInsets.only(bottom: 24),
@@ -64,7 +65,7 @@ class _StatsBody extends StatelessWidget {
 
   Widget _title(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-        child: Text(t, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+        child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       );
 
   @override
@@ -111,7 +112,7 @@ class _StatsBody extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(b.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                              Text(b.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 4),
                               Text('${b.drivers} Abasare', style: const TextStyle(color: AppColors.textMuted)),
                             ],
@@ -142,6 +143,6 @@ class _Count extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
-        child: Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+        child: Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
       );
 }

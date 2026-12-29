@@ -94,7 +94,7 @@ class _SheetFrame extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(left: 14, bottom: 18),
-                    child: Text(title, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+                    child: Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
                   ),
                   child,
                 ],
@@ -139,14 +139,14 @@ class OptionCard extends StatelessWidget {
                   children: [
                     Text(label,
                         style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                           color: danger ? AppColors.red : AppColors.text,
                         )),
                     if (subtitle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(subtitle!, style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+                        child: Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
                       ),
                   ],
                 ),

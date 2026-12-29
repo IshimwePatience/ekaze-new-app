@@ -25,7 +25,7 @@ export const WhoWeAre = () => {
     <div
       className="min-h-screen bg-white text-slate-900 font-sans flex flex-col justify-between"
       style={{
-        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       <div>
@@ -37,7 +37,7 @@ export const WhoWeAre = () => {
         <section
           className="py-12 sm:py-16 lg:py-20 bg-white overflow-hidden border-b border-slate-100"
           style={{
-            fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
           }}
         >
           <div className="container mx-auto px-6 sm:px-10 lg:px-16 max-w-7xl">

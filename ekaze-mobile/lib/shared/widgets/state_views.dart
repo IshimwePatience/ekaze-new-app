@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'classic_refresh.dart';
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
   Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.text));
+      const Center(child: ClassicSpinner(radius: 16));
 }
 
 class ErrorView extends StatelessWidget {
@@ -26,7 +27,7 @@ class ErrorView extends StatelessWidget {
           children: [
             const Icon(Icons.wifi_off_rounded, size: 44, color: AppColors.textFaint),
             const SizedBox(height: 14),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
             if (onRetry != null) ...[
               const SizedBox(height: 18),
               OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
@@ -55,10 +56,10 @@ class EmptyView extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: AppColors.textFaint),
             const SizedBox(height: 14),
-            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             if (message != null) ...[
               const SizedBox(height: 6),
-              Text(message!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+              Text(message!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
             ],
           ],
         ),

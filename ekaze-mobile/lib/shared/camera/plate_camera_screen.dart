@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/plate_scanner.dart';
 import '../../core/theme/app_colors.dart';
+import '../widgets/classic_refresh.dart';
 import '../widgets/info_card.dart';
 import '../widgets/primary_button.dart';
 
@@ -125,13 +126,13 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white)),
+        title: Text(widget.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
       ),
       body: _error != null
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
-                child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
+                child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 14)),
               ),
             )
           : _stage == _Stage.camera
@@ -142,7 +143,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
 
   Widget _cameraView() {
     final c = _controller;
-    if (c == null || !c.value.isInitialized) return const Center(child: CircularProgressIndicator(color: Colors.white));
+    if (c == null || !c.value.isInitialized) return const Center(child: ClassicSpinner(color: Colors.white));
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -164,7 +165,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
           child: Text(
             'Put the whole plate inside the frame',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
           ),
         ),
         Positioned(
@@ -209,13 +210,13 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
               children: [
                 if (checking) ...[
                   const Row(children: [
-                    SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                    ClassicSpinner(radius: 11),
                     SizedBox(width: 14),
-                    Text('Checking the plate…', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    Text('Checking the plate…', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
                   ]),
                   const SizedBox(height: 12),
                 ] else if (found) ...[
-                  const Text('Plate found', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                  const Text('Plate found', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 12),
                   PlateText(_plate!, large: true),
                   const SizedBox(height: 20),
@@ -223,10 +224,10 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
                   const SizedBox(height: 8),
                   Center(child: TextButton(onPressed: _retake, child: const Text('Retake'))),
                 ] else ...[
-                  const Text('Full plate not visible', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                  const Text('Full plate not visible', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   const Text('Move closer and keep the whole plate inside the frame, with good light.',
-                      style: TextStyle(fontSize: 15, color: AppColors.textMuted)),
+                      style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
                   const SizedBox(height: 20),
                   PrimaryButton(label: 'Retake photo', onPressed: _retake),
                   const SizedBox(height: 8),

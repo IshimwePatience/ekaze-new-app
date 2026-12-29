@@ -1,21 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/car_header.dart';
-import '../../../shared/widgets/info_card.dart';
-import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/stat_tile.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../shell/home_tab.dart';
 import '../application/trips_providers.dart';
 import '../data/models/trip.dart';
-import '../data/trips_repository.dart';
+import '../../../shared/widgets/classic_refresh.dart';
 
 /// Abasare driver home: Green / Red status, the trip in progress, and Start trip.
 class DriverHomeScreen extends ConsumerStatefulWidget {
@@ -26,37 +22,7 @@ class DriverHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
-  bool _finishing = false;
-  Timer? _tick;
-
-  @override
-  void initState() {
-    super.initState();
-    // keeps the trip time up to date
-    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _finish(Trip trip) async {
-    setState(() => _finishing = true);
-    try {
-      final pos = await LocationService.current().timeout(const Duration(seconds: 3), onTimeout: () => null);
-      await ref.read(tripsRepositoryProvider).finish(trip.id, lat: pos?.latitude, lng: pos?.longitude);
-      if (mounted) AppSnack.show(context, 'Trip finished.');
-      ref.invalidate(driverHomeProvider);
-    } catch (e) {
-      if (mounted) AppSnack.show(context, errorMessage(e), error: true);
-    } finally {
-      if (mounted) setState(() => _finishing = false);
-    }
-  }
+  void _openTrip() => ref.read(homeTabProvider.notifier).go(driverTripsTab);
 
   Future<void> _startTrip() async {
     final started = await context.push<bool>('/trip/start');
@@ -71,23 +37,31 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
         child: home.when(
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(driverHomeProvider)),
-          data: (h) => RefreshIndicator(
+          data: (h) => ClassicRefresh(
             onRefresh: () => ref.refresh(driverHomeProvider.future),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
                 Text('Hello, ${h.name.split(' ').first}',
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6)),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
                 if (h.bar != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(h.bar!.name, style: const TextStyle(fontSize: 16, color: AppColors.textMuted)),
+                    child: Text(h.bar!.name, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
                   ),
                 const SizedBox(height: 20),
                 _WorkStatusCard(home: h),
                 const SizedBox(height: 16),
                 if (h.activeTrip != null)
-                  _ActiveTripCard(trip: h.activeTrip!, finishing: _finishing, onFinish: () => _finish(h.activeTrip!))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: CarActionCard(
+                      title: 'Trip in progress',
+                      subtitle: '${h.activeTrip!.plate} · since ${Formatters.time(h.activeTrip!.startedAt)}',
+                      actionLabel: 'Open trip',
+                      onTap: _openTrip,
+                    ),
+                  )
                 else
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -98,7 +72,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
                     ),
                   ),
                 const SizedBox(height: 8),
-                const Text('My trips', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                const Text('My trips', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
                 StatGrid(
                   children: [
@@ -136,51 +110,20 @@ class _WorkStatusCard extends StatelessWidget {
             Icon(blocked ? Icons.block : Icons.check_circle, color: Colors.white, size: 30),
             const SizedBox(width: 10),
             Text(blocked ? 'Blocked' : 'Allowed to work',
-                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 8),
           if (!blocked)
-            const Text('You can work as Umusare and record trips.', style: TextStyle(color: Colors.white, fontSize: 15))
+            const Text('You can work as Umusare and record trips.', style: TextStyle(color: Colors.white, fontSize: 13.5))
           else ...[
             Text('By ${Formatters.byRole(home.blockedByRole)} · ${Formatters.blockUntil(home.blockedUntil)}',
-                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
             if (home.blockReason != null && home.blockReason!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('Reason: ${home.blockReason}', style: const TextStyle(color: Colors.white, fontSize: 15)),
+                child: Text('Reason: ${home.blockReason}', style: const TextStyle(color: Colors.white, fontSize: 13.5)),
               ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ActiveTripCard extends StatelessWidget {
-  const _ActiveTripCard({required this.trip, required this.finishing, required this.onFinish});
-
-  final Trip trip;
-  final bool finishing;
-  final VoidCallback onFinish;
-
-  @override
-  Widget build(BuildContext context) {
-    final started = DateTime.tryParse(trip.startedAt);
-    final minutes = started == null ? null : DateTime.now().difference(started).inMinutes;
-    return InfoCard(
-      color: AppColors.primarySoft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Trip in progress', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
-          PlateText(trip.plate, large: true),
-          const SizedBox(height: 6),
-          InfoLine(icon: Icons.phone_outlined, text: 'Client ${trip.clientPhone}', bold: true),
-          if (trip.code != null) InfoLine(icon: Icons.pin_outlined, text: 'Trip code ${trip.code}'),
-          InfoLine(icon: Icons.schedule, text: 'Started ${Formatters.time(trip.startedAt)} · ${Formatters.duration(minutes)}'),
-          const SizedBox(height: 16),
-          PrimaryButton(label: 'Finish trip', loading: finishing, onPressed: onFinish),
         ],
       ),
     );

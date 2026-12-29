@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'classic_refresh.dart';
 
 /// Full-width rounded action button (blue when active, light grey when disabled).
 class PrimaryButton extends StatelessWidget {
@@ -33,10 +34,10 @@ class PrimaryButton extends StatelessWidget {
           disabledBackgroundColor: AppColors.disabled,
           disabledForegroundColor: AppColors.textFaint,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         child: loading
-            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+            ? const ClassicSpinner(radius: 11, color: Colors.white)
             : Text(label),
       ),
     );

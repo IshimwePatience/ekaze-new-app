@@ -85,7 +85,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(d.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                        Text(d.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 6),
                         StatusBadge(blocked: d.blocked, large: true),
                       ],
@@ -112,7 +112,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Blocked by ${Formatters.byRole(d.blockedByRole)}',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.red)),
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.red)),
                       InfoLine(icon: Icons.event_outlined, text: Formatters.blockUntil(d.blockedUntil), color: AppColors.red),
                       if (d.blockReason != null) InfoLine(icon: Icons.notes, text: d.blockReason!, color: AppColors.red),
                     ],
@@ -133,10 +133,10 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
               if (d.blocked)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Text('A blocked driver cannot be transferred.', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                  child: Text('A blocked driver cannot be transferred.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                 ),
               const SizedBox(height: 24),
-              const Text('Block & transfer history', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const Text('Block & transfer history', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
               if (dd.history.isEmpty)
                 const Text('Nothing yet.', style: TextStyle(color: AppColors.textMuted))
@@ -172,14 +172,14 @@ class _HistoryItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 if (log.reason != null && log.reason!.isNotEmpty)
                   Padding(padding: const EdgeInsets.only(top: 3), child: Text(log.reason!)),
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: Text(
                     '${Formatters.byRole(log.byRole)}${log.byName != null ? ' · ${log.byName}' : ''} · ${Formatters.dateTime(log.createdAt)}',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ),
               ],

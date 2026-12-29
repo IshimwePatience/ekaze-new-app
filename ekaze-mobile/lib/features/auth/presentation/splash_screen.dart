@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/ekaze_logo.dart';
+import '../../../shared/widgets/classic_refresh.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -16,7 +17,7 @@ class SplashScreen extends StatelessWidget {
           children: [
             EkazeLogo(white: true, height: 64),
             SizedBox(height: 36),
-            SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)),
+            ClassicSpinner(radius: 15, color: Colors.white),
           ],
         ),
       ),

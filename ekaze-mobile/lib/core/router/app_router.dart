@@ -43,7 +43,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           const authPages = {'/splash', '/welcome', '/login', '/verify', '/set-password', '/unsupported'};
           if (authPages.contains(at)) return '/home';
           final isPolice = role == AppRole.police || role == AppRole.policeAdmin;
-          if (at == '/trip/start' && role != AppRole.driver) return '/home';
+          if (at.startsWith('/trip/') && role != AppRole.driver) return '/home';
           if (at == '/reports/new' && !isPolice) return '/home';
           if (at == '/officers' && role != AppRole.policeAdmin) return '/home';
           if (at.startsWith('/drivers/') && role == AppRole.driver) return '/home';

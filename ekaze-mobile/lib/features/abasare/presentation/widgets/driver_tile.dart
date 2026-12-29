@@ -23,7 +23,7 @@ class DriverAvatar extends StatelessWidget {
       child: url != null
           ? null
           : Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: radius * 0.8)),
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: radius * 0.8)),
     );
   }
 }
@@ -46,11 +46,11 @@ class DriverTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(driver.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                Text(driver.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
                 Text(
                   [driver.bar?.name, driver.phone].whereType<String>().join(' · '),
-                  style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
                 ),
               ],
             ),

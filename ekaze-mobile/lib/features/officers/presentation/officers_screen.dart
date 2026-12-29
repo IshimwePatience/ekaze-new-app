@@ -14,6 +14,7 @@ import '../../../shared/widgets/state_views.dart';
 import '../application/officers_providers.dart';
 import '../data/models/police_officer.dart';
 import '../data/officers_repository.dart';
+import '../../../shared/widgets/classic_refresh.dart';
 
 /// Police admin: add, edit, suspend and delete police (names, phone, email only).
 class OfficersScreen extends ConsumerStatefulWidget {
@@ -103,7 +104,7 @@ class _OfficersScreenState extends ConsumerState<OfficersScreen> {
               data: (list) {
                 final shown = list.where((o) => o.active == _active).toList();
                 if (shown.isEmpty) return const EmptyView(title: 'No police officers', icon: Icons.local_police_outlined);
-                return RefreshIndicator(
+                return ClassicRefresh(
                   onRefresh: () => ref.refresh(officersProvider.future),
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
@@ -123,10 +124,10 @@ class _OfficersScreenState extends ConsumerState<OfficersScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(o.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                                    Text(o.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                                     const SizedBox(height: 3),
                                     Text([o.phone, o.email].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
-                                        style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+                                        style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
                                   ],
                                 ),
                               ),
@@ -207,7 +208,7 @@ class _OfficerFormState extends State<_OfficerForm> {
           const SizedBox(height: 12),
           if (widget.officer == null)
             const Text('A password is created for them. They set their own password on first login.',
-                style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           const SizedBox(height: 20),
           PrimaryButton(
             label: 'Save',

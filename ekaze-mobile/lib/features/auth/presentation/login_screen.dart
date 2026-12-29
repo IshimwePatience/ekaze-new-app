@@ -62,7 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   obscureText: _hide,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _ready ? _submit() : null,
-                  style: const TextStyle(fontSize: 18),
+                  style: const TextStyle(fontSize: 15.5),
                   decoration: InputDecoration(
                     labelText: 'Password',
                     suffixIcon: IconButton(

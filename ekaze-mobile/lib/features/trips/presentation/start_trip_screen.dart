@@ -148,7 +148,7 @@ class _StartTripScreenState extends ConsumerState<StartTripScreen> {
                 const SizedBox(height: 12),
                 const Text(
                   'No confirmation is needed. The trip starts as soon as you tap Start.',
-                  style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
                 ),
               ],
             ),

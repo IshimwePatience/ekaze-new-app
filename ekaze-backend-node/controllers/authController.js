@@ -2547,7 +2547,26 @@ const changePassword = async (req, res, next) => {
   }
 };
 
+// Signed-in user changes their own profile photo (used by the mobile app).
+const uploadMyPhoto = async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ success: false, message: 'Choose a photo first.' });
+    if (!/^image\//.test(req.file.mimetype || '')) {
+      try { require('fs').unlinkSync(req.file.path); } catch (_) {}
+      return res.status(400).json({ success: false, message: 'Only pictures can be uploaded.' });
+    }
+    const user = await User.findByPk(req.user.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+    user.profile_photo = `/uploads/profiles/${req.file.filename}`;
+    await user.save();
+    return res.json({ success: true, message: 'Profile photo updated.', data: { profile_photo: user.profile_photo } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
+  uploadMyPhoto,
   login,
   googleLogin,
   registerWorker,

@@ -45,6 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a profile photo.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ekaze uses the camera to take a photo of the car plate.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

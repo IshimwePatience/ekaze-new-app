@@ -47,7 +47,7 @@ class InfoLine extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
-                style: TextStyle(fontSize: 14, color: bold ? AppColors.text : color, fontWeight: bold ? FontWeight.w600 : FontWeight.w400)),
+                style: TextStyle(fontSize: 13, color: bold ? AppColors.text : color, fontWeight: bold ? FontWeight.w600 : FontWeight.w400)),
           ),
         ],
       ),
@@ -72,7 +72,7 @@ class PlateText extends StatelessWidget {
         border: Border.all(color: AppColors.text, width: 1.5),
       ),
       child: Text(plate.isEmpty ? '—' : plate,
-          style: TextStyle(fontSize: large ? 22 : 16, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: AppColors.text)),
+          style: TextStyle(fontSize: large ? 22 : 16, fontWeight: FontWeight.w800, letterSpacing: 1.5, color: AppColors.text)),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../auth/data/app_user.dart';
 import '../reports/presentation/reports_screen.dart';
 import '../trips/presentation/driver_home_screen.dart';
 import '../trips/presentation/trips_screen.dart';
+import 'home_tab.dart';
 import 'profile_screen.dart';
 
 class _Tab {
@@ -28,7 +29,6 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
-  int _index = 0;
 
   static List<_Tab> _tabsFor(AppRole role) => switch (role) {
         AppRole.driver => const [
@@ -54,12 +54,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final role = ref.watch(authControllerProvider.select((s) => s.user?.role)) ?? AppRole.unsupported;
     final tabs = _tabsFor(role);
-    final index = _index.clamp(0, tabs.length - 1);
+    final index = ref.watch(homeTabProvider).clamp(0, tabs.length - 1);
     return Scaffold(
       body: IndexedStack(index: index, children: [for (final t in tabs) t.page]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) => ref.read(homeTabProvider.notifier).go(i),
         destinations: [
           for (final t in tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label),
         ],

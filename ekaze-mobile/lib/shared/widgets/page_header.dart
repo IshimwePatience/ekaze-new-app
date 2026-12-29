@@ -19,11 +19,11 @@ class PageHeader extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 34, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.6),
+            style: const TextStyle(fontSize: 22, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -0.6),
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 16),
-            Text(subtitle!, style: const TextStyle(fontSize: 18, height: 1.3, color: AppColors.text)),
+            const SizedBox(height: 12),
+            Text(subtitle!, style: const TextStyle(fontSize: 14, height: 1.35, color: AppColors.text)),
           ],
         ],
       ),

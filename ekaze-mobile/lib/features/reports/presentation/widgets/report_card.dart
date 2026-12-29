@@ -29,7 +29,7 @@ class ReportCard extends StatelessWidget {
                   children: [
                     if (r.plate != null) PlateText(r.plate!) else const Text('No plate', style: TextStyle(color: AppColors.textMuted)),
                     const SizedBox(height: 6),
-                    Text(Formatters.dateTime(r.createdAt), style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    Text(Formatters.dateTime(r.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   ],
                 ),
               ),
@@ -48,7 +48,7 @@ class ReportCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text('On trip: ${r.driverName}${r.driverBar != null ? ' · ${r.driverBar}' : ''}',
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   ),
                   StatusBadge(blocked: r.driverBlocked ?? false),
                 ],

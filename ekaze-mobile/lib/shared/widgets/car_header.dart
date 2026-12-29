@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 
 const _sand = Color(0xFFF6F5F1);
 
-/// Light header with a big title, short text and a car on the right (like the vehicle details screen).
+/// Light header with a big title, short text and a car in the middle.
 class CarHeader extends StatelessWidget {
   const CarHeader({super.key, required this.title, this.subtitle});
 
@@ -16,29 +16,20 @@ class CarHeader extends StatelessWidget {
     return Container(
       color: _sand,
       width: double.infinity,
-      child: Stack(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -40,
-            bottom: 18,
-            width: MediaQuery.sizeOf(context).width * 0.62,
-            child: Image.asset('assets/images/car_cut.png', fit: BoxFit.contain),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontSize: 34, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.8)),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: MediaQuery.sizeOf(context).width * 0.62,
-                    child: Text(subtitle!, style: const TextStyle(fontSize: 18, height: 1.3, color: AppColors.text)),
-                  ),
-                ],
-                const SizedBox(height: 150),
-              ],
+          Text(title, style: const TextStyle(fontSize: 24, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.8)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 10),
+            Text(subtitle!, style: const TextStyle(fontSize: 15.5, height: 1.3, color: AppColors.text)),
+          ],
+          const SizedBox(height: 12),
+          Center(
+            child: SizedBox(
+              width: MediaQuery.sizeOf(context).width * 0.62,
+              child: Image.asset('assets/images/car_cut.png', fit: BoxFit.contain),
             ),
           ),
         ],
@@ -49,11 +40,12 @@ class CarHeader extends StatelessWidget {
 
 /// Tappable card with a car on the right, e.g. "Start trip" on the driver dashboard.
 class CarActionCard extends StatelessWidget {
-  const CarActionCard({super.key, required this.title, required this.subtitle, this.onTap});
+  const CarActionCard({super.key, required this.title, required this.subtitle, this.onTap, this.actionLabel = 'Start'});
 
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
+  final String actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -79,19 +71,19 @@ class CarActionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: enabled ? AppColors.text : AppColors.textFaint)),
+                    Text(title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: enabled ? AppColors.text : AppColors.textFaint)),
                     const SizedBox(height: 6),
                     SizedBox(
                       width: MediaQuery.sizeOf(context).width * 0.45,
-                      child: Text(subtitle, style: const TextStyle(fontSize: 14.5, color: AppColors.textMuted)),
+                      child: Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                     ),
                     const Spacer(),
                     if (enabled)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
-                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text('Start', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(actionLabel, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                           SizedBox(width: 4),
                           Icon(Icons.arrow_forward, color: Colors.white, size: 18),
                         ]),

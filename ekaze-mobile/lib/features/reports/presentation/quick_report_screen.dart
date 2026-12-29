@@ -108,7 +108,7 @@ class _QuickReportScreenState extends ConsumerState<QuickReportScreen> {
                               children: [
                                 Icon(Icons.photo_camera_outlined, size: 44, color: AppColors.primary),
                                 SizedBox(height: 8),
-                                Text('Capture plate', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                                Text('Capture plate', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                               ],
                             )
                           : Image.file(File(_photo!), fit: BoxFit.cover, cacheWidth: 900),
@@ -126,7 +126,7 @@ class _QuickReportScreenState extends ConsumerState<QuickReportScreen> {
                 LineField(controller: _note, label: 'What did you see? (optional)', maxLines: 3),
                 LineField(controller: _place, label: 'Place (optional)'),
                 const SizedBox(height: 10),
-                const Text('Your GPS position is added when available.', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                const Text('Your GPS position is added when available.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
           ),

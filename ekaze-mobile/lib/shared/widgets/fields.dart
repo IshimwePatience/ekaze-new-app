@@ -19,7 +19,7 @@ class PhoneField extends StatelessWidget {
       autofocus: autofocus,
       keyboardType: TextInputType.phone,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
@@ -29,9 +29,9 @@ class PhoneField extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(10)),
           child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('🇷🇼', style: TextStyle(fontSize: 20)),
+            Text('🇷🇼', style: TextStyle(fontSize: 17)),
             SizedBox(width: 6),
-            Text('+250', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text('+250', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           ]),
         ),
         suffixIcon: ValueListenableBuilder(
@@ -87,7 +87,7 @@ class LineField extends StatelessWidget {
       maxLines: maxLines,
       onChanged: onChanged,
       inputFormatters: inputFormatters,
-      style: const TextStyle(fontSize: 18),
+      style: const TextStyle(fontSize: 15.5),
       decoration: InputDecoration(
         labelText: label,
         filled: false,

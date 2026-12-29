@@ -42,7 +42,7 @@ class CarBanner extends StatelessWidget {
                     child: Text(title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 24, height: 1.15, fontWeight: FontWeight.w700)),
+                        style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.15, fontWeight: FontWeight.w800)),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 6),
@@ -51,7 +51,7 @@ class CarBanner extends StatelessWidget {
                       child: Text(subtitle!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 14.5)),
+                          style: const TextStyle(color: Colors.white, fontSize: 13)),
                     ),
                   ],
                   if (trailing != null) ...[const SizedBox(height: 10), trailing!],

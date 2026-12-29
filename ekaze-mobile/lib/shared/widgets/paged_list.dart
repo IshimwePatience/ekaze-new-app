@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_exception.dart';
 import '../models/paged.dart';
 import 'state_views.dart';
+import 'classic_refresh.dart';
 
 /// Server list with pull-to-refresh and "load more" at the bottom.
 /// Give it a new [key] when the filters change to start again from page 1.
@@ -13,6 +14,7 @@ class PagedList<T> extends StatefulWidget {
     required this.itemBuilder,
     required this.empty,
     this.onLoaded,
+    this.header,
     this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 100),
   });
 
@@ -20,6 +22,9 @@ class PagedList<T> extends StatefulWidget {
   final Widget Function(BuildContext context, T item) itemBuilder;
   final Widget empty;
   final ValueChanged<Paged<T>>? onLoaded;
+
+  /// Scrolls with the list, above the items.
+  final Widget? header;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -68,14 +73,18 @@ class _PagedListState<T> extends State<PagedList<T>> {
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
-      if (_loading) return const LoadingView();
-      if (_error != null) return ErrorView(message: _error!, onRetry: _refresh);
-      return RefreshIndicator(
+      final Widget state = _loading
+          ? const LoadingView()
+          : _error != null
+              ? ErrorView(message: _error!, onRetry: _refresh)
+              : widget.empty;
+      return ClassicRefresh(
         onRefresh: _refresh,
-        child: ListView(children: [SizedBox(height: 360, child: widget.empty)]),
+        child: ListView(children: [if (widget.header != null) widget.header!, SizedBox(height: 320, child: state)]),
       );
     }
-    return RefreshIndicator(
+    final offset = widget.header == null ? 0 : 1;
+    return ClassicRefresh(
       onRefresh: _refresh,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
@@ -83,16 +92,17 @@ class _PagedListState<T> extends State<PagedList<T>> {
           return false;
         },
         child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
           padding: widget.padding,
-          itemCount: _items.length + 1,
-          itemBuilder: (context, i) {
+          itemCount: _items.length + 1 + offset,
+          itemBuilder: (context, index) {
+            if (index < offset) return widget.header!;
+            final i = index - offset;
             if (i < _items.length) return widget.itemBuilder(context, _items[i]);
             if (_error != null) {
               return TextButton(onPressed: _load, child: Text('$_error  Tap to try again.'));
             }
             return _hasMore
-                ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)))
+                ? const Padding(padding: EdgeInsets.all(20), child: Center(child: ClassicSpinner()))
                 : const SizedBox(height: 12);
           },
         ),

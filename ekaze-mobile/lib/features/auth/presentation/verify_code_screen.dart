@@ -94,7 +94,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 14),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 14),
                 decoration: const InputDecoration(hintText: '······'),
                 onChanged: (v) {
                   setState(() {});

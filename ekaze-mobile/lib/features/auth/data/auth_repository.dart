@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -50,6 +51,15 @@ class AuthRepository {
   Future<Map<String, dynamic>> me() async {
     final res = await _api.get('/auth/me');
     return Map<String, dynamic>.from((res['user'] ?? res['data']) as Map);
+  }
+
+  /// Returns the new photo path.
+  Future<String> uploadPhoto(String filePath) async {
+    final form = FormData.fromMap({
+      'photo': await MultipartFile.fromFile(filePath, filename: 'profile.jpg', contentType: DioMediaType('image', 'jpeg')),
+    });
+    final res = await _api.post('/auth/me/photo', data: form);
+    return (res['data'] as Map)['profile_photo'].toString();
   }
 
   Future<void> logout() async {

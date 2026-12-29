@@ -47,6 +47,7 @@ router.post('/otp/resend', authController.resendOtp);
 router.post('/resend-otp', authController.resendOtp);
 router.post('/logout', protect, authController.logout);
 router.get('/me', protect, authController.me);
+router.post('/me/photo', protect, multer({ storage, limits: { fileSize: 8 * 1024 * 1024 } }).single('photo'), authController.uploadMyPhoto);
 router.put('/profile', protect, authController.updateProfile);
 
 // Device Sessions (Max 3 Devices Management)

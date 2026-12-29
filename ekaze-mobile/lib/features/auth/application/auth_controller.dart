@@ -86,6 +86,15 @@ class AuthController extends Notifier<AuthState> {
     _setUser(user);
   }
 
+  Future<void> uploadPhoto(String filePath) async {
+    final path = await _repo.uploadPhoto(filePath);
+    final storage = ref.read(sessionStorageProvider);
+    final user = await storage.readUser() ?? {};
+    user['profile_photo'] = path;
+    await storage.saveUser(user);
+    _setUser(user);
+  }
+
   void cancelCode() => state = AuthState.signedOut;
 
   Future<void> signOut() async {
