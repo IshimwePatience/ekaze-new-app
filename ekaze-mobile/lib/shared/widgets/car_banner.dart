@@ -21,7 +21,7 @@ class CarBanner extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Image.asset('assets/images/car_side.jpg', fit: BoxFit.cover, alignment: const Alignment(0.6, 0)),
-            const DecoratedBox(
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,

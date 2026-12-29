@@ -107,12 +107,12 @@ class _StartTripScreenState extends ConsumerState<StartTripScreen> {
     final hasPhoto = _photo != null;
     return Scaffold(
       appBar: AppBar(bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1))),
-      backgroundColor: const Color(0xFFF6F5F1),
+      backgroundColor: AppColors.sand,
       body: ListView(
         children: [
           const CarHeader(title: 'Start trip', subtitle: 'Take a photo of the car plate, then enter the client phone number'),
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             ),
@@ -146,7 +146,7 @@ class _StartTripScreenState extends ConsumerState<StartTripScreen> {
                 const SizedBox(height: 16),
                 PhoneField(controller: _phone, label: 'Client phone number', onChanged: (_) => setState(() {})),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'No confirmation is needed. The trip starts as soon as you tap Start.',
                   style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
                 ),

@@ -8,7 +8,7 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const Center(child: ClassicSpinner(radius: 16));
+      Center(child: ClassicSpinner(radius: 16));
 }
 
 class ErrorView extends StatelessWidget {
@@ -25,9 +25,9 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off_rounded, size: 44, color: AppColors.textFaint),
+            Icon(Icons.wifi_off_rounded, size: 44, color: AppColors.textFaint),
             const SizedBox(height: 14),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
             if (onRetry != null) ...[
               const SizedBox(height: 18),
               OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
@@ -59,7 +59,7 @@ class EmptyView extends StatelessWidget {
             Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             if (message != null) ...[
               const SizedBox(height: 6),
-              Text(message!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+              Text(message!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
             ],
           ],
         ),

@@ -13,6 +13,9 @@ import '../../features/auth/presentation/verify_code_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/officers/presentation/officers_screen.dart';
 import '../../features/reports/presentation/quick_report_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
+import '../../features/settings/presentation/appearance_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/home_shell.dart';
 import '../../features/trips/presentation/start_trip_screen.dart';
 
@@ -61,6 +64,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/trip/start', builder: (_, __) => const StartTripScreen()),
       GoRoute(path: '/reports/new', builder: (_, __) => const QuickReportScreen()),
       GoRoute(path: '/officers', builder: (_, __) => const OfficersScreen()),
+      GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+      GoRoute(path: '/settings/appearance', builder: (_, __) => const AppearanceScreen()),
+      GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
       GoRoute(
         path: '/drivers/:id',
         builder: (_, state) => DriverDetailScreen(driverId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0),

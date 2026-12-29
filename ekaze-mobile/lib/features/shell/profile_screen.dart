@@ -37,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       Text(user.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
-                      Text(user.roleLabel, style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+                      Text(user.roleLabel, style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
                     ],
                   ),
                 ),
@@ -53,12 +53,12 @@ class ProfileScreen extends ConsumerWidget {
               ListRow(
                 title: 'Police officers',
                 subtitle: 'Add, edit, suspend or delete police',
-                leading: const Icon(Icons.local_police_outlined, color: AppColors.primary),
+                leading: Icon(Icons.local_police_outlined, color: AppColors.primary),
                 onTap: () => context.push('/officers'),
               ),
             ListRow(
               title: 'Sign out',
-              leading: const Icon(Icons.logout, color: AppColors.red),
+              leading: Icon(Icons.logout, color: AppColors.red),
               onTap: () => ref.read(authControllerProvider.notifier).signOut(),
             ),
             const SizedBox(height: 40),
@@ -114,7 +114,7 @@ class _PhotoPickerState extends ConsumerState<_PhotoPicker> {
         children: [
           UserAvatar(photo: widget.photo),
           if (_uploading)
-            const Positioned.fill(
+            Positioned.fill(
               child: CircleAvatar(backgroundColor: Colors.black38, child: ClassicSpinner(radius: 11, color: Colors.white)),
             ),
           Positioned(
@@ -125,7 +125,7 @@ class _PhotoPickerState extends ConsumerState<_PhotoPicker> {
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: AppColors.surface, width: 2),
               ),
               child: const Icon(Icons.photo_camera, size: 13, color: Colors.white),
             ),

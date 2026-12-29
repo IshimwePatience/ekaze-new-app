@@ -51,7 +51,7 @@ class _BlockFormState extends State<_BlockForm> {
         children: [
           LineField(controller: _reason, label: 'Reason', maxLines: 2, autofocus: true, onChanged: (_) => setState(() {})),
           const SizedBox(height: 20),
-          const Text('How long?', style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+          Text('How long?', style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

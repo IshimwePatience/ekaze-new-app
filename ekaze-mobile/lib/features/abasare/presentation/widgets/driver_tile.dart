@@ -3,19 +3,24 @@ import 'package:flutter/material.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/info_card.dart';
+import '../../../../shared/widgets/peep_header.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../../data/models/abasare_driver.dart';
 
 class DriverAvatar extends StatelessWidget {
-  const DriverAvatar({super.key, required this.name, this.photo, this.radius = 24});
+  const DriverAvatar({super.key, required this.name, this.photo, this.radius = 24, this.seed});
 
   final String name;
   final String? photo;
   final double radius;
 
+  /// With no photo, shows a cartoon character for this id instead of a letter.
+  final int? seed;
+
   @override
   Widget build(BuildContext context) {
     final url = AppConfig.mediaUrl(photo);
+    if (url == null && seed != null) return Peep(seed: seed!, size: radius * 2);
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.primarySoft,
@@ -50,7 +55,7 @@ class DriverTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   [driver.bar?.name, driver.phone].whereType<String>().join(' · '),
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
                 ),
               ],
             ),

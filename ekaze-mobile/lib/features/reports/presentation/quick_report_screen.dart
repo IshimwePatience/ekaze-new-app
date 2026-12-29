@@ -103,7 +103,7 @@ class _QuickReportScreenState extends ConsumerState<QuickReportScreen> {
                       height: 170,
                       width: double.infinity,
                       child: _photo == null
-                          ? const Column(
+                          ? Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.photo_camera_outlined, size: 44, color: AppColors.primary),
@@ -126,7 +126,7 @@ class _QuickReportScreenState extends ConsumerState<QuickReportScreen> {
                 LineField(controller: _note, label: 'What did you see? (optional)', maxLines: 3),
                 LineField(controller: _place, label: 'Place (optional)'),
                 const SizedBox(height: 10),
-                const Text('Your GPS position is added when available.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                Text('Your GPS position is added when available.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
           ),

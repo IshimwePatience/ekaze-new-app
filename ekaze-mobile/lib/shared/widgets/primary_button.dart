@@ -34,10 +34,10 @@ class PrimaryButton extends StatelessWidget {
           disabledBackgroundColor: AppColors.disabled,
           disabledForegroundColor: AppColors.textFaint,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         child: loading
-            ? const ClassicSpinner(radius: 11, color: Colors.white)
+            ? ClassicSpinner(radius: 11, color: Colors.white)
             : Text(label),
       ),
     );
@@ -53,7 +53,7 @@ class BottomActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 16, offset: Offset(0, -4))],

@@ -68,7 +68,7 @@ class _SheetFrame extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(right: 16, bottom: 12),
           child: Material(
-            color: Colors.white,
+            color: AppColors.surface,
             shape: const CircleBorder(),
             elevation: 2,
             child: InkWell(
@@ -81,7 +81,7 @@ class _SheetFrame extends StatelessWidget {
         Container(
           width: double.infinity,
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
@@ -146,7 +146,7 @@ class OptionCard extends StatelessWidget {
                     if (subtitle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                        child: Text(subtitle!, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
                       ),
                   ],
                 ),

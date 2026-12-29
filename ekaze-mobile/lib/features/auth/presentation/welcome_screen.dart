@@ -41,7 +41,7 @@ class WelcomeScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
                       const SizedBox(height: 10),
-                      const Text('Log in with your phone number',
+                      Text('Log in with your phone number',
                           textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: AppColors.text)),
                       const SizedBox(height: 28),
                       PrimaryButton(label: 'Log in', onPressed: () => context.push('/login')),

@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 
 /// Grey rounded card used for list items.
 class InfoCard extends StatelessWidget {
-  const InfoCard({super.key, required this.child, this.onTap, this.color = AppColors.surfaceMuted});
+  InfoCard({super.key, required this.child, this.onTap, Color? color}) : color = color ?? AppColors.surfaceMuted;
 
   final Widget child;
   final VoidCallback? onTap;
@@ -13,14 +13,14 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12),
       child: Material(
         color: color,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: Padding(padding: const EdgeInsets.all(16), child: child),
+          child: Padding(padding: EdgeInsets.all(16), child: child),
         ),
       ),
     );
@@ -29,7 +29,7 @@ class InfoCard extends StatelessWidget {
 
 /// Small "label: value" line inside cards.
 class InfoLine extends StatelessWidget {
-  const InfoLine({super.key, required this.icon, required this.text, this.color = AppColors.textMuted, this.bold = false});
+  InfoLine({super.key, required this.icon, required this.text, Color? color, this.bold = false}) : color = color ?? AppColors.textMuted;
 
   final IconData icon;
   final String text;

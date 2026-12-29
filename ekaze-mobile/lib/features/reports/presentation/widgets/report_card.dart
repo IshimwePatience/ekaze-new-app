@@ -27,9 +27,9 @@ class ReportCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (r.plate != null) PlateText(r.plate!) else const Text('No plate', style: TextStyle(color: AppColors.textMuted)),
+                    if (r.plate != null) PlateText(r.plate!) else Text('No plate', style: TextStyle(color: AppColors.textMuted)),
                     const SizedBox(height: 6),
-                    Text(Formatters.dateTime(r.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    Text(Formatters.dateTime(r.createdAt), style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   ],
                 ),
               ),
@@ -44,7 +44,7 @@ class ReportCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
-                  const Icon(Icons.local_taxi_outlined, size: 17, color: AppColors.textMuted),
+                  Icon(Icons.local_taxi_outlined, size: 17, color: AppColors.textMuted),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text('On trip: ${r.driverName}${r.driverBar != null ? ' · ${r.driverBar}' : ''}',

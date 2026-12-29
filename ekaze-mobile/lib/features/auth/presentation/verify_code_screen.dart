@@ -105,7 +105,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
             const SizedBox(height: 16),
             Center(
               child: _wait > 0
-                  ? Text('Send a new code in $_wait s', style: const TextStyle(color: AppColors.textMuted))
+                  ? Text('Send a new code in $_wait s', style: TextStyle(color: AppColors.textMuted))
                   : TextButton(onPressed: _resend, child: const Text('Send a new code')),
             ),
           ],

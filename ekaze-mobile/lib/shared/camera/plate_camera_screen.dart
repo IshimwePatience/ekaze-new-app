@@ -143,7 +143,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
 
   Widget _cameraView() {
     final c = _controller;
-    if (c == null || !c.value.isInitialized) return const Center(child: ClassicSpinner(color: Colors.white));
+    if (c == null || !c.value.isInitialized) return Center(child: ClassicSpinner(color: Colors.white));
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -197,7 +197,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
         Expanded(child: _photo == null ? const SizedBox() : Image.file(File(_photo!), fit: BoxFit.contain, cacheWidth: 1200)),
         Container(
           width: double.infinity,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
@@ -209,7 +209,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (checking) ...[
-                  const Row(children: [
+                  Row(children: [
                     ClassicSpinner(radius: 11),
                     SizedBox(width: 14),
                     Text('Checking the plate…', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
@@ -226,7 +226,7 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
                 ] else ...[
                   const Text('Full plate not visible', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  const Text('Move closer and keep the whole plate inside the frame, with good light.',
+                  Text('Move closer and keep the whole plate inside the frame, with good light.',
                       style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
                   const SizedBox(height: 20),
                   PrimaryButton(label: 'Retake photo', onPressed: _retake),

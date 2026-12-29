@@ -23,7 +23,7 @@ class PageHeader extends StatelessWidget {
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 12),
-            Text(subtitle!, style: const TextStyle(fontSize: 14, height: 1.35, color: AppColors.text)),
+            Text(subtitle!, style: TextStyle(fontSize: 14, height: 1.35, color: AppColors.text)),
           ],
         ],
       ),

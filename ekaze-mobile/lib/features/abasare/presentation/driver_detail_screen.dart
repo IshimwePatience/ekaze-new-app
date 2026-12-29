@@ -112,7 +112,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Blocked by ${Formatters.byRole(d.blockedByRole)}',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.red)),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.red)),
                       InfoLine(icon: Icons.event_outlined, text: Formatters.blockUntil(d.blockedUntil), color: AppColors.red),
                       if (d.blockReason != null) InfoLine(icon: Icons.notes, text: d.blockReason!, color: AppColors.red),
                     ],
@@ -131,7 +131,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
                 onPressed: _busy || d.blocked ? null : () => _transfer(d),
               ),
               if (d.blocked)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 6),
                   child: Text('A blocked driver cannot be transferred.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                 ),
@@ -139,7 +139,7 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
               const Text('Block & transfer history', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
               if (dd.history.isEmpty)
-                const Text('Nothing yet.', style: TextStyle(color: AppColors.textMuted))
+                Text('Nothing yet.', style: TextStyle(color: AppColors.textMuted))
               else
                 for (final h in dd.history) _HistoryItem(log: h),
             ],
@@ -179,7 +179,7 @@ class _HistoryItem extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 3),
                   child: Text(
                     '${Formatters.byRole(log.byRole)}${log.byName != null ? ' · ${log.byName}' : ''} · ${Formatters.dateTime(log.createdAt)}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ),
               ],

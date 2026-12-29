@@ -1074,7 +1074,7 @@ export const UserProfile = () => {
                         <img
                           src={profilePhoto}
                           alt="Profile Avatar"
-                          className={`w-full h-full ${isCompany ? "object-contain" : "object-cover object-top"}`}
+                          className={`w-full h-full rounded-full ${isCompany ? "object-contain" : "object-cover object-center"}`}
                           onError={() => setProfilePhoto(null)}
                         />
                       ) : (

@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 
 /// Number card for dashboards.
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.label, required this.value, this.caption, this.color = AppColors.text, this.onTap});
+  StatTile({super.key, required this.label, required this.value, this.caption, Color? color, this.onTap}) : color = color ?? AppColors.text;
 
   final String label;
   final String value;
@@ -25,13 +25,13 @@ class StatTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
+              Text(label, style: TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
               Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color, letterSpacing: -0.5)),
               if (caption != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(caption!, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  child: Text(caption!, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                 ),
             ],
           ),

@@ -102,7 +102,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
               return TextButton(onPressed: _load, child: Text('$_error  Tap to try again.'));
             }
             return _hasMore
-                ? const Padding(padding: EdgeInsets.all(20), child: Center(child: ClassicSpinner()))
+                ? Padding(padding: EdgeInsets.all(20), child: Center(child: ClassicSpinner()))
                 : const SizedBox(height: 12);
           },
         ),

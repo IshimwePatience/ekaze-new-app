@@ -47,7 +47,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
                 if (h.bar != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(h.bar!.name, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+                    child: Text(h.bar!.name, style: TextStyle(fontSize: 14, color: AppColors.textMuted)),
                   ),
                 const SizedBox(height: 20),
                 _WorkStatusCard(home: h),

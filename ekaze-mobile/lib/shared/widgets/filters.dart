@@ -83,11 +83,11 @@ class _SearchBoxState extends State<SearchBox> {
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: widget.hint,
-          prefixIcon: const Icon(Icons.search, color: AppColors.textMuted),
+          prefixIcon: Icon(Icons.search, color: AppColors.textMuted),
           suffixIcon: _controller.text.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(Icons.cancel, color: AppColors.textFaint),
+                  icon: Icon(Icons.cancel, color: AppColors.textFaint),
                   onPressed: () {
                     _controller.clear();
                     _changed('');

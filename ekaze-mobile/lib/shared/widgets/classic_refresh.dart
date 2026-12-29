@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 
 /// Classic spinner (spokes turning in a circle).
 class ClassicSpinner extends StatelessWidget {
-  const ClassicSpinner({super.key, this.radius = 14, this.color = AppColors.text, this.progress});
+  ClassicSpinner({super.key, this.radius = 14, Color? color, this.progress}) : color = color ?? AppColors.text;
 
   final double radius;
   final Color color;
@@ -74,10 +74,10 @@ class _ClassicRefreshState extends State<ClassicRefresh> {
         Column(
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: Duration(milliseconds: 200),
               height: _refreshing ? 56 : 0,
               alignment: Alignment.center,
-              child: _refreshing ? const ClassicSpinner() : null,
+              child: _refreshing ? ClassicSpinner() : null,
             ),
             Expanded(
               child: NotificationListener<ScrollNotification>(

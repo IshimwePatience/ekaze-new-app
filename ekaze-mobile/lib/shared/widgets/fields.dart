@@ -39,7 +39,7 @@ class PhoneField extends StatelessWidget {
           builder: (_, v, __) => v.text.isEmpty
               ? const SizedBox.shrink()
               : IconButton(
-                  icon: const Icon(Icons.cancel, color: AppColors.textFaint),
+                  icon: Icon(Icons.cancel, color: AppColors.textFaint),
                   onPressed: () {
                     controller.clear();
                     onChanged?.call('');
@@ -92,9 +92,9 @@ class LineField extends StatelessWidget {
         labelText: label,
         filled: false,
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        border: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.divider)),
-        enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.divider, width: 1.2)),
-        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.text, width: 2)),
+        border: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.divider)),
+        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.divider, width: 1.2)),
+        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.text, width: 2)),
       ),
     );
   }

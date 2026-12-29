@@ -54,7 +54,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final homeKey = home == null ? '' : '${home.activeTrip?.id}-${home.counts['total']}';
     final repo = ref.watch(tripsRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 0, backgroundColor: _sand),
+      appBar: AppBar(toolbarHeight: 0, backgroundColor: AppColors.sand),
       body: PagedList<Trip>(
         // a driver's list reloads when a trip starts or ends (home data changes)
         key: ValueKey('$_status|$_period|$_search|$_version|$homeKey'),
@@ -67,10 +67,10 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
               subtitle: widget.ownTrips ? 'Every trip you recorded' : 'Trips recorded by Abasare drivers',
             ),
             Container(
-              color: _sand,
+              color: AppColors.sand,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
@@ -105,4 +105,3 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
   }
 }
 
-const _sand = Color(0xFFF6F5F1);

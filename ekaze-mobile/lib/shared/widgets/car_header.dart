@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
-const _sand = Color(0xFFF6F5F1);
 
 /// Light header with a big title, short text and a car in the middle.
 class CarHeader extends StatelessWidget {
@@ -14,7 +13,7 @@ class CarHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: _sand,
+      color: AppColors.sand,
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
       child: Column(
@@ -23,7 +22,7 @@ class CarHeader extends StatelessWidget {
           Text(title, style: const TextStyle(fontSize: 24, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.8)),
           if (subtitle != null) ...[
             const SizedBox(height: 10),
-            Text(subtitle!, style: const TextStyle(fontSize: 15.5, height: 1.3, color: AppColors.text)),
+            Text(subtitle!, style: TextStyle(fontSize: 15.5, height: 1.3, color: AppColors.text)),
           ],
           const SizedBox(height: 12),
           Center(
@@ -51,7 +50,7 @@ class CarActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onTap != null;
     return Material(
-      color: _sand,
+      color: AppColors.sand,
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -75,7 +74,7 @@ class CarActionCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     SizedBox(
                       width: MediaQuery.sizeOf(context).width * 0.45,
-                      child: Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                      child: Text(subtitle, style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                     ),
                     const Spacer(),
                     if (enabled)

@@ -24,7 +24,7 @@ class StepRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
         child: Row(
           children: [
             leading ?? _StepCircle(state: state),
@@ -46,7 +46,7 @@ class StepRow extends StatelessWidget {
                 ],
               ),
             ),
-            trailing ?? (onTap != null ? const Icon(Icons.chevron_right, color: AppColors.text) : const SizedBox()),
+            trailing ?? (onTap != null ? Icon(Icons.chevron_right, color: AppColors.text) : const SizedBox()),
           ],
         ),
       ),
@@ -63,19 +63,19 @@ class _StepCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (state) {
       case StepStatus.done:
-        return const CircleAvatar(
+        return CircleAvatar(
           radius: 22,
           backgroundColor: AppColors.green,
           child: Icon(Icons.check, color: Colors.white, size: 26),
         );
       case StepStatus.current:
-        return const CircleAvatar(
+        return CircleAvatar(
           radius: 22,
           backgroundColor: AppColors.amberSoft,
           child: CircleAvatar(radius: 7, backgroundColor: AppColors.amber),
         );
       case StepStatus.todo:
-        return const CircleAvatar(radius: 22, backgroundColor: AppColors.surfaceMuted);
+        return CircleAvatar(radius: 22, backgroundColor: AppColors.surfaceMuted);
     }
   }
 }
@@ -97,7 +97,7 @@ class ListRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(vertical: dense ? 12 : 16),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
         child: Row(
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: 14)],
@@ -109,12 +109,12 @@ class ListRow extends StatelessWidget {
                   if (subtitle != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 3),
-                      child: Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                      child: Text(subtitle!, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
                     ),
                 ],
               ),
             ),
-            trailing ?? (onTap != null ? const Icon(Icons.chevron_right, color: AppColors.text) : const SizedBox()),
+            trailing ?? (onTap != null ? Icon(Icons.chevron_right, color: AppColors.text) : const SizedBox()),
           ],
         ),
       ),

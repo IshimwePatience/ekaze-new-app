@@ -3,9 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/car_banner.dart';
-import '../../../shared/widgets/ekaze_logo.dart';
-import '../../../shared/widgets/info_card.dart';
+import '../../../shared/widgets/peep_header.dart';
+import '../../../shared/widgets/rows.dart';
 import '../../../shared/widgets/stat_tile.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../application/abasare_providers.dart';
@@ -29,26 +28,25 @@ class _AbasareDashboardScreenState extends ConsumerState<AbasareDashboardScreen>
     final isPolice = ref.watch(abasareScopeProvider) == AbasareScope.police;
     final stats = ref.watch(abasareStatsProvider(_period));
     return Scaffold(
-      body: SafeArea(
-        child: ClassicRefresh(
-          onRefresh: () => ref.refresh(abasareStatsProvider(_period).future),
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              const Padding(padding: EdgeInsets.fromLTRB(24, 12, 24, 4), child: Align(alignment: Alignment.centerLeft, child: EkazeLogo(height: 30))),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                child: CarBanner(title: 'Dashboard', subtitle: isPolice ? 'Abasare in the streets' : 'Your Abasare in the streets'),
-              ),
-              PeriodSelector(value: _period, onChanged: (p) => setState(() => _period = p)),
-              const SizedBox(height: 16),
-              stats.when(
-                loading: () => const SizedBox(height: 300, child: LoadingView()),
-                error: (e, _) => ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(abasareStatsProvider(_period))),
-                data: (s) => _StatsBody(stats: s, isPolice: isPolice),
-              ),
-            ],
-          ),
+      backgroundColor: AppColors.surface,
+      body: ClassicRefresh(
+        onRefresh: () => ref.refresh(abasareStatsProvider(_period).future),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            PeepHeader(
+              title: 'Dashboard',
+              subtitle: isPolice ? 'Abasare in the streets' : 'Your Abasare in the streets',
+              peeps: const [4],
+              badge: isPolice ? Icons.local_police_outlined : Icons.storefront_outlined,
+            ),
+            SheetTop(child: PeriodSelector(value: _period, onChanged: (p) => setState(() => _period = p))),
+            stats.when(
+              loading: () => const SizedBox(height: 300, child: LoadingView()),
+              error: (e, _) => ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(abasareStatsProvider(_period))),
+              data: (s) => _StatsBody(stats: s, isPolice: isPolice),
+            ),
+          ],
         ),
       ),
     );
@@ -61,74 +59,107 @@ class _StatsBody extends StatelessWidget {
   final AbasareStats stats;
   final bool isPolice;
 
-  Widget _grid(List<Widget> tiles) => StatGrid(padding: const EdgeInsets.symmetric(horizontal: 20), children: tiles);
-
   Widget _title(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-        child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        padding: const EdgeInsets.fromLTRB(4, 24, 4, 4),
+        child: Text(t, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.text)),
       );
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _grid([
-          StatTile(label: 'Abasare', value: '${stats.total('drivers')}', caption: '+${stats.total('registered_in_period')} new'),
-          StatTile(label: 'Allowed (Green)', value: '${stats.total('allowed')}', color: AppColors.green),
-          StatTile(
-            label: 'Blocked (Red)',
-            value: '${stats.total('blocked')}',
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _StatRow(
+            icon: Icons.groups_outlined,
+            color: AppColors.primary,
+            label: 'Abasare',
+            value: stats.total('drivers'),
+            note: '+${stats.total('registered_in_period')} new',
+          ),
+          _StatRow(icon: Icons.check_circle_outline, color: AppColors.green, label: 'Allowed (Green)', value: stats.total('allowed')),
+          _StatRow(
+            icon: Icons.block,
             color: AppColors.red,
-            caption: 'Police ${stats.total('blocked_by_police')} · Bar ${stats.total('blocked_by_bar')}',
+            label: 'Blocked (Red)',
+            value: stats.total('blocked'),
+            note: 'Police ${stats.total('blocked_by_police')} · Bar ${stats.total('blocked_by_bar')}',
           ),
           if (isPolice)
-            StatTile(label: 'Bars', value: '${stats.total('bars')}')
+            _StatRow(icon: Icons.storefront_outlined, color: AppColors.primary, label: 'Bars', value: stats.total('bars'))
           else
-            StatTile(label: 'Transfers', value: '${stats.period('transfers')}'),
-        ]),
-        _title('Activity'),
-        _grid([
-          StatTile(label: 'Blocks', value: '${stats.period('blocks')}', caption: 'Police ${stats.period('police_blocks')} · Bar ${stats.period('bar_blocks')}'),
-          StatTile(label: 'Blocks lifted', value: '${stats.period('unblocks')}'),
-          if (isPolice) StatTile(label: 'Transfers', value: '${stats.period('transfers')}'),
+            _StatRow(icon: Icons.swap_horiz, color: AppColors.primary, label: 'Transfers', value: stats.period('transfers')),
+          _title('Activity'),
+          _StatRow(
+            icon: Icons.block,
+            color: AppColors.red,
+            label: 'Blocks',
+            value: stats.period('blocks'),
+            note: 'Police ${stats.period('police_blocks')} · Bar ${stats.period('bar_blocks')}',
+          ),
+          _StatRow(icon: Icons.lock_open, color: AppColors.green, label: 'Blocks lifted', value: stats.period('unblocks')),
+          if (isPolice) _StatRow(icon: Icons.swap_horiz, color: AppColors.primary, label: 'Transfers', value: stats.period('transfers')),
           if (stats.hasTrips) ...[
-            StatTile(label: 'Trips', value: '${stats.trips('trips_in_period')}'),
-            StatTile(label: 'Trips now', value: '${stats.trips('active_trips')}', color: AppColors.primary),
-            StatTile(label: 'Street reports', value: '${stats.trips('reports_in_period')}'),
+            _StatRow(icon: Icons.local_taxi_outlined, color: AppColors.primary, label: 'Trips', value: stats.trips('trips_in_period')),
+            _StatRow(icon: Icons.schedule, color: AppColors.amber, label: 'Trips now', value: stats.trips('active_trips')),
+            _StatRow(icon: Icons.photo_camera_outlined, color: AppColors.primary, label: 'Street reports', value: stats.trips('reports_in_period')),
           ],
-        ]),
-        if (isPolice && stats.bars.isNotEmpty) ...[
-          _title('Bars'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+          if (isPolice && stats.bars.isNotEmpty) ...[
+            _title('Bars'),
+            for (final b in stats.bars)
+              ListRow(
+                leading: CircleAvatar(radius: 22, backgroundColor: AppColors.primarySoft, child: const Icon(Icons.storefront_outlined, color: AppColors.primary)),
+                title: b.name,
+                subtitle: '${b.drivers} Abasare',
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _Count(value: b.allowed, color: AppColors.green),
+                    const SizedBox(width: 8),
+                    _Count(value: b.blocked, color: AppColors.red),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Clean row: round icon, small grey label, big number, optional note on the right.
+class _StatRow extends StatelessWidget {
+  const _StatRow({required this.icon, required this.color, required this.label, required this.value, this.note});
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final int value;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
+      child: Row(
+        children: [
+          CircleAvatar(radius: 22, backgroundColor: color.withValues(alpha: 0.12), child: Icon(icon, color: color, size: 22)),
+          const SizedBox(width: 16),
+          Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final b in stats.bars)
-                  InfoCard(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(b.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                              const SizedBox(height: 4),
-                              Text('${b.drivers} Abasare', style: const TextStyle(color: AppColors.textMuted)),
-                            ],
-                          ),
-                        ),
-                        _Count(value: b.allowed, color: AppColors.green),
-                        const SizedBox(width: 8),
-                        _Count(value: b.blocked, color: AppColors.red),
-                      ],
-                    ),
-                  ),
+                Text(label, style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                const SizedBox(height: 2),
+                Text('$value', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.text)),
               ],
             ),
           ),
+          if (note != null) Text(note!, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
         ],
-      ],
+      ),
     );
   }
 }

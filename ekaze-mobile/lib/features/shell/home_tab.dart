@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/application/auth_controller.dart';
+import '../auth/data/app_user.dart';
 
 /// Selected bottom tab, so a screen can send the person to another tab.
 class HomeTab extends Notifier<int> {
@@ -11,6 +12,12 @@ class HomeTab extends Notifier<int> {
   }
 
   void go(int index) => state = index;
+
+  /// Profile is the last tab for every role.
+  void goProfile() {
+    final role = ref.read(authControllerProvider).user?.role;
+    state = role == AppRole.police || role == AppRole.policeAdmin ? 4 : 2;
+  }
 }
 
 final homeTabProvider = NotifierProvider<HomeTab, int>(HomeTab.new);

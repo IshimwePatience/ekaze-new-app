@@ -6,9 +6,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/fields.dart';
 import '../../../shared/widgets/filters.dart';
-import '../../../shared/widgets/info_card.dart';
 import '../../../shared/widgets/option_sheet.dart';
-import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/peep_header.dart';
+import '../../../shared/widgets/rows.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../application/officers_providers.dart';
@@ -78,7 +78,7 @@ class _OfficersScreenState extends ConsumerState<OfficersScreen> {
             content: const Text('This cannot be undone.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete', style: TextStyle(color: AppColors.red))),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Delete', style: TextStyle(color: AppColors.red))),
             ],
           ),
         );
@@ -90,61 +90,55 @@ class _OfficersScreenState extends ConsumerState<OfficersScreen> {
   Widget build(BuildContext context) {
     final officers = ref.watch(officersProvider);
     return Scaffold(
-      appBar: AppBar(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const PageHeader(title: 'Police officers'),
-          FilterPills<bool>(options: const {true: 'Active', false: 'Suspended'}, value: _active, onChanged: (v) => setState(() => _active = v)),
-          const SizedBox(height: 12),
-          Expanded(
-            child: officers.when(
-              loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(officersProvider)),
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(backgroundColor: AppColors.sand),
+      body: ClassicRefresh(
+        onRefresh: () => ref.refresh(officersProvider.future),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 100),
+          children: [
+            const PeepHeader(
+              title: 'Police officers',
+              subtitle: 'Add, edit, suspend or delete police',
+              peeps: [1, 7, 8],
+              badge: Icons.local_police_outlined,
+            ),
+            SheetTop(
+              child: FilterPills<bool>(
+                options: const {true: 'Active', false: 'Suspended'},
+                value: _active,
+                onChanged: (v) => setState(() => _active = v),
+              ),
+            ),
+            ...officers.when(
+              loading: () => [const SizedBox(height: 240, child: LoadingView())],
+              error: (e, _) => [
+                SizedBox(height: 300, child: ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(officersProvider))),
+              ],
               data: (list) {
                 final shown = list.where((o) => o.active == _active).toList();
-                if (shown.isEmpty) return const EmptyView(title: 'No police officers', icon: Icons.local_police_outlined);
-                return ClassicRefresh(
-                  onRefresh: () => ref.refresh(officersProvider.future),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                    children: [
-                      for (final o in shown)
-                        InfoCard(
-                          onTap: o.isAdmin ? null : () => _actions(o),
-                          child: Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 22,
-                                backgroundColor: AppColors.primarySoft,
-                                child: Icon(Icons.local_police_outlined, color: AppColors.primary),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(o.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                                    const SizedBox(height: 3),
-                                    Text([o.phone, o.email].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
-                                        style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-                                  ],
-                                ),
-                              ),
-                              if (o.isAdmin)
-                                const Text('Admin', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))
-                              else
-                                const Icon(Icons.more_vert, color: AppColors.textMuted),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                );
+                if (shown.isEmpty) {
+                  return [const SizedBox(height: 280, child: EmptyView(title: 'No police officers', icon: Icons.local_police_outlined))];
+                }
+                return [
+                  for (final o in shown)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: ListRow(
+                        leading: Peep(seed: o.id, size: 44),
+                        title: o.name,
+                        subtitle: [o.phone, o.email].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+                        trailing: o.isAdmin
+                            ? Text('Admin', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))
+                            : Icon(Icons.more_vert, color: AppColors.textMuted),
+                        onTap: o.isAdmin ? null : () => _actions(o),
+                      ),
+                    ),
+                ];
               },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _form(),
@@ -207,7 +201,7 @@ class _OfficerFormState extends State<_OfficerForm> {
           LineField(controller: _email, label: 'Email', keyboardType: TextInputType.emailAddress, onChanged: (_) => setState(() {})),
           const SizedBox(height: 12),
           if (widget.officer == null)
-            const Text('A password is created for them. They set their own password on first login.',
+            Text('A password is created for them. They set their own password on first login.',
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           const SizedBox(height: 20),
           PrimaryButton(

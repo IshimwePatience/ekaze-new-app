@@ -23,11 +23,11 @@ class NetworkPhoto extends StatelessWidget {
         height: height,
         color: AppColors.surfaceMuted,
         child: url == null
-            ? const Icon(Icons.photo_outlined, color: AppColors.textFaint)
+            ? Icon(Icons.photo_outlined, color: AppColors.textFaint)
             : CachedNetworkImage(
                 imageUrl: url,
                 fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: AppColors.textFaint),
+                errorWidget: (_, __, ___) => Icon(Icons.broken_image_outlined, color: AppColors.textFaint),
               ),
       ),
     );

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../shared/widgets/round_icon_button.dart';
 
 import '../abasare/presentation/dashboard_screen.dart';
 import '../abasare/presentation/drivers_screen.dart';
@@ -55,8 +59,26 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final role = ref.watch(authControllerProvider.select((s) => s.user?.role)) ?? AppRole.unsupported;
     final tabs = _tabsFor(role);
     final index = ref.watch(homeTabProvider).clamp(0, tabs.length - 1);
+    // Pages with the light sand header: the top bar takes the same color.
+    final page = tabs[index].page;
+    final onSand = page is TripsScreen || page is DriversScreen || page is ReportsScreen || page is AbasareDashboardScreen;
     return Scaffold(
-      body: IndexedStack(index: index, children: [for (final t in tabs) t.page]),
+      body: Column(
+        children: [
+          HomeTopBar(
+            color: onSand ? AppColors.sand : null,
+            onMenu: () => context.push('/settings'),
+            onSearch: () => context.push('/search'),
+          ),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: IndexedStack(index: index, children: [for (final t in tabs) t.page]),
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (i) => ref.read(homeTabProvider.notifier).go(i),

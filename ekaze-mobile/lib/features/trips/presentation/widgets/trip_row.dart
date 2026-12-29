@@ -137,7 +137,7 @@ class TripAvatar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: active ? AppColors.amber : AppColors.green,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: AppColors.surface, width: 2),
               ),
               child: Icon(active ? Icons.schedule : Icons.check, size: 11, color: Colors.white),
             ),
