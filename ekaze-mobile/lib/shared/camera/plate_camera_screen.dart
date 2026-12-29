@@ -1,0 +1,274 @@
+import 'dart:io';
+
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+
+import '../../core/services/plate_scanner.dart';
+import '../../core/theme/app_colors.dart';
+import '../widgets/info_card.dart';
+import '../widgets/primary_button.dart';
+
+/// Photo of a car plate plus the plate number read from it (null if it had to be typed).
+class PlateCapture {
+  const PlateCapture({required this.path, this.plate});
+
+  final String path;
+  final String? plate;
+}
+
+/// Camera with a plate frame. After the photo is taken the phone checks that the
+/// full plate number can be read; if not, the person retakes it (or types it).
+class PlateCameraScreen extends StatefulWidget {
+  const PlateCameraScreen({super.key, this.title = 'Take a photo of the plate'});
+
+  final String title;
+
+  static Future<PlateCapture?> open(BuildContext context, {String? title}) =>
+      Navigator.of(context).push<PlateCapture>(MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => PlateCameraScreen(title: title ?? 'Take a photo of the plate'),
+      ));
+
+  @override
+  State<PlateCameraScreen> createState() => _PlateCameraScreenState();
+}
+
+enum _Stage { camera, checking, found, notFound }
+
+class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindingObserver {
+  final _scanner = PlateScanner();
+  CameraController? _controller;
+  String? _error;
+  _Stage _stage = _Stage.camera;
+  String? _photo;
+  String? _plate;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startCamera();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.dispose();
+    _scanner.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized) return;
+    if (state == AppLifecycleState.inactive) {
+      c.dispose();
+      _controller = null;
+    } else if (state == AppLifecycleState.resumed) {
+      _startCamera();
+    }
+  }
+
+  Future<void> _startCamera() async {
+    try {
+      final cams = await availableCameras();
+      if (cams.isEmpty) throw CameraException('none', 'No camera found on this phone.');
+      final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
+      final c = CameraController(back, ResolutionPreset.high, enableAudio: false);
+      await c.initialize();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _controller = c;
+        _error = null;
+      });
+    } on CameraException catch (e) {
+      setState(() => _error = e.code.contains('Denied')
+          ? 'Allow Ekaze to use the camera in your phone settings, then try again.'
+          : (e.description ?? 'The camera could not start.'));
+    }
+  }
+
+  Future<void> _capture() async {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized || c.value.isTakingPicture) return;
+    try {
+      final shot = await c.takePicture();
+      setState(() {
+        _photo = shot.path;
+        _stage = _Stage.checking;
+      });
+      final plate = await _scanner.readPlate(shot.path);
+      if (!mounted) return;
+      setState(() {
+        _plate = plate;
+        _stage = plate == null ? _Stage.notFound : _Stage.found;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _stage = _Stage.notFound);
+    }
+  }
+
+  void _retake() => setState(() {
+        _photo = null;
+        _plate = null;
+        _stage = _Stage.camera;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white)),
+      ),
+      body: _error != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
+              ),
+            )
+          : _stage == _Stage.camera
+              ? _cameraView()
+              : _resultView(),
+    );
+  }
+
+  Widget _cameraView() {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized) return const Center(child: CircularProgressIndicator(color: Colors.white));
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: c.value.previewSize?.height ?? 1,
+              height: c.value.previewSize?.width ?? 1,
+              child: CameraPreview(c),
+            ),
+          ),
+        ),
+        const CustomPaint(painter: _PlateFramePainter()),
+        const Positioned(
+          left: 24,
+          right: 24,
+          top: 24,
+          child: Text(
+            'Put the whole plate inside the frame',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 36,
+          child: Center(
+            child: GestureDetector(
+              onTap: _capture,
+              child: Container(
+                width: 78,
+                height: 78,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 5)),
+                padding: const EdgeInsets.all(5),
+                child: const DecoratedBox(decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _resultView() {
+    final checking = _stage == _Stage.checking;
+    final found = _stage == _Stage.found;
+    return Column(
+      children: [
+        Expanded(child: _photo == null ? const SizedBox() : Image.file(File(_photo!), fit: BoxFit.contain, cacheWidth: 1200)),
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (checking) ...[
+                  const Row(children: [
+                    SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                    SizedBox(width: 14),
+                    Text('Checking the plate…', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  ]),
+                  const SizedBox(height: 12),
+                ] else if (found) ...[
+                  const Text('Plate found', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 12),
+                  PlateText(_plate!, large: true),
+                  const SizedBox(height: 20),
+                  PrimaryButton(label: 'Use this photo', onPressed: () => Navigator.of(context).pop(PlateCapture(path: _photo!, plate: _plate))),
+                  const SizedBox(height: 8),
+                  Center(child: TextButton(onPressed: _retake, child: const Text('Retake'))),
+                ] else ...[
+                  const Text('Full plate not visible', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  const Text('Move closer and keep the whole plate inside the frame, with good light.',
+                      style: TextStyle(fontSize: 15, color: AppColors.textMuted)),
+                  const SizedBox(height: 20),
+                  PrimaryButton(label: 'Retake photo', onPressed: _retake),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(PlateCapture(path: _photo!)),
+                      child: const Text('Plate is dirty or damaged? Keep photo and type it'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Darkens everything except a plate-shaped window in the middle.
+class _PlateFramePainter extends CustomPainter {
+  const _PlateFramePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width * 0.86;
+    final h = w / 3.0;
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.45), width: w, height: h),
+      const Radius.circular(14),
+    );
+    final outside = Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), Path()..addRRect(rect));
+    canvas.drawPath(outside, Paint()..color = const Color(0x99000000));
+    canvas.drawRRect(
+      rect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

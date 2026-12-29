@@ -19,6 +19,8 @@ const ChatMessage = require('./ChatMessage');
 const Setting = require('./Setting');
 const HelpFeedback = require('./HelpFeedback');
 const DriverStatusLog = require('./DriverStatusLog');
+const AbasareTrip = require('./AbasareTrip');
+const StreetReport = require('./StreetReport');
 
 // ==================== ASSOCIATIONS ====================
 
@@ -114,6 +116,13 @@ DriverStatusLog.belongsTo(User, { foreignKey: 'by_user_id', as: 'actor', constra
 DriverStatusLog.belongsTo(Company, { foreignKey: 'from_company_id', as: 'fromCompany', constraints: false });
 DriverStatusLog.belongsTo(Company, { foreignKey: 'to_company_id', as: 'toCompany', constraints: false });
 
+// Abasare trips (mobile) and police street reports
+Worker.hasMany(AbasareTrip, { foreignKey: 'worker_id', as: 'trips' });
+AbasareTrip.belongsTo(Worker, { foreignKey: 'worker_id', as: 'worker' });
+AbasareTrip.belongsTo(Company, { foreignKey: 'company_id', as: 'company', constraints: false });
+StreetReport.belongsTo(User, { foreignKey: 'by_user_id', as: 'reporter', constraints: false });
+StreetReport.belongsTo(Worker, { foreignKey: 'worker_id', as: 'worker', constraints: false });
+
 module.exports = {
   sequelize,
   User,
@@ -134,5 +143,7 @@ module.exports = {
   ChatMessage,
   Setting,
   HelpFeedback,
-  DriverStatusLog
+  DriverStatusLog,
+  AbasareTrip,
+  StreetReport
 };

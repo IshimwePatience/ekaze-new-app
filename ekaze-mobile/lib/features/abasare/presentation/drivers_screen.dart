@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/filters.dart';
+import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/paged_list.dart';
+import '../../../shared/widgets/state_views.dart';
+import '../application/abasare_providers.dart';
+import '../data/abasare_repository.dart';
+import '../data/models/abasare_driver.dart';
+import 'widgets/driver_tile.dart';
+
+/// Abasare drivers with All / Allowed / Blocked tabs and search.
+class DriversScreen extends ConsumerStatefulWidget {
+  const DriversScreen({super.key});
+
+  @override
+  ConsumerState<DriversScreen> createState() => _DriversScreenState();
+}
+
+class _DriversScreenState extends ConsumerState<DriversScreen> {
+  String _status = '';
+  String _search = '';
+  Map<String, int> _counts = const {};
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = ref.watch(abasareScopeProvider);
+    final version = ref.watch(driversVersionProvider);
+    final repo = ref.watch(abasareRepositoryProvider);
+    String label(String name, String key) => _counts.containsKey(key) ? '$name ${_counts[key]}' : name;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PageHeader(title: scope == AbasareScope.police ? 'Abasare' : 'My Abasare'),
+            SearchBox(hint: 'Name, phone, ID or licence', onChanged: (v) => setState(() => _search = v)),
+            const SizedBox(height: 12),
+            FilterPills<String>(
+              options: {'': label('All', 'all'), 'allowed': label('Allowed', 'allowed'), 'blocked': label('Blocked', 'blocked')},
+              value: _status,
+              onChanged: (v) => setState(() => _status = v),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: PagedList<AbasareDriver>(
+                key: ValueKey('$scope|$_status|$_search|$version'),
+                fetch: (page) => repo.drivers(scope, status: _status, search: _search, page: page),
+                onLoaded: (p) {
+                  if (p.page == 1 && mounted) setState(() => _counts = p.counts);
+                },
+                itemBuilder: (context, d) => DriverTile(driver: d, onTap: () => context.push('/drivers/${d.id}')),
+                empty: const EmptyView(title: 'No Abasare found', icon: Icons.person_search_outlined),
+              ),
+            ),
+          ],
+        ),
+      ),
+      backgroundColor: AppColors.surface,
+    );
+  }
+}

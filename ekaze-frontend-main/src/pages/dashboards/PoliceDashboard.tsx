@@ -9,6 +9,8 @@ import PoliceProfilePage from "@/components/police/PoliceProfile";
 import AbasareDashboard from "@/components/abasare/AbasareDashboard";
 import AbasareDriversTable from "@/components/abasare/AbasareDriversTable";
 import PoliceOfficersManagement from "@/components/abasare/PoliceOfficersManagement";
+import AbasareTripsTable from "@/components/abasare/AbasareTripsTable";
+import StreetReportsTable from "@/components/abasare/StreetReportsTable";
 
 const PoliceDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -75,6 +77,10 @@ const PoliceDashboard = () => {
         return <AbasareDriversTable />;
       case "officers":
         return <PoliceOfficersManagement />;
+      case "abasare-trips":
+        return <AbasareTripsTable />;
+      case "street-reports":
+        return <StreetReportsTable />;
       default:
         return <PoliceStats />;
     }

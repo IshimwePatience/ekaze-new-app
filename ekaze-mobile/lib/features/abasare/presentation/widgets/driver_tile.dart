@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/config/app_config.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/info_card.dart';
+import '../../../../shared/widgets/status_badge.dart';
+import '../../data/models/abasare_driver.dart';
+
+class DriverAvatar extends StatelessWidget {
+  const DriverAvatar({super.key, required this.name, this.photo, this.radius = 24});
+
+  final String name;
+  final String? photo;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = AppConfig.mediaUrl(photo);
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.primarySoft,
+      backgroundImage: url == null ? null : NetworkImage(url),
+      child: url != null
+          ? null
+          : Text(name.isEmpty ? '?' : name[0].toUpperCase(),
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: radius * 0.8)),
+    );
+  }
+}
+
+class DriverTile extends StatelessWidget {
+  const DriverTile({super.key, required this.driver, this.onTap});
+
+  final AbasareDriver driver;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InfoCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          DriverAvatar(name: driver.name, photo: driver.photo),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(driver.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 3),
+                Text(
+                  [driver.bar?.name, driver.phone].whereType<String>().join(' · '),
+                  style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          StatusBadge(blocked: driver.blocked),
+        ],
+      ),
+    );
+  }
+}

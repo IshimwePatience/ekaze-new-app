@@ -128,3 +128,56 @@ export const abasareApi = {
 
 export const apiErrorMessage = (err: any, fallback: string) =>
   err?.response?.data?.message || err?.message || fallback;
+
+// ── Trips (driver mobile app) and police street reports ─────────────────────
+export interface AbasareTrip {
+  id: number;
+  status: "active" | "finished";
+  plate_number: string;
+  plate_photo: string | null;
+  client_phone: string;
+  client_otp?: string;
+  started_at: string;
+  finished_at: string | null;
+  duration_minutes: number | null;
+  driver: { id: number; name: string; phone: string | null; driving_licence_number: string | null } | null;
+  company: { id: number; name: string } | null;
+}
+
+export interface StreetReport {
+  id: number;
+  plate_number: string | null;
+  photo: string | null;
+  note: string | null;
+  location: string | null;
+  coordinates: { lat: number; lng: number } | null;
+  reported_by: { id: number; name: string } | null;
+  driver: { id: number; name: string; phone: string | null; company: { id: number; name: string } | null; work_status: WorkStatus } | null;
+  created_at: string;
+}
+
+type Paged<K extends string, T> = { [key in K]: T[] } & {
+  pagination: { current_page: number; per_page: number; total: number; last_page: number };
+};
+
+export interface ListParams {
+  search?: string;
+  period?: string;
+  status?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export const tripsApi = {
+  list: async (params: ListParams) => (await api.get("/abasare/trips", { params })).data.data as Paged<"trips", AbasareTrip>,
+  streetReports: async (params: ListParams) =>
+    (await api.get("/abasare/street-reports", { params })).data.data as Paged<"reports", StreetReport>,
+};
+
+// Photos are served by the backend under /uploads (same host as the API)
+export const mediaUrl = (path?: string | null) => {
+  if (!path) return null;
+  if (/^https?:\/\//.test(path)) return path;
+  const origin = String(api.defaults.baseURL || "").replace(/\/api\/v\d+\/?$/, "");
+  return `${origin}${path}`;
+};

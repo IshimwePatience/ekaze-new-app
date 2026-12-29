@@ -196,6 +196,8 @@ export const DashboardSidebar = ({
             items: [
               { id: "abasare-dashboard", label: "Abasare Dashboard", icon: ConsoleBarChartIcon },
               { id: "abasare", label: "Abasare Drivers", icon: ConsoleUserCheckIcon },
+              { id: "abasare-trips", label: "Abasare Trips", icon: ConsoleClockIcon },
+              { id: "street-reports", label: "Street Reports", icon: ConsoleAlertIcon },
               ...(isStationAdmin ? [{ id: "officers", label: "Police Officers", icon: ConsoleShieldUserIcon }] : []),
             ],
           },
@@ -261,6 +263,8 @@ export const DashboardSidebar = ({
             category: "DETECT & MONITOR",
             items: [
               { id: "incidents", label: "Incident Reports", icon: ConsoleAlertIcon },
+              { id: "abasare-trips", label: "Abasare Trips", icon: ConsoleClockIcon },
+              { id: "street-reports", label: "Street Reports", icon: ConsoleLayersIcon },
               { id: "help-center", label: "Help & Feedback Center", icon: HelpCircle },
             ],
           },

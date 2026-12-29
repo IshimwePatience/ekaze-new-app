@@ -42,6 +42,7 @@ router.put('/workers/:id', upload.any(), companyController.updateCompanyWorker);
 router.post('/workers/:id', upload.any(), companyController.updateCompanyWorker);
 // Bar (VIP Cars company): block / unblock / transfer own Abasare
 router.get('/abasare/stats', abasare.requireBar, abasare.barStats);
+router.get('/abasare/drivers', abasare.requireBar, abasare.barDrivers);
 router.get('/abasare/transfer-targets', abasare.requireBar, abasare.barTransferTargets);
 router.get('/workers/:id/work-status', abasare.requireBar, abasare.barDriverHistory);
 router.post('/workers/:id/block', abasare.requireBar, abasare.barBlock);

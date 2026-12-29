@@ -8,6 +8,7 @@ const companyRoutes = require('./companyRoutes');
 const incidentRoutes = require('./incidentRoutes');
 const paymentRoutes = require('./paymentRoutes');
 const policeRoutes = require('./policeRoutes');
+const abasareRoutes = require('./abasareRoutes');
 const supervisorRoutes = require('./supervisorRoutes');
 const notificationRoutes = require('./notificationRoutes');
 const userRoutes = require('./userRoutes');
@@ -162,6 +163,7 @@ router.use('/payment', paymentRoutes);
 router.use('/payments', paymentRoutes);
 
 router.use('/police', policeRoutes);
+router.use('/abasare', abasareRoutes);
 
 router.use('/supervisor', supervisorRoutes);
 router.use('/supervisors', supervisorRoutes);

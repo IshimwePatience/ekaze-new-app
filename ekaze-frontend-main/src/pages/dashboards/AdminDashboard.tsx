@@ -6,6 +6,8 @@ import SystemSettings from "@/components/admin/SettingsManagement";
 import CompanyVerification from "@/components/admin/CompanyManagement";
 import WorkerManagement from "@/components/admin/WorkerManagement";
 import IncidentManagement from "@/components/admin/IncidentManagement";
+import AbasareTripsTable from "@/components/abasare/AbasareTripsTable";
+import StreetReportsTable from "@/components/abasare/StreetReportsTable";
 import PaymentManagement from "@/components/admin/TransactionManagement";
 import UserRoleControls from "@/components/admin/UserManagement";
 import PlatformAnalytics from "@/components/admin/PlatformAnalytics";
@@ -65,6 +67,10 @@ const AdminDashboard = () => {
         return <CompanyVerification />;
       case "incidents":
         return <IncidentManagement />;
+      case "abasare-trips":
+        return <AbasareTripsTable />;
+      case "street-reports":
+        return <StreetReportsTable />;
       case "payments":
         return <PaymentManagement />;
       case "agents":

@@ -124,6 +124,39 @@ const startServer = async () => {
         );
         CREATE INDEX IF NOT EXISTS "driver_status_logs_worker_idx" ON "driver_status_logs" ("worker_id");
         CREATE INDEX IF NOT EXISTS "driver_status_logs_created_idx" ON "driver_status_logs" ("created_at");
+        CREATE TABLE IF NOT EXISTS "abasare_trips" (
+          "id" bigserial PRIMARY KEY,
+          "worker_id" bigint NOT NULL REFERENCES "workers"("id") ON DELETE CASCADE,
+          "company_id" bigint REFERENCES "companies"("id") ON DELETE SET NULL,
+          "plate_number" varchar(20) NOT NULL,
+          "plate_photo" varchar(500),
+          "client_phone" varchar(20) NOT NULL,
+          "client_otp" varchar(10) NOT NULL,
+          "status" varchar(20) NOT NULL DEFAULT 'active',
+          "started_at" timestamptz NOT NULL DEFAULT NOW(),
+          "finished_at" timestamptz,
+          "start_lat" numeric(10,7), "start_lng" numeric(10,7),
+          "end_lat" numeric(10,7), "end_lng" numeric(10,7),
+          "created_at" timestamptz NOT NULL DEFAULT NOW(),
+          "updated_at" timestamptz NOT NULL DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS "abasare_trips_worker_idx" ON "abasare_trips" ("worker_id");
+        CREATE INDEX IF NOT EXISTS "abasare_trips_started_idx" ON "abasare_trips" ("started_at");
+        CREATE INDEX IF NOT EXISTS "abasare_trips_plate_idx" ON "abasare_trips" ("plate_number");
+        CREATE UNIQUE INDEX IF NOT EXISTS "abasare_trips_one_active_idx" ON "abasare_trips" ("worker_id") WHERE "status" = 'active';
+        CREATE TABLE IF NOT EXISTS "street_reports" (
+          "id" bigserial PRIMARY KEY,
+          "by_user_id" bigint REFERENCES "users"("id") ON DELETE SET NULL,
+          "plate_number" varchar(20),
+          "photo" varchar(500),
+          "note" text,
+          "location" varchar(255),
+          "lat" numeric(10,7), "lng" numeric(10,7),
+          "worker_id" bigint REFERENCES "workers"("id") ON DELETE SET NULL,
+          "created_at" timestamptz NOT NULL DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS "street_reports_created_idx" ON "street_reports" ("created_at");
+        CREATE INDEX IF NOT EXISTS "street_reports_plate_idx" ON "street_reports" ("plate_number");
       `);
       console.log('✓ Abasare work status columns verified.');
     } catch (abasareErr) {

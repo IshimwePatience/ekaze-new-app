@@ -2,6 +2,7 @@
 const { Op } = require('sequelize');
 const { User, Police, Company } = require('../models');
 const svc = require('../services/abasareService');
+const { tripCounts } = require('../services/tripService');
 const { purgeUser } = require('../services/userPurgeService');
 const { VIP_CARS } = require('../utils/fleetCategory');
 
@@ -80,12 +81,23 @@ const vipCompanies = handle(async (req, res) => {
 });
 
 const stats = handle(async (req, res) => {
-  res.json({ success: true, data: await svc.getStats(req.query.period) });
+  const [data, tripData] = await Promise.all([svc.getStats(req.query.period), tripCounts(req.query.period)]);
+  res.json({ success: true, data: { ...data, trips: tripData } });
 });
 
 // ── Bar (VIP company): own drivers ────────────────────────────────────────
 const barStats = handle(async (req, res) => {
   res.json({ success: true, data: await svc.getStats(req.query.period, { companyId: req.barCompany.id }) });
+});
+
+const barDrivers = handle(async (req, res) => {
+  const data = await svc.listDrivers({
+    search: req.query.search,
+    status: req.query.status,
+    page: req.query.page,
+    perPage: req.query.per_page
+  }, { companyId: req.barCompany.id });
+  res.json({ success: true, data });
 });
 
 const barBlock = handle(async (req, res) => {
@@ -237,6 +249,7 @@ module.exports = {
   vipCompanies,
   stats,
   barStats,
+  barDrivers,
   barBlock,
   barUnblock,
   barTransfer,
