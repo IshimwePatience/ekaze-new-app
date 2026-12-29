@@ -33,14 +33,16 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
 
   int _version = 0;
 
-  Future<void> _finish(Trip trip) async {
+  /// True when finished; the row then shows the celebration.
+  Future<bool> _finish(Trip trip) async {
     try {
       final pos = await LocationService.current().timeout(const Duration(seconds: 3), onTimeout: () => null);
       await ref.read(tripsRepositoryProvider).finish(trip.id, lat: pos?.latitude, lng: pos?.longitude);
       ref.invalidate(driverHomeProvider);
-      if (mounted) AppSnack.show(context, 'Trip finished.');
+      return true;
     } catch (e) {
       if (mounted) AppSnack.show(context, errorMessage(e), error: true);
+      return false;
     } finally {
       if (mounted) {
         setState(() => _version++);

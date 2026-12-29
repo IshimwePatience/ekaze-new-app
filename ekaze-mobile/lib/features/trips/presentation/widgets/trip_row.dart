@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/celebration.dart';
 import '../../../../shared/widgets/network_photo.dart';
 import '../../../../shared/widgets/option_sheet.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -18,8 +19,8 @@ class TripRow extends StatelessWidget {
   /// Grey rounded-group look (trips list).
   final bool boxed;
 
-  /// Set for the driver's own trip in progress.
-  final Future<void> Function()? onFinish;
+  /// Set for the driver's own trip in progress. Returns true when the trip was finished.
+  final Future<bool> Function()? onFinish;
 
   String get _line {
     final when = trip.active
@@ -40,13 +41,16 @@ class TripRow extends StatelessWidget {
     );
   }
 
-  Future<void> _showDetails(BuildContext context) {
+  Future<void> _showDetails(BuildContext context) async {
     FocusScope.of(context).unfocus(); // close the keyboard (e.g. from search) first
-    return showContentSheet<void>(
-        context,
-        title: trip.active ? 'Trip in progress' : 'Trip',
-        child: _TripDetails(trip: trip, showDriver: showDriver, onFinish: onFinish),
-      );
+    // The list reloads after a finish (this row goes away), so celebrate on the navigator.
+    final nav = Navigator.of(context);
+    final finished = await showContentSheet<bool>(
+      context,
+      title: trip.active ? 'Trip in progress' : 'Trip',
+      child: _TripDetails(trip: trip, showDriver: showDriver, onFinish: onFinish),
+    );
+    if (finished == true && nav.mounted) await showCelebration(nav.context);
   }
 }
 
@@ -55,7 +59,7 @@ class _TripDetails extends StatefulWidget {
 
   final Trip trip;
   final bool showDriver;
-  final Future<void> Function()? onFinish;
+  final Future<bool> Function()? onFinish;
 
   @override
   State<_TripDetails> createState() => _TripDetailsState();
@@ -95,8 +99,13 @@ class _TripDetailsState extends State<_TripDetails> {
               loading: _finishing,
               onPressed: () async {
                 setState(() => _finishing = true);
-                await widget.onFinish!();
-                if (context.mounted) Navigator.of(context).pop();
+                final ok = await widget.onFinish!();
+                if (!context.mounted) return;
+                if (ok) {
+                  Navigator.of(context).pop(true); // close the details, then celebrate
+                } else {
+                  setState(() => _finishing = false);
+                }
               },
             ),
           ],
