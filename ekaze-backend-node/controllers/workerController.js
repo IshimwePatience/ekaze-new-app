@@ -2034,9 +2034,39 @@ const deleteWorker = async (req, res, next) => {
     if (!worker) {
       return res.status(404).json({ success: false, message: 'Worker not found' });
     }
+    const role = String(req.user?.role || '').toLowerCase();
 
-    await worker.destroy();
-    return res.status(200).json({ success: true, message: 'Worker deleted successfully' });
+    // Admin: delete the whole account (user + driver profile + related data) in one
+    // transaction. Deleting only the driver profile used to leave the account behind,
+    // still holding the phone / National ID / email, so the person could not be
+    // registered again and was silently re-used instead.
+    if (role === 'admin') {
+      const { purgeUser } = require('../services/userPurgeService');
+      try {
+        const result = await purgeUser(worker.user_id);
+        return res.status(200).json({ success: true, message: 'Driver and their account were deleted', data: result });
+      } catch (purgeErr) {
+        return res.status(409).json({
+          success: false,
+          message: `Driver could not be deleted, nothing was changed: ${purgeErr.message}`
+        });
+      }
+    }
+
+    // Company: only remove the driver from its own roster; the driver's account,
+    // ratings and history stay (other companies may rely on them).
+    if (role === 'company') {
+      const { Company } = require('../models');
+      const company = await Company.findOne({ where: { user_id: req.user.id } });
+      if (!company || Number(worker.company_id) !== Number(company.id)) {
+        return res.status(403).json({ success: false, message: 'This driver is not in your company.' });
+      }
+      worker.company_id = null;
+      await worker.save();
+      return res.status(200).json({ success: true, message: 'Driver removed from your company. Their Ekaze account is kept.' });
+    }
+
+    return res.status(403).json({ success: false, message: 'You are not allowed to delete drivers.' });
   } catch (error) {
     next(error);
   }

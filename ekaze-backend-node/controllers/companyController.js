@@ -1,6 +1,7 @@
 const { Company, Worker, User, Employer, HiringRequest, Employment, Transaction, Incident } = require('../models');
 const { Op } = require('sequelize');
 const { nationalIdError } = require('../utils/nationalId');
+const { purgeSoftDeletedMatches } = require('../services/userPurgeService');
 const { HEAVY_TRUCK, VIP_CARS, FLEET_CATEGORY_LABELS, categoryOfCompany, normalizeLicenceNumber, validateVipLicence } = require('../utils/fleetCategory');
 const QRCode = require('qrcode');
 const paymentService = require('../services/paymentService');
@@ -1409,10 +1410,13 @@ const getCompanyFullDetails = async (req, res, next) => {
       const payer = payerMap.get(Number(plain.user_id));
 
       const payerRole = payer?.role || meta.paid_by_role || (Number(plain.user_id) === Number(company.user_id) ? 'company' : '');
+      // Only label the payment with this company's name when this company actually paid it;
+      // a card fee paid earlier by another company (before the driver moved) keeps its real payer.
+      const paidByThisCompany = Number(plain.user_id) === Number(company.user_id);
       const paidByName =
-        payerRole === 'company'
+        paidByThisCompany
           ? (company.company_name || payer?.name || meta.paid_by_name || 'Company')
-          : (payer?.name || meta.paid_by_name || (payerRole === 'admin' ? 'System Admin' : 'User'));
+          : (payer?.name || meta.paid_by_name || (payerRole === 'admin' ? 'System Admin' : payerRole === 'company' ? 'Another company' : 'User'));
 
       const metaIds = Array.isArray(meta.worker_ids)
         ? meta.worker_ids
@@ -3323,6 +3327,12 @@ const createCompanyWorker = async (req, res, next) => {
     const tempPassword = getVal('password') || ('Ekaze@' + Math.floor(100000 + Math.random() * 900000));
     const finalPassword = tempPassword;
 
+    // Free the phone / email / ID held by previously deleted (hidden) accounts
+    await purgeSoftDeletedMatches({
+      phone: resolvedPhone, email: resolvedEmail,
+      national_id: resolvedNationalId, passport_number: resolvedPassportNumber
+    });
+
     let existingUser = null;
     if (resolvedNationalId) {
       existingUser = await User.findOne({ where: { national_id: resolvedNationalId } });
@@ -3332,6 +3342,67 @@ const createCompanyWorker = async (req, res, next) => {
     }
     if (!existingUser && resolvedEmail) {
       existingUser = await User.findOne({ where: { email: resolvedEmail } });
+    }
+
+    // Never take over an existing account. Previously a matching National ID / phone / email
+    // silently re-used that person's account (moving them to this company, resetting their
+    // password and keeping their old email). Existing drivers must be edited instead.
+    if (existingUser) {
+      const matchedBy =
+        resolvedNationalId && existingUser.national_id === resolvedNationalId ? 'National ID'
+          : resolvedPhone && existingUser.phone === resolvedPhone ? 'phone number'
+            : 'email address';
+      const existingWorker = await Worker.findOne({
+        where: { user_id: existingUser.id },
+        include: [{ model: Company, as: 'company', attributes: ['id', 'company_name'] }]
+      }).catch(() => null);
+      // A driver with no company (e.g. removed from a roster earlier) can be added back.
+      // Only the company link (and licence, if given) changes: their login, password and
+      // email stay exactly as they are.
+      const isFreeDriver = existingWorker && !existingWorker.company_id
+        && String(existingUser.role || '').toLowerCase() === 'worker';
+      if (isFreeDriver && company) {
+        const cat = categoryOfCompany(company);
+        const licence = normalizeLicenceNumber(getVal('driving_licence_number', 'permit_number'))
+          || existingWorker.driving_licence_number;
+        const ext = parseExtendedProfile(existingWorker.extended_profile);
+        if (cat === VIP_CARS) {
+          const licenceError = await validateVipLicence({
+            Worker,
+            licenceNumber: licence,
+            licenceType: getVal('driving_licence_type', 'licence_category') || ext.driving_licence_type,
+            licenceExpiry: getVal('driving_licence_expiry', 'permit_expiry_date') || ext.driving_licence_expiry,
+            excludeWorkerId: existingWorker.id
+          });
+          if (licenceError) return res.status(400).json({ success: false, message: licenceError });
+        }
+        existingWorker.company_id = company.id;
+        existingWorker.driver_category = cat;
+        existingWorker.driving_licence_number = licence || null;
+        existingWorker.extended_profile = {
+          ...ext,
+          ...(getVal('driving_licence_type') && { driving_licence_type: getVal('driving_licence_type') }),
+          ...(licence && { driving_licence_number: licence }),
+          ...(getVal('driving_licence_expiry') && { driving_licence_expiry: getVal('driving_licence_expiry') })
+        };
+        existingWorker.changed('extended_profile', true);
+        await existingWorker.save();
+        return res.status(200).json({
+          success: true,
+          message: `${existingUser.name} already had an Ekaze account and was added to ${company.company_name}. Their login details were not changed.`,
+          data: existingWorker
+        });
+      }
+
+      const owner = existingWorker?.company?.company_name
+        ? ` (${existingWorker.company.company_name})`
+        : existingWorker ? ' (no company)' : ` (${existingUser.role} account)`;
+      return res.status(409).json({
+        success: false,
+        message: `This ${matchedBy} is already registered to ${existingUser.name}${owner}. Search for that driver and edit them instead of registering them again.`,
+        existing_user_id: existingUser.id,
+        existing_worker_id: existingWorker ? existingWorker.id : null
+      });
     }
 
     // Fleet category comes from the company: Heavy Truck (default) or VIP Cars (Abasare)

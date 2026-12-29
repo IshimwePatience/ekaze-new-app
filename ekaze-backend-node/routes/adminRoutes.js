@@ -38,19 +38,30 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
+// ==================== ACCESS CONTROL ====================
+// Every /admin route requires a logged-in user. Before this, none of them did, so
+// anyone could list, create or delete users without logging in.
+router.use(protect);
+
+// Destructive / sensitive actions are for system admins only.
+const requireAdmin = (req, res, next) => {
+  if (String(req.user?.role || '').toLowerCase() === 'admin') return next();
+  return res.status(403).json({ success: false, message: 'Only a system admin can do this.' });
+};
+
 router.get('/dashboard', getAdminDashboard);
 
 // ==================== ADMIN SETTINGS ROUTES ====================
 router.get('/settings/payment', protectOptional, settingsController.getPaymentSettings);
-router.put('/settings/payment', protectOptional, settingsController.updatePaymentSettings);
+router.put('/settings/payment', requireAdmin, protectOptional, settingsController.updatePaymentSettings);
 
-router.get('/settings/api', protectOptional, settingsController.getApiSettings);
-router.put('/settings/api/:provider', protectOptional, settingsController.updateApiSettings);
+router.get('/settings/api', requireAdmin, protectOptional, settingsController.getApiSettings);
+router.put('/settings/api/:provider', requireAdmin, protectOptional, settingsController.updateApiSettings);
 
 router.get('/settings', protectOptional, settingsController.getAllSettings);
 router.get('/settings/:key', protectOptional, settingsController.getSettingsByKey);
-router.put('/settings/:key', protectOptional, settingsController.updateSetting);
-router.post('/settings/:key/toggle', protectOptional, settingsController.toggleSetting);
+router.put('/settings/:key', requireAdmin, protectOptional, settingsController.updateSetting);
+router.post('/settings/:key/toggle', requireAdmin, protectOptional, settingsController.toggleSetting);
 
 // ==================== ADMIN PROFILE ROUTES ====================
 router.get('/profile', protectOptional, settingsController.getAdminProfile);
@@ -64,14 +75,14 @@ router.get('/users/statistics', userController.getStatistics);
 router.get('/users/by-role/:role', userController.getUsersByRole);
 router.get('/users/by-status/:status', userController.getUsersByStatus);
 router.get('/users', userController.getUsers);
-router.post('/users', userController.createUser);
+router.post('/users', requireAdmin, userController.createUser);
 router.get('/users/:id/activity-logs', userController.getUserActivityLogs);
 router.get('/users/:id', userController.getUserById);
-router.put('/users/:id', userController.updateUser);
-router.post('/users/:id/activate', userController.activateUser);
-router.post('/users/:id/suspend', userController.suspendUser);
-router.post('/users/:id/verify', userController.verifyUser);
-router.delete('/users/:id', userController.deleteUser);
+router.put('/users/:id', requireAdmin, userController.updateUser);
+router.post('/users/:id/activate', requireAdmin, userController.activateUser);
+router.post('/users/:id/suspend', requireAdmin, userController.suspendUser);
+router.post('/users/:id/verify', requireAdmin, userController.verifyUser);
+router.delete('/users/:id', requireAdmin, userController.deleteUser);
 
 // Admin Employer Details Routes
 router.get('/employers/:id/details', employerController.getEmployerFullDetails);
@@ -87,8 +98,8 @@ router.post('/workers/:id/reactivate', workerController.reactivateWorker);
 // Admin Company Management Routes
 router.get('/companies', companyController.getCompanies);
 router.get('/companies/:id/details', companyController.getCompanyFullDetails);
-router.put('/companies/:id', companyController.updateCompany);
-router.delete('/companies/:id', companyController.deleteCompany);
+router.put('/companies/:id', requireAdmin, companyController.updateCompany);
+router.delete('/companies/:id', requireAdmin, companyController.deleteCompany);
 
 // Admin Incident Management Routes
 router.get('/incidents/statistics', protectOptional, incidentController.getIncidentStatistics);
@@ -102,7 +113,7 @@ router.get('/transactions/export/data', protectOptional, exportAdminTransactions
 router.get('/transactions/by-status/:status', protectOptional, getAdminTransactions);
 router.get('/transactions', protectOptional, getAdminTransactions);
 router.get('/transactions/:id', protectOptional, getAdminTransactionById);
-router.post('/transactions/:id/review', protectOptional, markAdminTransactionForReview);
-router.post('/transactions/:id/refund', protectOptional, refundAdminTransaction);
+router.post('/transactions/:id/review', requireAdmin, protectOptional, markAdminTransactionForReview);
+router.post('/transactions/:id/refund', requireAdmin, protectOptional, refundAdminTransaction);
 
 module.exports = router;

@@ -5,6 +5,7 @@ const { sendEmail } = require('../services/emailService');
 const { sendSMS } = require('../services/smsService');
 const { HEAVY_TRUCK, normalizeFleetCategory } = require('../utils/fleetCategory');
 const { nationalIdError } = require('../utils/nationalId');
+const { purgeUser, purgeSoftDeletedMatches } = require('../services/userPurgeService');
 
 const getUsers = async (req, res, next) => {
   try {
@@ -338,6 +339,9 @@ const createUser = async (req, res, next) => {
     const cleanNationalId = (!isIdExempt && national_id && String(national_id).trim()) ? String(national_id).trim() : null;
     const createNidErr = nationalIdError(cleanNationalId);
     if (createNidErr) return res.status(400).json({ success: false, message: createNidErr });
+
+    // Free the phone / email / ID held by previously deleted (hidden) accounts
+    await purgeSoftDeletedMatches({ phone, email, national_id: cleanNationalId });
 
     if (phone && String(phone).trim()) {
       const existingPhone = await User.findOne({ where: { phone: String(phone).trim() } });
@@ -683,37 +687,26 @@ const updateUser = async (req, res, next) => {
 
 const deleteUser = async (req, res, next) => {
   try {
-    const uid = req.params.id;
+    const uid = parseInt(req.params.id, 10);
+    if (!uid || Number.isNaN(uid)) return res.status(400).json({ success: false, message: 'Invalid user ID' });
+
     const user = await User.findByPk(uid, { paranoid: false });
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
-
-    // Cascade clean all related tables
-    const sequelize = require('../config/database');
-    const workerRows = await sequelize.query(`SELECT id FROM "workers" WHERE "user_id" = ${uid};`).catch(() => [[]]);
-    const workers = workerRows[0] || [];
-    for (const w of workers) {
-      const wid = w.id;
-      await sequelize.query(`DELETE FROM "employments" WHERE "worker_id" = ${wid};`).catch(() => {});
-      await sequelize.query(`DELETE FROM "hiring_requests" WHERE "worker_id" = ${wid};`).catch(() => {});
-      await sequelize.query(`DELETE FROM "incidents" WHERE "worker_id" = ${wid};`).catch(() => {});
-      await sequelize.query(`DELETE FROM "ratings" WHERE "worker_id" = ${wid};`).catch(() => {});
-      await sequelize.query(`DELETE FROM "workers" WHERE "id" = ${wid};`).catch(() => {});
+    if (req.user && Number(req.user.id) === uid) {
+      return res.status(400).json({ success: false, message: 'You cannot delete your own account.' });
     }
 
-    await sequelize.query(`DELETE FROM "sessions" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "audit_logs" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "notifications" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "transactions" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "chat_messages" WHERE "sender_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "chat_conversations" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "employers" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "companies" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "admins" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "supervisors" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "police" WHERE "user_id" = ${uid};`).catch(() => {});
-    await sequelize.query(`DELETE FROM "users" WHERE "id" = ${uid};`).catch(() => {});
-
-    return res.status(200).json({ success: true, message: 'User completely deleted from database' });
+    // One transaction: everything is deleted, or nothing is and the real error is returned.
+    try {
+      const result = await purgeUser(uid);
+      return res.status(200).json({ success: true, message: 'User completely deleted from database', data: result });
+    } catch (purgeErr) {
+      console.error('❌ deleteUser failed, nothing was deleted:', purgeErr.message);
+      return res.status(409).json({
+        success: false,
+        message: `User could not be deleted, nothing was changed: ${purgeErr.message}`
+      });
+    }
   } catch (error) {
     next(error);
   }
