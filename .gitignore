@@ -4,3 +4,7 @@ ekaze-frontend-main/src/assets/transparent_standing_car.png
 # Large database backup
 ekaze-backend-node/db_backup.json
 
+
+# Backups contain the whole database and secrets: never commit them
+backups/
+backup/rclone/rclone.conf

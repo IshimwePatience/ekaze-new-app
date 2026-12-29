@@ -100,8 +100,13 @@ const startServer = async () => {
       console.warn('⚠️ Fleet category migration notice:', fleetErr.message);
     }
 
-    // Auto-sync all models if schema changed
-    await sequelize.sync({ alter: true }).catch((err) => {
+    // Create any missing tables. Altering existing tables is OFF by default because
+    // `alter` can drop or rewrite columns (data loss). New columns are added with the
+    // ALTER TABLE ... ADD COLUMN IF NOT EXISTS statements above. Set DB_SYNC_ALTER=true
+    // only for a one-off, after taking a backup.
+    const syncAlter = process.env.DB_SYNC_ALTER === 'true';
+    if (syncAlter) console.warn('⚠️ DB_SYNC_ALTER=true: Sequelize will alter existing tables.');
+    await sequelize.sync({ alter: syncAlter }).catch((err) => {
       console.warn('⚠️ Sync alter warning (non-fatal):', err.message);
     });
 

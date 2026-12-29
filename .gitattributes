@@ -1,0 +1,2 @@
+backup/*.sh text eol=lf
+backup/pg_hba.conf text eol=lf

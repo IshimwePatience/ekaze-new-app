@@ -9,8 +9,12 @@ services:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-Patience123@}
       POSTGRES_DB: ${DB_NAME:-ekaze_db}
+    # Turns on change-log archiving + replication (see backup/primary-entrypoint.sh)
+    entrypoint: ["sh", "/backup-scripts/primary-entrypoint.sh"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./backup:/backup-scripts:ro
+      - ./backups/wal:/backups/wal
     networks:
       - ekaze-network
     healthcheck:
@@ -18,6 +22,59 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # Live standby copy: receives every database change within about a second.
+  postgres-replica:
+    image: postgres:16-alpine
+    container_name: ekaze-postgres-replica
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-Patience123@}
+      PRIMARY_HOST: postgres
+      PGDATA: /var/lib/postgresql/data
+    entrypoint: ["sh", "/backup-scripts/replica-entrypoint.sh"]
+    volumes:
+      - postgres_replica_data:/var/lib/postgresql/data
+      - ./backup:/backup-scripts:ro
+    networks:
+      - ekaze-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Scheduled backups: database dumps + uploads, daily full copy, cleanup, optional off-server copy.
+  db-backup:
+    image: postgres:16-alpine
+    container_name: ekaze-db-backup
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${DB_USER:-postgres}
+      PGPASSWORD: ${DB_PASSWORD:-Patience123@}
+      PGDATABASE: ${DB_NAME:-ekaze_db}
+      TZ: Africa/Kigali
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-6}
+      BASE_BACKUP_INTERVAL_HOURS: ${BASE_BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      # e.g. "b2:ekaze-backups" after creating backup/rclone/rclone.conf (see backup/README.md)
+      RCLONE_REMOTE: ${RCLONE_REMOTE:-}
+    entrypoint: ["sh", "/backup-scripts/backup.sh"]
+    volumes:
+      - ./backups:/backups
+      - backend_uploads:/uploads:ro
+      - ./backup:/backup-scripts:ro
+      - ./backup/rclone:/config/rclone:ro
+    networks:
+      - ekaze-network
 
   redis:
     image: redis:7-alpine
@@ -76,6 +133,7 @@ services:
 
 volumes:
   postgres_data:
+  postgres_replica_data:
   redis_data:
   backend_uploads:
 
