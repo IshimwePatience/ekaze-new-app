@@ -18,6 +18,7 @@ const ChatConversation = require('./ChatConversation');
 const ChatMessage = require('./ChatMessage');
 const Setting = require('./Setting');
 const HelpFeedback = require('./HelpFeedback');
+const DriverStatusLog = require('./DriverStatusLog');
 
 // ==================== ASSOCIATIONS ====================
 
@@ -106,6 +107,13 @@ Employment.belongsTo(Company, { foreignKey: 'company_id', as: 'company' });
 User.hasMany(HelpFeedback, { foreignKey: 'user_id', as: 'feedbacks' });
 HelpFeedback.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
+// Abasare work status history (block / unblock / transfer)
+Worker.hasMany(DriverStatusLog, { foreignKey: 'worker_id', as: 'statusLogs' });
+DriverStatusLog.belongsTo(Worker, { foreignKey: 'worker_id', as: 'worker' });
+DriverStatusLog.belongsTo(User, { foreignKey: 'by_user_id', as: 'actor', constraints: false });
+DriverStatusLog.belongsTo(Company, { foreignKey: 'from_company_id', as: 'fromCompany', constraints: false });
+DriverStatusLog.belongsTo(Company, { foreignKey: 'to_company_id', as: 'toCompany', constraints: false });
+
 module.exports = {
   sequelize,
   User,
@@ -125,5 +133,6 @@ module.exports = {
   ChatConversation,
   ChatMessage,
   Setting,
-  HelpFeedback
+  HelpFeedback,
+  DriverStatusLog
 };

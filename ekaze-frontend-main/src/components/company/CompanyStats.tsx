@@ -13,12 +13,16 @@ import { useCompanyTransactionStatistics } from "@/hooks/useCompanyTransactions"
 import { useEmployers } from "@/hooks/useEmployers";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DashboardStatCard, formatCompactNumber } from "@/components/common/DashboardStatCard";
+import { useAuth } from "@/hooks/useAuth";
+import AbasareDashboard from "@/components/abasare/AbasareDashboard";
 
 const CompanyStats = () => {
   const { t } = useLanguage();
   const { data, isLoading, isError } = useCompanyDashboard();
   const { data: txStatsData } = useCompanyTransactionStatistics();
   const { data: employersData } = useEmployers(1, { per_page: 1 });
+  const { user: authUser } = useAuth();
+  const isVipBar = (authUser as any)?.company_category === "vip_cars";
 
   const navigateTo = (tab: string, workersSubTab?: "current" | "suspended") => {
     if (workersSubTab) {
@@ -162,6 +166,17 @@ const CompanyStats = () => {
           </div>
         </div>
       </div>
+
+      {/* VIP Cars Bars: Abasare street status (Green / Red) by today, week, month */}
+      {isVipBar && (
+        <AbasareDashboard
+          scope="bar"
+          embedded
+          title="Your Abasare in the streets"
+          subtitle="Bar · your VIP Cars drivers"
+          onOpenDrivers={() => navigateTo("workers", "current")}
+        />
+      )}
     </div>
   );
 };

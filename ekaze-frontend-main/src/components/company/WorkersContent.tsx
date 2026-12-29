@@ -57,6 +57,9 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { NewWorkerRegistrationPayload } from "@/types/company.types";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/hooks/useAuth";
+import { useAbasareActions } from "@/components/abasare/useAbasareActions";
+import { WorkStatusBadge } from "@/components/abasare/WorkStatusBadge";
 import { StudioFilterBar } from "@/components/common/StudioFilterBar";
 import { YouTubeStudioPagination } from "@/components/common/YouTubeStudioPagination";
 import { DefaultAvatarSVG } from "@/components/common/DefaultAvatarSVG";
@@ -141,6 +144,21 @@ const WorkersContent = () => {
 
   const createWorkerMutation = useCreateNewWorker();
   const generateCardsMutation = useGenerateBusinessCards();
+
+  // VIP Cars (Abasare) Bars can block / transfer their own drivers
+  const { user: authUser } = useAuth();
+  const isVipBar = (authUser as any)?.company_category === "vip_cars";
+  const abasareActions = useAbasareActions("bar", () => refetch());
+  const toAbasareDriver = (worker: any) => {
+    const rawName = worker.user?.name || worker.name || `${worker.first_name || ""} ${worker.last_name || ""}`.trim();
+    return {
+      id: worker.id,
+      name: rawName.replace(/\s*\(Worker\)\s*/gi, "").trim() || "Driver",
+      national_id: worker.user?.national_id || worker.national_id || null,
+      driving_licence_number: worker.driving_licence_number || null,
+      company: null,
+    };
+  };
 
   const { data, isLoading, isError, refetch } = useCompanyWorkers(currentPage, {
     ...(searchTerm && { search: searchTerm }),
@@ -826,6 +844,11 @@ const WorkersContent = () => {
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">
                     Driver
                   </TableHead>
+                  {isVipBar && (
+                    <TableHead className="text-xs font-semibold text-slate-900 font-sans">
+                      Work Status
+                    </TableHead>
+                  )}
                   <TableHead className="text-xs font-semibold text-slate-900 font-sans">
                     Email
                   </TableHead>
@@ -889,6 +912,18 @@ const WorkersContent = () => {
                           </div>
                         </div>
                       </TableCell>
+
+                      {/* Work Status (VIP Bars): Green allowed / Red blocked */}
+                      {isVipBar && (
+                        <TableCell className="py-3">
+                          <WorkStatusBadge
+                            status={(worker as any).work_status}
+                            blockedUntil={(worker as any).work_blocked_until}
+                            blockedByRole={(worker as any).work_blocked_by_role}
+                            showDetail
+                          />
+                        </TableCell>
+                      )}
 
                       {/* Email */}
                       <TableCell className="py-3">
@@ -989,6 +1024,17 @@ const WorkersContent = () => {
                                 label: "Edit Worker",
                                 onClick: () => setWorkerToEdit(worker),
                               },
+                              ...(isVipBar
+                                ? [
+                                    (worker as any).work_status === "blocked"
+                                      ? { label: "Lift Block", onClick: () => abasareActions.openUnblock(toAbasareDriver(worker)) }
+                                      : { label: "Block Driver", onClick: () => abasareActions.openBlock(toAbasareDriver(worker)) },
+                                    ...((worker as any).work_status === "blocked"
+                                      ? []
+                                      : [{ label: "Transfer to Another Bar", onClick: () => abasareActions.openTransfer(toAbasareDriver(worker)) }]),
+                                    { label: "Block & Transfer History", onClick: () => abasareActions.openHistory(toAbasareDriver(worker)) },
+                                  ]
+                                : []),
                               ...(activeTab === "current"
                                 ? [
                                     {
@@ -1026,6 +1072,8 @@ const WorkersContent = () => {
           />
         )}
       </div>
+
+      {abasareActions.modals}
 
       {/* Worker Details Modal */}
       <WorkerDetailsModal

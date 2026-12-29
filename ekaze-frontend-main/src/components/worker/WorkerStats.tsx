@@ -125,8 +125,12 @@ const WorkerStats = () => {
         />
         <DashboardStatCard
           title="Rating"
-          value={`${avgRating.toFixed(1)} ★`}
-          subtitle={`Out of 5.0 (${totalReviews} reviews)`}
+          value={totalReviews > 0 ? `${avgRating.toFixed(1)} ★` : "—"}
+          subtitle={
+            totalReviews > 0
+              ? `Out of 5.0 (${totalReviews} ${totalReviews === 1 ? "review" : "reviews"})`
+              : "No ratings yet"
+          }
           meta="View driver profile"
           icon={ConsoleSparkleIcon}
           onClick={() => navigateTo("profile")}

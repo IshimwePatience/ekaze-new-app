@@ -364,7 +364,7 @@ const createUser = async (req, res, next) => {
       }
     }
 
-    const isSpecialRole = ['admin', 'company'].includes(cleanRole);
+    const isSpecialRole = ['admin', 'company', 'police'].includes(cleanRole);
     // Auto-generate a secure temporary password if not provided
     const tempPassword = password && String(password).trim() ? String(password).trim() : 'Ekaze@' + Math.floor(100000 + Math.random() * 900000);
     const userPassword = tempPassword;
@@ -450,6 +450,20 @@ const createUser = async (req, res, next) => {
 
     try {
       await ensureUserRoleProfile(newUser);
+
+      // Police officer details (station, badge, rank, station admin)
+      if (cleanRole === 'police') {
+        const policeUpdates = {};
+        if (req.body.station_name !== undefined) policeUpdates.station_name = String(req.body.station_name || '').trim() || null;
+        if (req.body.badge_number !== undefined) policeUpdates.badge_number = String(req.body.badge_number || '').trim() || null;
+        if (req.body.rank !== undefined) policeUpdates.rank = String(req.body.rank || '').trim() || 'Officer';
+        if (req.body.is_station_admin !== undefined) {
+          policeUpdates.is_station_admin = req.body.is_station_admin === true || req.body.is_station_admin === 'true';
+        }
+        if (Object.keys(policeUpdates).length) {
+          await Police.update(policeUpdates, { where: { user_id: newUser.id } });
+        }
+      }
 
       // If user is a company, apply billing plan / free trial configuration
       if (cleanRole === 'company') {
@@ -670,8 +684,23 @@ const updateUser = async (req, res, next) => {
       }
     }
 
+    let policeData = null;
+    if (String(user.role || '').toLowerCase() === 'police') {
+      const policeUpdates = {};
+      if (req.body.station_name !== undefined) policeUpdates.station_name = String(req.body.station_name || '').trim() || null;
+      if (req.body.badge_number !== undefined) policeUpdates.badge_number = String(req.body.badge_number || '').trim() || null;
+      if (req.body.rank !== undefined) policeUpdates.rank = String(req.body.rank || '').trim() || 'Officer';
+      if (req.body.is_station_admin !== undefined) {
+        policeUpdates.is_station_admin = req.body.is_station_admin === true || req.body.is_station_admin === 'true';
+      }
+      const [policeRecord] = await Police.findOrCreate({ where: { user_id: user.id }, defaults: { user_id: user.id, rank: 'Officer' } });
+      if (Object.keys(policeUpdates).length) await policeRecord.update(policeUpdates);
+      policeData = policeRecord;
+    }
+
     let updatedUser = user.toJSON();
     delete updatedUser.password;
+    if (policeData) updatedUser.policeProfile = policeData;
     if (workerData) {
       updatedUser.worker = workerData;
     }

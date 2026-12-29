@@ -33,6 +33,14 @@ const Worker = sequelize.define('Worker', {
     type: DataTypes.STRING(100),
     allowNull: true
   },
+  // Work permit (Abasare / VIP): blocked by Police or by the Bar (company), for a set time.
+  // Blocked = work_blocked_at set AND (work_blocked_until empty OR still in the future).
+  work_blocked_at: { type: DataTypes.DATE, allowNull: true },
+  work_blocked_until: { type: DataTypes.DATE, allowNull: true },
+  work_block_reason: { type: DataTypes.TEXT, allowNull: true },
+  work_blocked_by_role: { type: DataTypes.STRING(20), allowNull: true },
+  work_blocked_by_user_id: { type: DataTypes.BIGINT, allowNull: true },
+  work_blocked_by_company_id: { type: DataTypes.BIGINT, allowNull: true },
   skills: {
     type: DataTypes.ARRAY(DataTypes.STRING),
     defaultValue: []

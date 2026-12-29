@@ -100,6 +100,36 @@ const startServer = async () => {
       console.warn('⚠️ Fleet category migration notice:', fleetErr.message);
     }
 
+    // Abasare work status (Police / Bar blocking, transfers) + police station admins
+    try {
+      await sequelize.query(`
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "work_blocked_at" timestamptz;
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "work_blocked_until" timestamptz;
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "work_block_reason" text;
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "work_blocked_by_role" varchar(20);
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "work_blocked_by_user_id" bigint;
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "work_blocked_by_company_id" bigint;
+        ALTER TABLE "police" ADD COLUMN IF NOT EXISTS "is_station_admin" boolean NOT NULL DEFAULT false;
+        CREATE TABLE IF NOT EXISTS "driver_status_logs" (
+          "id" bigserial PRIMARY KEY,
+          "worker_id" bigint NOT NULL REFERENCES "workers"("id") ON DELETE CASCADE,
+          "action" varchar(20) NOT NULL,
+          "by_user_id" bigint REFERENCES "users"("id") ON DELETE SET NULL,
+          "by_role" varchar(20),
+          "reason" text,
+          "blocked_until" timestamptz,
+          "from_company_id" bigint REFERENCES "companies"("id") ON DELETE SET NULL,
+          "to_company_id" bigint REFERENCES "companies"("id") ON DELETE SET NULL,
+          "created_at" timestamptz NOT NULL DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS "driver_status_logs_worker_idx" ON "driver_status_logs" ("worker_id");
+        CREATE INDEX IF NOT EXISTS "driver_status_logs_created_idx" ON "driver_status_logs" ("created_at");
+      `);
+      console.log('✓ Abasare work status columns verified.');
+    } catch (abasareErr) {
+      console.warn('⚠️ Abasare status migration notice:', abasareErr.message);
+    }
+
     // Create any missing tables. Altering existing tables is OFF by default because
     // `alter` can drop or rewrite columns (data loss). New columns are added with the
     // ALTER TABLE ... ADD COLUMN IF NOT EXISTS statements above. Set DB_SYNC_ALTER=true

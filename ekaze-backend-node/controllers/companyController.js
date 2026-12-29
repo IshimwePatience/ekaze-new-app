@@ -1,4 +1,5 @@
 const { Company, Worker, User, Employer, HiringRequest, Employment, Transaction, Incident } = require('../models');
+const { isBlocked: isWorkBlocked } = require('../services/abasareService');
 const { Op } = require('sequelize');
 const { nationalIdError } = require('../utils/nationalId');
 const { purgeSoftDeletedMatches } = require('../services/userPurgeService');
@@ -260,6 +261,8 @@ const getCompanyWorkers = async (req, res, next) => {
         driving_licence_type: ext.driving_licence_type || raw.driving_licence_type || null,
         driving_licence_number: ext.driving_licence_number || raw.driving_licence_number || null,
         driving_licence_expiry: ext.driving_licence_expiry || raw.driving_licence_expiry || null,
+        // Abasare work status: green (allowed) / red (blocked by Police or Bar)
+        work_status: isWorkBlocked(raw) ? 'blocked' : 'allowed',
       };
     });
 

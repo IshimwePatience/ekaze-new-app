@@ -27,6 +27,12 @@ const Police = sequelize.define('Police', {
   jurisdiction_district: {
     type: DataTypes.STRING(100),
     allowNull: true
+  },
+  // Police station admin: manages the officers of their station
+  is_station_admin: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false
   }
 }, {
   tableName: 'police',

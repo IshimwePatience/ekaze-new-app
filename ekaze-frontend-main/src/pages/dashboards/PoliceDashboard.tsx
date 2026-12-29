@@ -6,6 +6,9 @@ import PoliceStatistics from "@/components/police/PoliceStatistics";
 import { PoliceTabType } from "@/types/police.types";
 import IncidentManagement from "@/components/admin/IncidentManagement";
 import PoliceProfilePage from "@/components/police/PoliceProfile";
+import AbasareDashboard from "@/components/abasare/AbasareDashboard";
+import AbasareDriversTable from "@/components/abasare/AbasareDriversTable";
+import PoliceOfficersManagement from "@/components/abasare/PoliceOfficersManagement";
 
 const PoliceDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,7 +18,7 @@ const PoliceDashboard = () => {
     if (urlTab) return urlTab;
     const localTab = localStorage.getItem("police_active_tab") as PoliceTabType;
     if (localTab) return localTab;
-    return "overview";
+    return "abasare-dashboard";
   };
 
   const [activeTab, setActiveTab] = useState<PoliceTabType>(getInitialTab);
@@ -59,6 +62,19 @@ const PoliceDashboard = () => {
         return <PoliceStatistics />;
       case "profile":
         return <PoliceProfilePage />;
+      case "abasare-dashboard":
+        return (
+          <AbasareDashboard
+            scope="police"
+            title="Abasare in the streets"
+            subtitle="Police · all VIP Cars drivers"
+            onOpenDrivers={() => handleTabChange("abasare")}
+          />
+        );
+      case "abasare":
+        return <AbasareDriversTable />;
+      case "officers":
+        return <PoliceOfficersManagement />;
       default:
         return <PoliceStats />;
     }

@@ -589,12 +589,20 @@ const WorkerDetailsModal: React.FC<WorkerDetailsModalProps> = ({
                           <Star className="w-5 h-5 fill-amber-500" />
                         </div>
                         <div>
-                          <p className="text-base font-bold text-slate-800">
-                            {parseFloat(worker.average_rating || statistics.average_rating || "4.8").toFixed(1)} / 5.0
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            Rating ({worker.total_ratings || statistics.total_ratings || 5} reviews)
-                          </p>
+                          {(() => {
+                            const reviews = Number(worker.total_ratings || statistics.total_ratings || 0);
+                            const avg = parseFloat(worker.average_rating || statistics.average_rating || "0");
+                            return (
+                              <>
+                                <p className="text-base font-bold text-slate-800">
+                                  {reviews > 0 ? `${avg.toFixed(1)} / 5.0` : "No ratings yet"}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  {reviews > 0 ? `Rating (${reviews} ${reviews === 1 ? "review" : "reviews"})` : "Not rated by any company"}
+                                </p>
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
 

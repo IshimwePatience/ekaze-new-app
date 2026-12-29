@@ -64,6 +64,10 @@ export const DashboardSidebar = ({
   const { data: currentUserData } = useCurrentUser();
   const user = currentUserData?.data?.user || currentUserData?.user || authUser || {};
 
+  const isStationAdmin = Boolean(
+    (user as any)?.policeProfile?.is_station_admin || (user as any)?.role_profile?.is_station_admin
+  );
+
   const workerPrefs = (user as any)?.worker?.work_type_preferences
     || (user as any)?.work_type_preferences
     || (user as any)?.workerProfile?.work_type_preferences
@@ -185,6 +189,14 @@ export const DashboardSidebar = ({
             category: "OVERVIEW",
             items: [
               { id: "overview", label: "Inspectorate Overview", icon: ConsoleGridIcon },
+            ],
+          },
+          {
+            category: "ABASARE (VIP CARS)",
+            items: [
+              { id: "abasare-dashboard", label: "Abasare Dashboard", icon: ConsoleBarChartIcon },
+              { id: "abasare", label: "Abasare Drivers", icon: ConsoleUserCheckIcon },
+              ...(isStationAdmin ? [{ id: "officers", label: "Police Officers", icon: ConsoleShieldUserIcon }] : []),
             ],
           },
           {

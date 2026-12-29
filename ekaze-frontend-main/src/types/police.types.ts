@@ -1,4 +1,4 @@
-export type PoliceTabType = "overview" | "incidents" | "statistics" | "profile" | "jurisdiction";
+export type PoliceTabType = "overview" | "incidents" | "statistics" | "profile" | "jurisdiction" | "abasare-dashboard" | "abasare" | "officers";
 
 
 

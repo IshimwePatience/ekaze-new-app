@@ -3,6 +3,7 @@ const router = express.Router();
 const path = require('path');
 const multer = require('multer');
 const companyController = require('../controllers/companyController');
+const abasare = require('../controllers/abasareController');
 const { protect, protectOptional } = require('../middleware/auth');
 const { authorize } = require('../middleware/role');
 
@@ -39,6 +40,13 @@ router.get('/workers/:id/history', companyController.getCompanyWorkerHistory);
 router.get('/workers/:id', companyController.getCompanyWorkerById);
 router.put('/workers/:id', upload.any(), companyController.updateCompanyWorker);
 router.post('/workers/:id', upload.any(), companyController.updateCompanyWorker);
+// Bar (VIP Cars company): block / unblock / transfer own Abasare
+router.get('/abasare/stats', abasare.requireBar, abasare.barStats);
+router.get('/abasare/transfer-targets', abasare.requireBar, abasare.barTransferTargets);
+router.get('/workers/:id/work-status', abasare.requireBar, abasare.barDriverHistory);
+router.post('/workers/:id/block', abasare.requireBar, abasare.barBlock);
+router.post('/workers/:id/unblock', abasare.requireBar, abasare.barUnblock);
+router.post('/workers/:id/transfer', abasare.requireBar, abasare.barTransfer);
 router.post('/workers/:id/suspend', companyController.suspendCompanyWorker);
 router.post('/workers/:id/reactivate', companyController.reactivateCompanyWorker);
 router.post('/workers/:id/mark-available', companyController.markCompanyWorkerAvailable);

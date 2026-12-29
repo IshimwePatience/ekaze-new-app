@@ -597,6 +597,8 @@ const UserManagement = () => {
               { id: "worker", label: "Driver", onClick: () => { setSelectedCreateRole("worker"); setIsCreateModalOpen(true); } },
               { id: "company", label: "Company", onClick: () => { setSelectedCreateRole("company"); setIsCreateModalOpen(true); } },
               { id: "admin", label: "Super Admin", onClick: () => { setSelectedCreateRole("admin"); setIsCreateModalOpen(true); } },
+              { id: "police_admin", label: "Police Admin", onClick: () => { setSelectedCreateRole("police_admin"); setIsCreateModalOpen(true); } },
+              { id: "police", label: "Police", onClick: () => { setSelectedCreateRole("police"); setIsCreateModalOpen(true); } },
             ]}
           />
         </PageHeaderBreadcrumb>

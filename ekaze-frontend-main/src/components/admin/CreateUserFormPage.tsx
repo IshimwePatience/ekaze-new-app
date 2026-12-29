@@ -25,6 +25,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
   const createUser = useCreateUser();
 
   const [role, setRole] = useState(defaultRole);
+  const isPoliceRole = role === "police_admin" || role === "police";
   const [currentStep, setCurrentStep] = useState(0);
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
   const [verifyUsing, setVerifyUsing] = useState("id");
@@ -171,6 +172,36 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
   };
 
   const handleSubmit = async () => {
+    // Police Admin / Police: names, phone and email only; auto password, set own at first login
+    if (isPoliceRole) {
+      if (!formData.name?.trim() || !formData.phone?.trim()) {
+        toast({ title: "Validation error", description: "Names and phone number are required.", variant: "destructive" });
+        return;
+      }
+      try {
+        await createUser.mutateAsync({
+          role: "police",
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email?.trim() || undefined,
+          is_station_admin: role === "police_admin",
+          must_change_password: true,
+        } as any);
+        toast({
+          title: "Account created successfully",
+          description: `Temporary password and login instructions dispatched to ${formData.email || formData.phone}.`,
+          variant: "success",
+        });
+        onBack();
+      } catch (err: any) {
+        toast({
+          title: "Creation failed",
+          description: err?.response?.data?.message || "Failed to create user account.",
+          variant: "destructive",
+        });
+      }
+      return;
+    }
     if (role === "company" && !formData.company_category) {
       toast({
         title: "Company category required",
@@ -189,7 +220,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
       return;
     }
 
-    const isIdExempt = ["admin", "company"].includes((role || "").toLowerCase());
+    const isIdExempt = ["admin", "company", "police_admin", "police"].includes((role || "").toLowerCase());
 
     try {
       await createUser.mutateAsync({
@@ -223,7 +254,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
     }
   };
 
-  const isIdExempt = ["admin", "company"].includes((role || "").toLowerCase());
+  const isIdExempt = ["admin", "company", "police_admin", "police"].includes((role || "").toLowerCase());
 
   const isStep0Done = Boolean(
     (role !== "company" || formData.company_category) &&
@@ -238,7 +269,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
     formData.sector?.trim()
   );
 
-  const STEPS = [
+  const ALL_STEPS = [
     {
       id: "info",
       stepNumber: "Step 01",
@@ -254,12 +285,13 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
       completed: isStep1Done,
     },
   ];
+  const STEPS = isPoliceRole ? ALL_STEPS.slice(0, 1) : ALL_STEPS;
 
   return (
     <DedicatedFormPage
       onBack={onBack}
       backLabel="Cancel"
-      title={role === "company" ? "Create company account" : "Create admin account"}
+      title={role === "company" ? "Create company account" : role === "police_admin" ? "Create police admin account" : role === "police" ? "Create police account" : "Create admin account"}
       subtitle="All fields with a red asterisk * are mandatory to complete your profile"
       steps={STEPS}
       currentStep={currentStep}
@@ -275,14 +307,14 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
         optional: true,
       }}
       primaryActionLabel={
-        currentStep === 0
+        currentStep === 0 && !isPoliceRole
           ? "Continue"
           : createUser.isPending
             ? "Saving..."
             : "Save"
       }
       onPrimaryAction={
-        currentStep === 0
+        currentStep === 0 && !isPoliceRole
           ? () => {
               if (role === "company" && !formData.company_category) {
                 toast({
@@ -308,7 +340,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
         {currentStep === 0 && (
         <div className="space-y-4 text-left animate-in fade-in duration-200">
           <h3 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
-            {role === "company" ? "Company & Account details" : "Admin & Account details"}
+            {role === "company" ? "Company & Account details" : isPoliceRole ? "Names, phone and email" : "Admin & Account details"}
           </h3>
 
           <FormField label="Account type" required>
@@ -318,6 +350,8 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
             >
               <option value="company">Company</option>
               <option value="admin">Admin</option>
+              <option value="police_admin">Police Admin</option>
+              <option value="police">Police</option>
             </FormSelect>
           </FormField>
 
@@ -409,6 +443,11 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
             </div>
           </FormField>
 
+          {isPoliceRole ? (
+            <p className="text-[11px] text-slate-500 leading-normal">
+              A temporary password is created automatically and sent by SMS/email. They set their own password at first login.
+            </p>
+          ) : (
           <FormField label="Temporary Account Password (optional)">
             <FormInput
               type="password"
@@ -420,6 +459,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
               An email will be sent with their login credentials (Email/Phone and Temporary Password). After completing 2-step verification on their first login, they will be required to set their own permanent password.
             </p>
           </FormField>
+          )}
 
           {role === "company" && (
             <div className="pt-4 mt-2 border-t border-slate-100 space-y-4">
