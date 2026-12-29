@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const { ensureUserRoleProfile } = require('../services/roleIsolationService');
 const { sendEmail } = require('../services/emailService');
 const { sendSMS } = require('../services/smsService');
+const { HEAVY_TRUCK, normalizeFleetCategory } = require('../utils/fleetCategory');
 
 const getUsers = async (req, res, next) => {
   try {
@@ -10,7 +11,7 @@ const getUsers = async (req, res, next) => {
     const limit = parseInt(req.query.per_page) || 20;
     const offset = (page - 1) * limit;
 
-    const { role, status, is_verified, district, card_paid, company_id, search } = req.query;
+    const { role, status, is_verified, district, card_paid, company_id, search, driver_category } = req.query;
 
     const where = {};
     if (role && role !== 'all') where.role = role;
@@ -27,15 +28,16 @@ const getUsers = async (req, res, next) => {
         { name: { [Op.iLike]: `%${search.trim()}%` } },
         { email: { [Op.iLike]: `%${search.trim()}%` } },
         { phone: { [Op.iLike]: `%${search.trim()}%` } },
-        { national_id: { [Op.iLike]: `%${search.trim()}%` } }
+        { national_id: { [Op.iLike]: `%${search.trim()}%` } },
+        { '$worker.driving_licence_number$': { [Op.iLike]: `%${search.trim()}%` } }
       ];
     }
 
     const workerInclude = {
       model: Worker,
       as: 'worker',
-      attributes: ['id', 'company_id', 'card_paid', 'card_paid_at'],
-      include: [{ model: Company, as: 'company', attributes: ['id', 'company_name'] }]
+      attributes: ['id', 'company_id', 'card_paid', 'card_paid_at', 'driver_category', 'driving_licence_number'],
+      include: [{ model: Company, as: 'company', attributes: ['id', 'company_name', 'company_category'] }]
     };
     const workerWhereConditions = [];
     if (card_paid === 'true') {
@@ -64,6 +66,10 @@ const getUsers = async (req, res, next) => {
         }
       }
     }
+    if (driver_category && driver_category !== 'all') {
+      const cat = normalizeFleetCategory(driver_category);
+      if (cat) workerWhereConditions.push({ driver_category: cat });
+    }
     if (workerWhereConditions.length > 0) {
       workerInclude.required = true;
       workerInclude.where =
@@ -78,7 +84,7 @@ const getUsers = async (req, res, next) => {
       offset,
       attributes: { exclude: ['password'] },
       include: [
-        { model: Company, as: 'company', attributes: ['id', 'company_name'] },
+        { model: Company, as: 'company', attributes: ['id', 'company_name', 'company_category'] },
         workerInclude
       ],
       distinct: true,
@@ -234,6 +240,7 @@ const getUserById = async (req, res, next) => {
       tin_number: companyData.tin_number || companyData.registration_number || rawUser.tin_number || '',
       registration_number: companyData.registration_number || companyData.tin_number || rawUser.registration_number || '',
       company_name: companyData.company_name || rawUser.name || '',
+      company_category: companyData.company_category || HEAVY_TRUCK,
       billing_plan: companyData.billing_plan || rawUser.billing_plan || 'free_trial',
       trial_ends_at: companyData.trial_ends_at || rawUser.trial_ends_at || null,
       subscription_amount: companyData.subscription_amount || rawUser.subscription_amount || null,
@@ -316,6 +323,17 @@ const createUser = async (req, res, next) => {
 
     const cleanRole = String(role || 'worker').toLowerCase();
     const isIdExempt = ['admin', 'police', 'supervisor'].includes(cleanRole);
+
+    let companyCategory = HEAVY_TRUCK;
+    if (cleanRole === 'company' && req.body.company_category !== undefined && req.body.company_category !== '') {
+      companyCategory = normalizeFleetCategory(req.body.company_category);
+      if (!companyCategory) {
+        return res.status(400).json({
+          success: false,
+          message: 'Company category must be either Heavy Truck or VIP Cars (Abasare).'
+        });
+      }
+    }
     const cleanNationalId = (!isIdExempt && national_id && String(national_id).trim()) ? String(national_id).trim() : null;
 
     if (phone && String(phone).trim()) {
@@ -440,6 +458,7 @@ const createUser = async (req, res, next) => {
         if (company) {
           const plan = billing_plan === 'subscription' ? 'subscription' : 'free_trial';
           company.billing_plan = plan;
+          company.company_category = companyCategory;
 
           if (plan === 'free_trial') {
             const days = Math.max(1, parseInt(trial_days, 10) || 14);
@@ -477,6 +496,13 @@ const updateUser = async (req, res, next) => {
     const { id } = req.params;
     const user = await User.findByPk(id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    if (req.body.company_category !== undefined && req.body.company_category !== '' && !normalizeFleetCategory(req.body.company_category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Company category must be either Heavy Truck or VIP Cars (Abasare).'
+      });
+    }
 
     const {
       name, email, phone, role, status, national_id, passport_number, registration_document_type,
@@ -597,6 +623,14 @@ const updateUser = async (req, res, next) => {
         else if (name !== undefined) companyRecord.company_name = String(name).trim();
 
         if (tin_number !== undefined) companyRecord.tin_number = tin_number;
+
+        if (req.body.company_category !== undefined && req.body.company_category !== '') {
+          const nextCategory = normalizeFleetCategory(req.body.company_category); // validated above
+          if (nextCategory !== companyRecord.company_category) {
+            companyRecord.company_category = nextCategory;
+            await Worker.update({ driver_category: nextCategory }, { where: { company_id: companyRecord.id } });
+          }
+        }
 
         if (billing_plan !== undefined) {
           companyRecord.billing_plan = billing_plan === 'subscription' ? 'subscription' : 'free_trial';

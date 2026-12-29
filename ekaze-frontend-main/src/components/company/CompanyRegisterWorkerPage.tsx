@@ -10,6 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import type { NewWorkerRegistrationPayload } from "@/types/company.types";
 import { Plus, Trash2, Check, Briefcase, GraduationCap, Award, User, ShieldCheck } from "lucide-react";
 import { companyApi } from "@/api/companyService";
+import { useAuth } from "@/hooks/useAuth";
+import { fleetCategoryLabel, normalizeFleetCategory, type FleetCategory } from "@/lib/fleetCategory";
 
 interface WorkExperienceItem {
   id: string;
@@ -28,8 +30,10 @@ interface CompanyRegisterWorkerPageProps {
   initialWorker?: any;
   readOnly?: boolean;
   showCompanySelect?: boolean;
-  companiesList?: Array<{ id: number; name: string }>;
+  companiesList?: Array<{ id: number; name: string; category?: FleetCategory | string | null }>;
   initialCompanyId?: number | string | null;
+  /** Fleet category of the registering company when there is no company dropdown. */
+  companyCategory?: FleetCategory | string | null;
 }
 
 // ── Comprehensive International Country Codes ──────────────────────────────
@@ -98,8 +102,10 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
   showCompanySelect = false,
   companiesList = [],
   initialCompanyId = null,
+  companyCategory,
 }) => {
   const { toast } = useToast();
+  const { user: authUser } = useAuth();
   const isEditMode = Boolean(initialWorker);
   const userObj = initialWorker?.user || initialWorker || {};
   const ext = initialWorker?.extended_profile || initialWorker?.extendedProfile || {};
@@ -176,9 +182,33 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
   const [permitNumber, setPermitNumber] = useState(
     ext.driving_licence_number || initialWorker?.driving_licence_number || ""
   );
+  const [permitCategoryTouched, setPermitCategoryTouched] = useState(false);
   const [permitExpiryDate, setPermitExpiryDate] = useState(
     ext.driving_licence_expiry || initialWorker?.driving_licence_expiry || ""
   );
+
+  // Fleet category follows the driver's company: Heavy Truck (default) or VIP Cars (Abasare)
+  const selectedCompanyEntry = companiesList.find((c) => String(c.id) === String(selectedCompanyId));
+  const fleetCategory: FleetCategory = normalizeFleetCategory(
+    showCompanySelect
+      ? selectedCompanyId
+        ? selectedCompanyEntry?.category
+        : null
+      : companyCategory ??
+          initialWorker?.driver_category ??
+          initialWorker?.worker?.driver_category ??
+          (String(authUser?.role || "").toLowerCase() === "company"
+            ? authUser?.company_category ?? authUser?.company?.company_category
+            : null)
+  );
+  const isVipFleet = fleetCategory === "vip_cars";
+
+  // New VIP drivers default to Category B (cars); heavy truck drivers to Category C
+  useEffect(() => {
+    if (isEditMode || readOnly || permitCategoryTouched) return;
+    setPermitCategory(isVipFleet ? "B" : "C");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVipFleet]);
 
   // 6. Working Experience Part (Dynamic past employers)
   let rawInitialExps: any[] = [];
@@ -476,6 +506,14 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
       });
       return false;
     }
+    if (isVipFleet && new Date(`${permitExpiryDate}T23:59:59`) < new Date()) {
+      toast({
+        title: "Driver's Licence Expired",
+        description: "VIP Cars (Abasare) drivers must have a valid, unexpired driver's licence.",
+        variant: "destructive",
+      });
+      return false;
+    }
     return true;
   };
 
@@ -612,6 +650,8 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
           ? "Driver profile and professional credentials verified by company."
           : isEditMode
           ? "Update driver profile and professional credentials."
+          : isVipFleet
+          ? "Register a VIP Cars (Abasare) driver. A valid driver's licence is required."
           : "Register verified commercial fleet driver into company roster."
       }
       steps={STEPS}
@@ -627,6 +667,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
       }}
       summaryTitle="Driver Summary"
       summaryItems={[
+        { label: "Fleet Type", value: fleetCategoryLabel(fleetCategory) },
         { label: "Document", value: `${documentType === "nida" ? "National ID" : "Passport"}: ${idNumber || "Not entered"}` },
         { label: "Phone", value: phoneRaw ? `${countryCode} ${phoneRaw}` : "Not entered" },
         { label: "Permit Category", value: permitCategory ? `Category ${permitCategory}` : "Not selected" },
@@ -636,7 +677,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
       profileAvatar={{
         src: photoPreview,
         name: fullName || "Driver Account",
-        role: `Driver - Category ${permitCategory}`,
+        role: `${isVipFleet ? "VIP Cars (Abasare)" : "Heavy Truck"} Driver - Category ${permitCategory}`,
         onPhotoChange: readOnly ? undefined : handlePhotoUpload,
       }}
       primaryActionLabel={
@@ -668,6 +709,23 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
       {/* ── STEP 1: IDENTITY & PERSONAL DETAILS ── */}
       {currentStep === 1 && (
         <div className="space-y-6 text-left animate-in fade-in duration-200">
+          <div
+            className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${
+              isVipFleet ? "border-amber-200 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-700"
+            }`}
+          >
+            <ShieldCheck className={`w-4 h-4 mt-0.5 shrink-0 ${isVipFleet ? "text-amber-600" : "text-slate-500"}`} />
+            <div>
+              <p className="font-semibold">Fleet type: {fleetCategoryLabel(fleetCategory)}</p>
+              <p className="text-xs mt-0.5">
+                {isVipFleet
+                  ? "This company is a VIP Cars (Abasare) company. The driver must have a valid driver's licence; the licence number identifies the driver and cannot be shared with another driver."
+                  : showCompanySelect && !selectedCompanyId
+                  ? "No company selected. The driver is registered as a Heavy Truck driver. Pick a company to use its fleet type."
+                  : "This company is a Heavy Truck company."}
+              </p>
+            </div>
+          </div>
           <FormSection id="section-identity" title="1. Identity & Document Verification">
             {/* Document Selection */}
             <div>
@@ -742,7 +800,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   <option value="">No Company / Independent</option>
                   {companiesList.map((comp) => (
                     <option key={comp.id} value={String(comp.id)}>
-                      {comp.name}
+                      {comp.name} ({fleetCategoryLabel(comp.category)})
                     </option>
                   ))}
                 </FormSelect>
@@ -873,13 +931,25 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
             </div>
           </FormSection>
 
-          <FormSection id="section-permit" title="4. Driving Permit & Category">
+          <FormSection
+            id="section-permit"
+            title={isVipFleet ? "4. Driver's Licence (required for VIP Cars / Abasare)" : "4. Driving Permit & Category"}
+          >
+            {isVipFleet && (
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                VIP Cars (Abasare) drivers must have a valid driver's licence. The licence number is used to identify
+                the driver, so it must be unique and must not be expired.
+              </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Permit Category" required>
                 <FormSelect
                   value={permitCategory}
                   disabled={readOnly}
-                  onChange={(e) => setPermitCategory(e.target.value)}
+                  onChange={(e) => {
+                    setPermitCategoryTouched(true);
+                    setPermitCategory(e.target.value);
+                  }}
                 >
                   {PERMIT_CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -889,7 +959,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                 </FormSelect>
               </FormField>
 
-              <FormField label="Driving Permit Number" required>
+              <FormField label={isVipFleet ? "Driver's Licence Number" : "Driving Permit Number"} required>
                 <FormInput
                   type="text"
                   placeholder="e.g. DL-2024-9842"
@@ -902,7 +972,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField label="Permit Expiration Date" required>
+              <FormField label={isVipFleet ? "Licence Expiration Date" : "Permit Expiration Date"} required>
                 <FormInput
                   type="date"
                   value={permitExpiryDate}

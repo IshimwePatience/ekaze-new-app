@@ -390,14 +390,16 @@ const UserManagement = () => {
     const companyRecords: any[] = Array.isArray(companiesData?.data?.data)
       ? companiesData.data.data
       : [];
-    const map = new Map<number, string>();
+    const map = new Map<number, { name: string; category: string }>();
     companyRecords.forEach((c: any) => {
       const cid = Number(c?.company?.id ?? c?.company_id);
       const cname = c?.company?.company_name || c?.name;
-      if (cid && cname) map.set(cid, String(cname));
+      if (cid && cname) {
+        map.set(cid, { name: String(cname), category: c?.company?.company_category || "heavy_truck" });
+      }
     });
     return Array.from(map.entries())
-      .map(([id, name]) => ({ id, name }))
+      .map(([id, v]) => ({ id, name: v.name, category: v.category }))
       .sort((a, b) => a.name.localeCompare(b.name));
   })();
 

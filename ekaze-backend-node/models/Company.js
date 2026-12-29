@@ -16,6 +16,12 @@ const Company = sequelize.define('Company', {
     type: DataTypes.STRING(255),
     allowNull: false
   },
+  // Fleet type: 'heavy_truck' (all legacy companies) | 'vip_cars' (Abasare)
+  company_category: {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+    defaultValue: 'heavy_truck'
+  },
   registration_number: {
     type: DataTypes.STRING(100),
     allowNull: true,

@@ -1,5 +1,6 @@
 const { Company, Worker, User, Employer, HiringRequest, Employment, Transaction, Incident } = require('../models');
 const { Op } = require('sequelize');
+const { HEAVY_TRUCK, VIP_CARS, FLEET_CATEGORY_LABELS, categoryOfCompany, normalizeLicenceNumber, validateVipLicence } = require('../utils/fleetCategory');
 const QRCode = require('qrcode');
 const paymentService = require('../services/paymentService');
 const { sendEmail } = require('../services/emailService');
@@ -634,6 +635,28 @@ const updateCompanyWorker = async (req, res, next) => {
       worker.company_id = (rawCid && rawCid !== 'none' && rawCid !== 'null') ? (Number(rawCid) || null) : null;
     }
 
+    // Fleet category follows the driver's company. VIP Cars (Abasare) drivers need a valid, unique licence.
+    const targetCompany = worker.company_id ? await Company.findByPk(worker.company_id) : null;
+    const nextDriverCategory = targetCompany ? categoryOfCompany(targetCompany) : (worker.driver_category || HEAVY_TRUCK);
+    const currentExt = parseExtendedProfile(worker.extended_profile);
+    const nextLicenceNumber = normalizeLicenceNumber(req.body.driving_licence_number)
+      || worker.driving_licence_number
+      || normalizeLicenceNumber(currentExt.driving_licence_number);
+    if (nextDriverCategory === VIP_CARS) {
+      const licenceError = await validateVipLicence({
+        Worker,
+        licenceNumber: nextLicenceNumber,
+        licenceType: req.body.driving_licence_type || currentExt.driving_licence_type,
+        licenceExpiry: req.body.driving_licence_expiry || currentExt.driving_licence_expiry,
+        excludeWorkerId: worker.id
+      });
+      if (licenceError) {
+        return res.status(400).json({ success: false, message: licenceError });
+      }
+    }
+    worker.driver_category = nextDriverCategory;
+    worker.driving_licence_number = nextLicenceNumber;
+
     const {
       first_name,
       last_name,
@@ -735,7 +758,7 @@ const updateCompanyWorker = async (req, res, next) => {
         education_field: req.body.education_field || req.body.education_option,
       }),
       ...(req.body.driving_licence_type && { driving_licence_type: req.body.driving_licence_type }),
-      ...(req.body.driving_licence_number && { driving_licence_number: req.body.driving_licence_number }),
+      ...(req.body.driving_licence_number && { driving_licence_number: normalizeLicenceNumber(req.body.driving_licence_number) }),
       ...(req.body.driving_licence_expiry && { driving_licence_expiry: req.body.driving_licence_expiry }),
       ...(parsedExperiences && {
         past_experiences: parsedExperiences,
@@ -3302,6 +3325,22 @@ const createCompanyWorker = async (req, res, next) => {
       existingUser = await User.findOne({ where: { email: resolvedEmail } });
     }
 
+    // Fleet category comes from the company: Heavy Truck (default) or VIP Cars (Abasare)
+    const driverCategory = categoryOfCompany(company);
+    const resolvedLicenceNumber = normalizeLicenceNumber(getVal('driving_licence_number', 'permit_number'));
+    if (driverCategory === VIP_CARS) {
+      const licenceError = await validateVipLicence({
+        Worker,
+        licenceNumber: resolvedLicenceNumber,
+        licenceType: getVal('driving_licence_type', 'licence_category'),
+        licenceExpiry: getVal('driving_licence_expiry', 'permit_expiry_date'),
+        excludeUserId: existingUser ? existingUser.id : null
+      });
+      if (licenceError) {
+        return res.status(400).json({ success: false, message: licenceError });
+      }
+    }
+
     let uploadedPhoto = null;
     if (req.files && req.files.length > 0) {
       const f = req.files.find(item => item.fieldname === 'photo' || item.fieldname === 'profile_photo') || req.files[0];
@@ -3331,7 +3370,7 @@ const createCompanyWorker = async (req, res, next) => {
       education_option: getVal('education_option', 'education_field') || null,
       education_field: getVal('education_field', 'education_option') || null,
       driving_licence_type: getVal('driving_licence_type', 'licence_category') || 'C',
-      driving_licence_number: getVal('driving_licence_number', 'permit_number') || null,
+      driving_licence_number: resolvedLicenceNumber,
       driving_licence_expiry: getVal('driving_licence_expiry', 'permit_expiry_date') || null,
       past_experiences: parsedExperiences,
       previous_employers: parsedExperiences,
@@ -3419,6 +3458,8 @@ const createCompanyWorker = async (req, res, next) => {
       defaults: {
         user_id: targetUser.id,
         company_id: company ? company.id : null,
+        driver_category: driverCategory,
+        driving_licence_number: resolvedLicenceNumber,
         skills: ['Driver'],
         professions: ['Driver'],
         experience_level: getVal('experience_level') || 'intermediate',
@@ -3446,6 +3487,8 @@ const createCompanyWorker = async (req, res, next) => {
 
     await workerRecord.update({
       company_id: company ? company.id : workerRecord.company_id,
+      driver_category: company ? driverCategory : (workerRecord.driver_category || HEAVY_TRUCK),
+      driving_licence_number: resolvedLicenceNumber || workerRecord.driving_licence_number,
       skills: ['Driver'],
       professions: ['Driver'],
       experience_level: getVal('experience_level') || workerRecord.experience_level || 'intermediate',
@@ -3698,7 +3741,7 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
     if (!rawQuery) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide a National ID, Passport, or ID Card number to search.'
+        message: "Please provide a National ID, Passport, driver's licence number, ID Card number, or driver name to search."
       });
     }
 
@@ -3760,6 +3803,17 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
       }
     }
 
+    // Driver's licence number (stored uppercased in workers.driving_licence_number)
+    if (!worker) {
+      const licenceCandidates = [...new Set([normalizeLicenceNumber(rawQuery), normalizeLicenceNumber(stripped)].filter(Boolean))];
+      if (licenceCandidates.length) {
+        worker = await Worker.findOne({
+          where: { driving_licence_number: { [Op.in]: licenceCandidates } },
+          include: includeWorkerRelations
+        }).catch(() => null);
+      }
+    }
+
     if (!worker) {
       worker = await Worker.findOne({
         where: { qr_code_token: { [Op.iLike]: rawQuery } },
@@ -3767,12 +3821,54 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
       }).catch(() => null);
     }
 
+    // Driver name: every word must appear in the name, exact full-name matches first
+    let otherNameMatches = [];
+    if (!worker && /[a-z]/i.test(rawQuery) && rawQuery.length >= 3) {
+      const escapeLike = (t) => t.replace(/[\\%_]/g, '\\$&');
+      const tokens = rawQuery.split(/\s+/).filter(Boolean).slice(0, 5);
+      const nameMatches = await Worker.findAll({
+        include: [
+          {
+            model: User,
+            as: 'user',
+            required: true,
+            where: {
+              role: 'worker',
+              [Op.and]: tokens.map((t) => ({ name: { [Op.iLike]: `%${escapeLike(t)}%` } }))
+            }
+          },
+          {
+            model: Company,
+            as: 'company',
+            include: [{ model: User, as: 'user', attributes: ['id', 'profile_photo'] }]
+          }
+        ],
+        order: [['id', 'ASC']],
+        limit: 10
+      }).catch(() => []);
+
+      const wanted = rawQuery.toLowerCase().replace(/\s+/g, ' ');
+      nameMatches.sort((a, b) => {
+        const aExact = String(a.user?.name || '').toLowerCase().trim() === wanted ? 0 : 1;
+        const bExact = String(b.user?.name || '').toLowerCase().trim() === wanted ? 0 : 1;
+        return aExact - bExact;
+      });
+      worker = nameMatches[0] || null;
+      otherNameMatches = nameMatches.slice(1).map((w) => ({
+        id: w.id,
+        full_name: String(w.user?.name || 'Driver').replace(/\s*\(Worker\)\s*/gi, '').trim(),
+        card_number: `RW-CARD-${String(w.id).padStart(6, '0')}`,
+        driver_category: w.driver_category || HEAVY_TRUCK,
+        company_name: w.company?.company_name || null
+      }));
+    }
+
     if (!worker) {
       return res.status(200).json({
         success: true,
         found: false,
         data: null,
-        message: 'No driver found matching that National ID, Passport, or ID Card number.'
+        message: "No driver found matching that National ID, Passport, driver's licence, ID Card number, or name."
       });
     }
 
@@ -3885,6 +3981,11 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
         experience_level: worker.experience_level || null,
         experience_years: worker.experience_years || 0,
         driving_licence_type: ext.driving_licence_type || null,
+        driving_licence_number: worker.driving_licence_number || ext.driving_licence_number || null,
+        driving_licence_expiry: ext.driving_licence_expiry || null,
+        driver_category: worker.driver_category || HEAVY_TRUCK,
+        driver_category_label: FLEET_CATEGORY_LABELS[worker.driver_category] || FLEET_CATEGORY_LABELS[HEAVY_TRUCK],
+        other_matches: otherNameMatches,
         availability_status: worker.availability_status,
         is_verified: Boolean(workerUser.is_verified || workerUser.national_id),
         is_suspended: isCurrentlySuspended,
@@ -3896,6 +3997,7 @@ const searchDriverGlobalBehavior = async (req, res, next) => {
           ? {
               id: worker.company.id,
               company_name: worker.company.company_name,
+              company_category: worker.company.company_category || HEAVY_TRUCK,
               logo: worker.company.logo || worker.company.user?.profile_photo || null
             }
           : null,

@@ -76,6 +76,7 @@ import { CharacterIllustration } from "@/components/common/CharacterIllustration
 import { StudioFilterBar, type FilterCategory } from "@/components/common/StudioFilterBar";
 import { TableBulkActionBar, PinnedIndicator, useTablePin } from "@/components/common/TableBulkActionBar";
 import { downloadInvoiceOrReceiptPDF } from "@/lib/invoicePdf";
+import { fleetCategoryLabel, isVipCategory } from "@/lib/fleetCategory";
 
 // Exact 2-tone Blue Folder Icon matching user's uploaded reference image
 const BlueFolderIcon = ({ className = "w-14 h-11" }: { className?: string }) => (
@@ -603,6 +604,13 @@ const CompanyManagement = () => {
                     <h3 className="text-xs font-semibold text-slate-800 group-hover:text-[#2478b8] transition-colors line-clamp-2">
                       {company.business_name || company.company_name}
                     </h3>
+                    <p
+                      className={`text-[10px] font-semibold mt-0.5 ${
+                        isVipCategory(company.company_category) ? "text-amber-700" : "text-slate-500"
+                      }`}
+                    >
+                      {fleetCategoryLabel(company.company_category)}
+                    </p>
                     <p className="text-[11px] text-slate-400 mt-0.5 font-normal">
                       {`${company.total_workers ?? 0} ${company.total_workers === 1 ? 'item' : 'items'}`}
                     </p>
@@ -622,6 +630,13 @@ const CompanyManagement = () => {
                       <div>
                         <span className="text-xs font-semibold text-slate-800 group-hover:text-[#2478b8] block">
                           {company.business_name || company.company_name}
+                        </span>
+                        <span
+                          className={`text-[11px] font-medium ${
+                            isVipCategory(company.company_category) ? "text-amber-700" : "text-slate-500"
+                          }`}
+                        >
+                          {fleetCategoryLabel(company.company_category)}
                         </span>
                       </div>
                     </div>

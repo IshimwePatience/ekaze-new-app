@@ -429,6 +429,7 @@ const sendTokenResponse = async (user, statusCode, req, res, message = 'Success'
     registration_number: fullUser.company?.registration_number || fullUser.company?.tin_number || null,
     company_name: fullUser.company?.company_name || fullUser.name,
     billing_plan: fullUser.company?.billing_plan || null,
+    company_category: fullUser.company?.company_category || (fullUser.role === 'company' ? 'heavy_truck' : null),
     trial_ends_at: fullUser.company?.trial_ends_at || null,
     subscription_amount: fullUser.company?.subscription_amount || null,
     subscription_cycle: fullUser.company?.subscription_cycle || null,

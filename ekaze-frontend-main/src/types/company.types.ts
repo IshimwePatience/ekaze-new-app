@@ -326,6 +326,9 @@ export interface Company {
   user_id: number;
   tin: string;
   business_name: string;
+  company_name?: string;
+  /** 'heavy_truck' (default for all existing companies) | 'vip_cars' (Abasare) */
+  company_category?: "heavy_truck" | "vip_cars";
   physical_address: string;
   logo: string | null;
   owner_name: string;

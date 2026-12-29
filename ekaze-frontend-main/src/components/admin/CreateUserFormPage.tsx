@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useProvinces, useDistricts, useSectors, useCells, useVillages } from "@/hooks/useLocations";
 import { nidaApi } from "@/api/nidaService";
 import { Check } from "lucide-react";
+import { FLEET_CATEGORY_OPTIONS, fleetCategoryLabel } from "@/lib/fleetCategory";
 
 interface CreateUserFormPageProps {
   onBack: () => void;
@@ -38,6 +39,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
     national_id: "",
     tin_number: "",
     owner_name: "",
+    company_category: "", // 'heavy_truck' | 'vip_cars' (required for companies)
     province: "",
     district: "",
     sector: "",
@@ -169,6 +171,15 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
   };
 
   const handleSubmit = async () => {
+    if (role === "company" && !formData.company_category) {
+      toast({
+        title: "Company category required",
+        description: "Choose whether this is a Heavy Truck or a VIP Cars (Abasare) company.",
+        variant: "destructive",
+      });
+      setCurrentStep(0);
+      return;
+    }
     if (!formData.name || !formData.phone) {
       toast({
         title: "Validation error",
@@ -188,6 +199,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
         cell: role === "company" ? undefined : formData.cell,
         village: role === "company" ? undefined : formData.village,
         profile_photo: profilePhoto || undefined,
+        company_category: role === "company" ? formData.company_category : undefined,
         // Include billing configuration for company creation
         billing_plan: role === "company" ? formData.billing_plan : undefined,
         trial_days: role === "company" && formData.billing_plan === "free_trial" ? Number(formData.trial_days) || 14 : undefined,
@@ -214,6 +226,7 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
   const isIdExempt = ["admin", "company"].includes((role || "").toLowerCase());
 
   const isStep0Done = Boolean(
+    (role !== "company" || formData.company_category) &&
     formData.name?.trim() &&
     formData.phone?.trim() &&
     (isIdExempt || (formData.national_id?.trim() && nidaVerified))
@@ -268,7 +281,21 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
             ? "Saving..."
             : "Save"
       }
-      onPrimaryAction={currentStep === 0 ? () => setCurrentStep(1) : handleSubmit}
+      onPrimaryAction={
+        currentStep === 0
+          ? () => {
+              if (role === "company" && !formData.company_category) {
+                toast({
+                  title: "Company category required",
+                  description: "Choose whether this is a Heavy Truck or a VIP Cars (Abasare) company.",
+                  variant: "destructive",
+                });
+                return;
+              }
+              setCurrentStep(1);
+            }
+          : handleSubmit
+      }
       secondaryActionLabel={currentStep > 0 ? "Previous" : undefined}
       onSecondaryAction={currentStep > 0 ? () => setCurrentStep(0) : undefined}
       isLoading={createUser.isPending}
@@ -293,6 +320,30 @@ export const CreateUserFormPage: React.FC<CreateUserFormPageProps> = ({
               <option value="admin">Admin</option>
             </FormSelect>
           </FormField>
+
+          {role === "company" && (
+            <FormField label="Company category" required>
+              <FormSelect
+                value={formData.company_category}
+                onChange={(e) => handleChange("company_category", e.target.value)}
+              >
+                <option value="" disabled>
+                  Select Heavy Truck or VIP Cars
+                </option>
+                {FLEET_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </FormSelect>
+              {formData.company_category && (
+                <p className="mt-1.5 text-xs text-slate-500">
+                  {fleetCategoryLabel(formData.company_category)}:{" "}
+                  {FLEET_CATEGORY_OPTIONS.find((o) => o.value === formData.company_category)?.description}
+                </p>
+              )}
+            </FormField>
+          )}
 
           <FormField label={role === "company" ? "Company Name" : "Full Name"} required>
             <FormInput

@@ -19,6 +19,7 @@ import { PageHeaderBreadcrumb } from "@/components/common/PageHeaderBreadcrumb";
 import { CharacterIllustration } from "@/components/common/CharacterIllustration";
 import { companyApi } from "@/api/companyService";
 import { format } from "date-fns";
+import { fleetCategoryLabel, isVipCategory } from "@/lib/fleetCategory";
 
 interface GlobalBehaviorPageProps {
   onBack: () => void;
@@ -87,10 +88,11 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
   const [driverData, setDriverData] = useState<any | null>(null);
   const [subView, setSubView] = useState<SubView>("overview");
 
-  const handleSearch = async (e?: React.FormEvent) => {
+  const handleSearch = async (e?: React.FormEvent, overrideQuery?: string) => {
     if (e) e.preventDefault();
-    const q = searchQuery.trim();
+    const q = (overrideQuery ?? searchQuery).trim();
     if (!q) return;
+    if (overrideQuery) setSearchQuery(overrideQuery);
 
     try {
       setIsSearching(true);
@@ -170,6 +172,22 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
                 {driverData.driving_licence_type
                   ? `Driver (Permit Cat. ${driverData.driving_licence_type})`
                   : "Driver"}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs text-slate-500">Fleet Type</div>
+              <div className="text-sm font-medium text-slate-900 mt-0.5">
+                {driverData.driver_category_label || fleetCategoryLabel(driverData.driver_category)}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-slate-500">Driver&apos;s Licence</div>
+              <div className="text-sm font-medium text-slate-900 mt-0.5">
+                {driverData.driving_licence_number || "—"}
+                {driverData.driving_licence_expiry
+                  ? ` (expires ${String(driverData.driving_licence_expiry).split("T")[0]})`
+                  : ""}
               </div>
             </div>
 
@@ -453,7 +471,7 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by National ID, Passport, or ID Card number (e.g. RW-CARD-000001)..."
+            placeholder="Search by National ID, Passport, driver's licence, ID Card (RW-CARD-000001) or name..."
             className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           {searchQuery && (
@@ -500,7 +518,8 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
             Global Behavior Search Engine
           </h2>
           <p className="max-w-md text-xs text-slate-500 mt-1.5 leading-relaxed">
-            Enter a driver&apos;s National ID, Passport, or ID Card number above to check their
+            Enter a driver&apos;s National ID, Passport, driver&apos;s licence number, ID Card number or
+            name above to check their
             active company status, company ratings, suspension behavior, and misconduct clearance.
           </p>
         </div>
@@ -514,7 +533,7 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
             title="No driver found"
             description={
               searchError ||
-              `No registered driver matched "${submittedQuery}". Please verify the National ID, Passport, or ID Card number (RW-CARD-...) and try again.`
+              `No registered driver matched "${submittedQuery}". Please verify the National ID, Passport, driver's licence number, ID Card number (RW-CARD-...) or name and try again.`
             }
           />
         </div>
@@ -551,7 +570,49 @@ export const GlobalBehaviorPage: React.FC<GlobalBehaviorPageProps> = ({ onBack }
                 .filter(Boolean)
                 .join("  |  ")}
             </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  isVipCategory(driverData.driver_category)
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : "bg-slate-100 text-slate-700 border-slate-200"
+                }`}
+              >
+                {driverData.driver_category_label || fleetCategoryLabel(driverData.driver_category)}
+              </span>
+              {driverData.driving_licence_number && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white text-slate-700 border border-slate-200">
+                  Licence: {driverData.driving_licence_number}
+                </span>
+              )}
+            </div>
           </div>
+
+          {Array.isArray(driverData.other_matches) && driverData.other_matches.length > 0 && (
+            <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="text-xs font-semibold text-slate-900">
+                {driverData.other_matches.length} other driver
+                {driverData.other_matches.length === 1 ? "" : "s"} also match &quot;{submittedQuery}&quot;
+              </div>
+              <div className="text-[11px] text-slate-500 mt-0.5">
+                Search by licence number or National ID to be sure, or open one of these:
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {driverData.other_matches.map((m: any) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => handleSearch(undefined, m.card_number)}
+                    className="px-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-[11px] text-slate-700 cursor-pointer transition-colors"
+                  >
+                    {m.full_name} · {fleetCategoryLabel(m.driver_category)}
+                    {m.company_name ? ` · ${m.company_name}` : ""}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Stacked List Rows */}
           <div className="mt-8 border-t border-slate-200 divide-y divide-slate-200">

@@ -13,6 +13,7 @@ import { nidaApi } from "@/api/nidaService";
 import { authApi } from "@/api/authApi";
 import type { User } from "@/types/user.types";
 import { Loader2, Check, X } from "lucide-react";
+import { FLEET_CATEGORY_OPTIONS } from "@/lib/fleetCategory";
 
 interface EditUserFormPageProps {
   user?: User | any;
@@ -178,6 +179,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
     // Company specific fields
     company_name: compObj.company_name || fetchedUser.company_name || fetchedUser.name || "",
     tin_number: compObj.tin_number || compObj.registration_number || fetchedUser.tin_number || fetchedUser.registration_number || "",
+    company_category: compObj.company_category || fetchedUser.company_category || "heavy_truck",
     billing_plan: compObj.billing_plan || fetchedUser.billing_plan || "free_trial",
     trial_days: (compObj.trial_ends_at || fetchedUser.trial_ends_at)
       ? Math.max(1, Math.ceil((new Date(compObj.trial_ends_at || fetchedUser.trial_ends_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
@@ -297,6 +299,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
         profile_photo: u.profile_photo || comp.logo || "",
         company_name: comp.company_name || u.company_name || u.name || "",
         tin_number: comp.tin_number || comp.registration_number || u.tin_number || u.registration_number || "",
+        company_category: comp.company_category || u.company_category || "heavy_truck",
         billing_plan: comp.billing_plan || u.billing_plan || "free_trial",
         trial_days: trialDaysCalc,
         subscription_amount: comp.subscription_amount != null ? String(comp.subscription_amount) : (u.subscription_amount != null ? String(u.subscription_amount) : "50000"),
@@ -739,6 +742,7 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
             phone: formData.phone,
             status: formData.status,
             tin_number: formData.tin_number,
+            company_category: formData.company_category,
             billing_plan: formData.billing_plan,
             trial_days: Number(formData.trial_days) || 14,
             subscription_amount: Number(formData.subscription_amount) || 0,
@@ -1012,6 +1016,22 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
                 value={formData.tin_number}
                 onChange={(e) => handleChange("tin_number", e.target.value)}
               />
+            </FormField>
+
+            <FormField label="Company category" required>
+              <FormSelect
+                value={formData.company_category}
+                onChange={(e) => handleChange("company_category", e.target.value)}
+              >
+                {FLEET_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </FormSelect>
+              <p className="mt-1.5 text-xs text-slate-500">
+                Changing the category also changes the fleet type of every driver in this company.
+              </p>
             </FormField>
 
             <FormField label="Account Status" required>

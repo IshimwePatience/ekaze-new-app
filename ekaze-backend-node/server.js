@@ -48,6 +48,7 @@ const startServer = async () => {
         ALTER TABLE "companies" ADD COLUMN IF NOT EXISTS "subscription_period_days" integer;
         ALTER TABLE "companies" ADD COLUMN IF NOT EXISTS "subscription_paid_until" TIMESTAMP WITH TIME ZONE;
 
+
         CREATE TABLE IF NOT EXISTS "help_feedbacks" (
           "id" BIGSERIAL PRIMARY KEY,
           "ticket_number" VARCHAR(50) UNIQUE NOT NULL,
@@ -73,6 +74,30 @@ const startServer = async () => {
       console.log('✓ Users, Worker, and HelpFeedbacks tables verified successfully.');
     } catch (colErr) {
       console.warn('⚠️ Column alteration notice:', colErr.message);
+    }
+
+    // Fleet categories (Heavy Truck / VIP Cars "Abasare"), run separately so a failure here
+    // cannot roll back the column checks above.
+    try {
+      await sequelize.query(`
+        -- every existing company/driver is Heavy Truck; VIP Cars (Abasare) is new
+        ALTER TABLE "companies" ADD COLUMN IF NOT EXISTS "company_category" varchar(20) NOT NULL DEFAULT 'heavy_truck';
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "driver_category" varchar(20) NOT NULL DEFAULT 'heavy_truck';
+        ALTER TABLE "workers" ADD COLUMN IF NOT EXISTS "driving_licence_number" varchar(100);
+        UPDATE "workers"
+          SET "driving_licence_number" = UPPER(TRIM("extended_profile"->>'driving_licence_number'))
+          WHERE "driving_licence_number" IS NULL
+            AND COALESCE(TRIM("extended_profile"->>'driving_licence_number'), '') <> '';
+        UPDATE "workers" w
+          SET "driver_category" = c."company_category"
+          FROM "companies" c
+          WHERE w."company_id" = c."id" AND w."driver_category" IS DISTINCT FROM c."company_category";
+        CREATE INDEX IF NOT EXISTS "workers_driving_licence_number_idx" ON "workers" ("driving_licence_number");
+        CREATE INDEX IF NOT EXISTS "workers_driver_category_idx" ON "workers" ("driver_category");
+      `);
+      console.log('✓ Fleet category columns verified (existing companies default to Heavy Truck).');
+    } catch (fleetErr) {
+      console.warn('⚠️ Fleet category migration notice:', fleetErr.message);
     }
 
     // Auto-sync all models if schema changed

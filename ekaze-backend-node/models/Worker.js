@@ -22,6 +22,17 @@ const Worker = sequelize.define('Worker', {
     type: DataTypes.BIGINT,
     allowNull: true
   },
+  // Inherited from the driver's company: 'heavy_truck' | 'vip_cars' (Abasare)
+  driver_category: {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+    defaultValue: 'heavy_truck'
+  },
+  // Mirrors extended_profile.driving_licence_number so drivers can be looked up by licence
+  driving_licence_number: {
+    type: DataTypes.STRING(100),
+    allowNull: true
+  },
   skills: {
     type: DataTypes.ARRAY(DataTypes.STRING),
     defaultValue: []
