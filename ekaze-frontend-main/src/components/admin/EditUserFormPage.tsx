@@ -8,6 +8,7 @@ import {
 import { useUpdateUser, useUserDetails } from "@/hooks/useUsers";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { isValidNationalId, sanitizeNationalId, NATIONAL_ID_ERROR } from "@/lib/nationalId";
 import { useProvinces, useDistricts, useSectors, useCells, useVillages } from "@/hooks/useLocations";
 import { nidaApi } from "@/api/nidaService";
 import { authApi } from "@/api/authApi";
@@ -663,6 +664,14 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
   };
 
   const handleSubmit = async () => {
+    {
+      const nid = String(formData.national_id || "").trim();
+      const isPassportDoc = String(formData.registration_document_type || "").toLowerCase() === "passport";
+      if (!isPassportDoc && nid && nid !== String(fetchedUser?.national_id || "") && !isValidNationalId(nid)) {
+        toast({ title: "Invalid National ID", description: NATIONAL_ID_ERROR, variant: "destructive" });
+        return;
+      }
+    }
     // Validate required fields for the active step when worker is completing their profile
     if (isWorker && isRegUserLocked) {
       if (currentStep === 0) {
@@ -1088,9 +1097,10 @@ export const EditUserFormPage: React.FC<EditUserFormPageProps> = ({ user, userId
                         value={formData.national_id}
                         disabled={isRegUserLocked && Boolean(fetchedUser.national_id)}
                         onChange={(e) => {
-                          handleChange("national_id", e.target.value);
+                          handleChange("national_id", sanitizeNationalId(e.target.value));
                           setNidaVerified(false);
                         }}
+                        inputMode="numeric"
                         maxLength={16}
                         className={`flex-1 bg-transparent px-3.5 h-11 text-sm outline-none text-slate-800 placeholder-slate-400 font-mono ${isRegUserLocked && Boolean(fetchedUser.national_id) ? "opacity-80 cursor-not-allowed" : ""}`}
                       />

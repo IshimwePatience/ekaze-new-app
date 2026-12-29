@@ -4,6 +4,7 @@ const { ensureUserRoleProfile } = require('../services/roleIsolationService');
 const { sendEmail } = require('../services/emailService');
 const { sendSMS } = require('../services/smsService');
 const { HEAVY_TRUCK, normalizeFleetCategory } = require('../utils/fleetCategory');
+const { nationalIdError } = require('../utils/nationalId');
 
 const getUsers = async (req, res, next) => {
   try {
@@ -335,6 +336,8 @@ const createUser = async (req, res, next) => {
       }
     }
     const cleanNationalId = (!isIdExempt && national_id && String(national_id).trim()) ? String(national_id).trim() : null;
+    const createNidErr = nationalIdError(cleanNationalId);
+    if (createNidErr) return res.status(400).json({ success: false, message: createNidErr });
 
     if (phone && String(phone).trim()) {
       const existingPhone = await User.findOne({ where: { phone: String(phone).trim() } });
@@ -496,6 +499,15 @@ const updateUser = async (req, res, next) => {
     const { id } = req.params;
     const user = await User.findByPk(id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    // National ID must be 16 digits when it is new or changed (passport holders and legacy values are left alone)
+    if (req.body.national_id !== undefined && String(req.body.registration_document_type || '').toLowerCase() !== 'passport') {
+      const incomingNid = String(req.body.national_id || '').trim();
+      if (incomingNid && incomingNid !== String(user.national_id || '')) {
+        const updNidErr = nationalIdError(incomingNid);
+        if (updNidErr) return res.status(400).json({ success: false, message: updNidErr });
+      }
+    }
 
     if (req.body.company_category !== undefined && req.body.company_category !== '' && !normalizeFleetCategory(req.body.company_category)) {
       return res.status(400).json({

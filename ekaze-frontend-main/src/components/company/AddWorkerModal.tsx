@@ -320,7 +320,9 @@ const AddWorkerModal = ({
                           required: t('company.workersContent.addWorkerModal.required'),
                           minLength: { value: 16, message: t('company.workersContent.addWorkerModal.nationalIdLength') },
                           maxLength: { value: 16, message: t('company.workersContent.addWorkerModal.nationalIdLength') },
+                          pattern: { value: /^\d{16}$/, message: t('company.workersContent.addWorkerModal.nationalIdLength') },
                         })}
+                        inputMode="numeric"
                         placeholder={t('company.workersContent.addWorkerModal.nationalIdPlaceholder')}
                         maxLength={16}
                         disabled={nidaVerified}

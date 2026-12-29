@@ -12,6 +12,7 @@ const { sendSMS } = require('../services/smsService');
 const { getSettingValue } = require('./settingsController');
 const { v4: uuidv4 } = require('uuid');
 const { Op } = require('sequelize');
+const { nationalIdError } = require('../utils/nationalId');
 
 // Helper to save profile photos from uploaded files or base64 data URLs
 const saveProfilePhoto = (files, file, rawPhoto) => {
@@ -894,6 +895,12 @@ const registerWorker = async (req, res, next) => {
       return req.body ? req.body[field] : undefined;
     };
 
+    {
+      const docType = String(getVal(undefined, 'registration_document_type') || '').toLowerCase();
+      const nidErr = docType === 'passport' ? null : nationalIdError(getVal(national_id, 'national_id'));
+      if (nidErr) return res.status(400).json({ success: false, message: nidErr });
+    }
+
     const getArray = (val, field) => {
       if (Array.isArray(val) && val.length > 0) return val;
       if (typeof val === 'string' && val) return [val];
@@ -1038,6 +1045,8 @@ const registerEmployer = async (req, res, next) => {
     };
 
     const resolvedNationalId = getVal(national_id, 'national_id') || null;
+    const nidErr = nationalIdError(resolvedNationalId);
+    if (nidErr) return res.status(400).json({ success: false, message: nidErr });
     const resolvedPassportNumber = getVal(passport_number, 'passport_number') || null;
     const resolvedPhone = getVal(phone, 'phone') || null;
     const resolvedEmail = getVal(email, 'email') || null;
@@ -1144,6 +1153,8 @@ const registerCompany = async (req, res, next) => {
     };
 
     const resolvedNationalId = getVal(national_id, 'national_id') || null;
+    const nidErr = nationalIdError(resolvedNationalId);
+    if (nidErr) return res.status(400).json({ success: false, message: nidErr });
     const resolvedPassportNumber = getVal(passport_number, 'passport_number') || null;
     const resolvedPhone = getVal(phone, 'phone') || null;
     const resolvedEmail = getVal(email, 'email') || null;

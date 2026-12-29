@@ -15,14 +15,16 @@ interface TableTabsProps<T extends string = string> {
   className?: string;
 }
 
+// Pill tab design: 44px pills, 16px labels, bold active tab on a soft gray pill,
+// round count badges (white on the active tab, soft gray on the others).
 export const tableTabBadgeClass =
-  "inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full text-xs font-medium transition-colors bg-[#eef1f5] text-slate-600 group-data-[state=active]:bg-white group-data-[state=active]:text-slate-900 group-data-[state=active]:font-semibold";
+  "inline-flex items-center justify-center min-w-[28px] h-7 px-2.5 rounded-full text-[13px] font-medium transition-colors bg-[#eef2f6] text-slate-600 group-data-[state=active]:bg-white group-data-[state=active]:text-slate-900 group-data-[state=active]:font-semibold";
 
 export const tableTabListClass =
-  "bg-white px-0 py-2.5 h-auto border-b border-slate-200 w-full justify-start rounded-none gap-2 flex items-center overflow-x-auto no-scrollbar";
+  "bg-white px-0 py-3 h-auto border-b border-slate-200 w-full justify-start rounded-none gap-2 flex items-center overflow-x-auto no-scrollbar";
 
 export const tableTabTriggerClass =
-  "group px-3.5 py-1.5 rounded-lg text-[13.5px] font-medium whitespace-nowrap transition-colors inline-flex items-center gap-2 cursor-pointer shrink-0 border-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 data-[state=active]:bg-[#eef1f5] data-[state=active]:text-slate-900 data-[state=active]:font-semibold data-[state=active]:shadow-none";
+  "group h-11 px-[18px] rounded-xl text-[16px] font-medium whitespace-nowrap transition-colors inline-flex items-center gap-2.5 cursor-pointer shrink-0 border-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 data-[state=active]:bg-[#e8edf3] data-[state=active]:text-slate-900 data-[state=active]:font-semibold data-[state=active]:shadow-none";
 
 /**
  * Shared table tab strip using the pill design:
@@ -36,40 +38,20 @@ export function TableTabs<T extends string = string>({
   className,
 }: TableTabsProps<T>) {
   return (
-    <div
-      className={cn(
-        "border-b border-slate-200 px-0 py-2.5 bg-white flex items-center gap-2 overflow-x-auto no-scrollbar",
-        className
-      )}
-    >
+    <div className={cn(tableTabListClass, className)}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.key;
         return (
           <button
             key={tab.key}
             type="button"
+            data-state={isActive ? "active" : "inactive"}
             onClick={() => onChange(tab.key)}
-            className={cn(
-              "px-3.5 py-1.5 rounded-lg text-[13.5px] whitespace-nowrap transition-colors inline-flex items-center gap-2 cursor-pointer shrink-0 border-0",
-              isActive
-                ? "bg-[#eef1f5] text-slate-900 font-semibold"
-                : "bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-50"
-            )}
+            className={tableTabTriggerClass}
           >
             {tab.icon}
             <span>{tab.label}</span>
-            {tab.count !== undefined && (
-              <span
-                className={cn(
-                  "inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full text-xs font-medium transition-colors",
-                  isActive
-                    ? "bg-white text-slate-900 font-semibold"
-                    : "bg-[#eef1f5] text-slate-600"
-                )}
-              >
-                {tab.count}
-              </span>
-            )}
+            {tab.count !== undefined && <span className={tableTabBadgeClass}>{tab.count}</span>}
           </button>
         );
       })}

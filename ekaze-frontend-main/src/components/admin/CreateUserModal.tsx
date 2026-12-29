@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { useCreateUser } from "@/hooks/useUsers";
 import { useToast } from "@/hooks/use-toast";
+import { isValidNationalId, sanitizeNationalId, NATIONAL_ID_ERROR } from "@/lib/nationalId";
 import { useProvinces, useDistricts, useSectors, useCells, useVillages } from "@/hooks/useLocations";
 import type { CreateUserRequest } from "@/types/user.types";
 import ReactSelect from 'react-select';
@@ -359,6 +360,15 @@ const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole ?? null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (
+      !["admin", "police", "supervisor"].includes(String(selectedRole || "").toLowerCase()) &&
+      formData.national_id &&
+      !isValidNationalId(formData.national_id)
+    ) {
+      toast({ title: "Invalid National ID", description: NATIONAL_ID_ERROR, variant: "destructive" });
+      return;
+    }
 
     // Role-specific validation
     if (selectedRole === 'company') {
@@ -1137,7 +1147,8 @@ const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole ?? null);
                             id="national_id"
                             placeholder={t("admin.createUser.nationalIdPlaceholder")}
                             value={formData.national_id}
-                            onChange={(e) => setFormData({ ...formData, national_id: e.target.value })}
+                            onChange={(e) => setFormData({ ...formData, national_id: sanitizeNationalId(e.target.value) })}
+                            inputMode="numeric"
                             className="text-xs h-9"
                             maxLength={16}
                             minLength={16}

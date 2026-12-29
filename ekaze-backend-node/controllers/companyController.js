@@ -1,5 +1,6 @@
 const { Company, Worker, User, Employer, HiringRequest, Employment, Transaction, Incident } = require('../models');
 const { Op } = require('sequelize');
+const { nationalIdError } = require('../utils/nationalId');
 const { HEAVY_TRUCK, VIP_CARS, FLEET_CATEGORY_LABELS, categoryOfCompany, normalizeLicenceNumber, validateVipLicence } = require('../utils/fleetCategory');
 const QRCode = require('qrcode');
 const paymentService = require('../services/paymentService');
@@ -706,6 +707,10 @@ const updateCompanyWorker = async (req, res, next) => {
       if (req.body.registration_document_type) worker.user.registration_document_type = req.body.registration_document_type;
       if (uploadedPhoto) worker.user.profile_photo = uploadedPhoto;
       if (req.body.national_id && req.body.national_id !== worker.user.national_id) {
+        if (String(req.body.registration_document_type || '').toLowerCase() !== 'passport') {
+          const updDriverNidErr = nationalIdError(req.body.national_id);
+          if (updDriverNidErr) return res.status(400).json({ success: false, message: updDriverNidErr });
+        }
         const dupUser = await User.findOne({ where: { national_id: req.body.national_id } });
         if (dupUser && dupUser.id !== worker.user.id) {
           return res.status(400).json({ success: false, message: 'Another user with this National ID already exists.' });
@@ -3306,6 +3311,10 @@ const createCompanyWorker = async (req, res, next) => {
 
     const resolvedNationalId = getVal('national_id', 'nid', 'document_number');
     const resolvedPassportNumber = getVal('passport_number', 'passport');
+    if (String(getVal('registration_document_type') || '').toLowerCase() !== 'passport') {
+      const driverNidErr = nationalIdError(resolvedNationalId);
+      if (driverNidErr) return res.status(400).json({ success: false, message: driverNidErr });
+    }
     const resolvedPhone = getVal('phone', 'telephone', 'mobile');
     const resolvedEmail = getVal('email');
     const resolvedFirstName = getVal('first_name', 'firstName') || (b.name ? b.name.split(' ')[0] : 'Driver');

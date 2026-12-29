@@ -741,9 +741,14 @@ export const WorkerRegistrationForm = ({ onSuccess }: WorkerRegistrationFormProp
                   <div className="flex-1 space-y-1">
                     <input
                       id="national_id"
-                      {...register('national_id')}
+                      {...register('national_id', {
+                        validate: (v) =>
+                          documentType !== 'nida' ||
+                          /^\d{16}$/.test(String(v || '')) ||
+                          'National ID must be exactly 16 digits.',
+                      })}
                       onChange={(e) => {
-                        const cleanDigits = e.target.value.replace(/\D/g, '');
+                        const cleanDigits = e.target.value.replace(/\D/g, '').slice(0, 16);
                         setValue('national_id', cleanDigits);
                         if (cleanDigits.length !== 16) {
                           setNidCheckPassed(false);

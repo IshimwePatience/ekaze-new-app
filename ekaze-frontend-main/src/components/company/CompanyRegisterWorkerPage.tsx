@@ -11,6 +11,7 @@ import type { NewWorkerRegistrationPayload } from "@/types/company.types";
 import { Plus, Trash2, Check, Briefcase, GraduationCap, Award, User, ShieldCheck } from "lucide-react";
 import { companyApi } from "@/api/companyService";
 import { useAuth } from "@/hooks/useAuth";
+import { isValidNationalId, sanitizeNationalId, NATIONAL_ID_ERROR } from "@/lib/nationalId";
 import { fleetCategoryLabel, normalizeFleetCategory, type FleetCategory } from "@/lib/fleetCategory";
 
 interface WorkExperienceItem {
@@ -438,6 +439,14 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
       });
       return false;
     }
+    if (documentType === "nida" && !isValidNationalId(idNumber)) {
+      toast({
+        title: "Invalid National ID",
+        description: `${NATIONAL_ID_ERROR} You entered ${idNumber.trim().length}.`,
+        variant: "destructive",
+      });
+      return false;
+    }
     if (!firstName.trim() || !lastName.trim()) {
       toast({
         title: "Names Required",
@@ -573,7 +582,8 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
     const fullPhoneNumber = `${countryCode}${phoneRaw.replace(/^0+/, "")}`;
 
     const payload: NewWorkerRegistrationPayload = {
-      national_id: idNumber.trim(),
+      // Only a real National ID goes in national_id; passports go in passport_number
+      national_id: documentType === "nida" ? idNumber.trim() : "",
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       phone: fullPhoneNumber,
@@ -709,12 +719,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
       {/* ── STEP 1: IDENTITY & PERSONAL DETAILS ── */}
       {currentStep === 1 && (
         <div className="space-y-6 text-left animate-in fade-in duration-200">
-          <div
-            className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${
-              isVipFleet ? "border-amber-200 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-700"
-            }`}
-          >
-            <ShieldCheck className={`w-4 h-4 mt-0.5 shrink-0 ${isVipFleet ? "text-amber-600" : "text-slate-500"}`} />
+          <div className="text-sm text-slate-700">
             <div>
               <p className="font-semibold">Fleet type: {fleetCategoryLabel(fleetCategory)}</p>
               <p className="text-xs mt-0.5">
@@ -736,7 +741,11 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                 <button
                   type="button"
                   disabled={readOnly}
-                  onClick={() => { if (!readOnly) setDocumentType("nida"); }}
+                  onClick={() => {
+                    if (readOnly) return;
+                    setDocumentType("nida");
+                    setIdNumber((prev) => sanitizeNationalId(prev));
+                  }}
                   className={`flex items-center gap-2.5 group ${readOnly ? "cursor-default" : "cursor-pointer"}`}
                 >
                   {documentType === "nida" ? (
@@ -777,12 +786,16 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
                   type="text"
                   placeholder={
                     documentType === "nida"
-                      ? "Type National ID number (e.g. 1199...)"
+                      ? "Type 16-digit National ID number (e.g. 1199...)"
                       : "Type Passport number (e.g. PC1234567)"
                   }
                   value={idNumber}
                   disabled={readOnly}
-                  onChange={(e) => setIdNumber(e.target.value)}
+                  inputMode={documentType === "nida" ? "numeric" : "text"}
+                  maxLength={documentType === "nida" ? 16 : undefined}
+                  onChange={(e) =>
+                    setIdNumber(documentType === "nida" ? sanitizeNationalId(e.target.value) : e.target.value)
+                  }
                   required
                 />
               </FormField>
@@ -936,7 +949,7 @@ export const CompanyRegisterWorkerPage: React.FC<CompanyRegisterWorkerPageProps>
             title={isVipFleet ? "4. Driver's Licence (required for VIP Cars / Abasare)" : "4. Driving Permit & Category"}
           >
             {isVipFleet && (
-              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+              <p className="text-xs text-slate-700">
                 VIP Cars (Abasare) drivers must have a valid driver's licence. The licence number is used to identify
                 the driver, so it must be unique and must not be expired.
               </p>

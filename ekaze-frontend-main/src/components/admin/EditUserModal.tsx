@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useUpdateUser } from "@/hooks/useUsers";
 import { useToast } from "@/hooks/use-toast";
+import { isValidNationalId, sanitizeNationalId, NATIONAL_ID_ERROR } from "@/lib/nationalId";
 import { useProvinces, useDistricts, useSectors, useCells, useVillages } from "@/hooks/useLocations";
 import type { User, UpdateUserRequest } from "@/types/user.types";
 import ReactSelect from 'react-select';
@@ -129,6 +130,12 @@ const EditUserModal = ({ isOpen, onClose, user }: EditUserModalProps) => {
     e.preventDefault();
 
     if (!user) return;
+
+    const nid = String(formData.national_id || "").trim();
+    if (nid && nid !== String((user as any).national_id || "") && !isValidNationalId(nid)) {
+      toast({ title: "Invalid National ID", description: NATIONAL_ID_ERROR, variant: "destructive" });
+      return;
+    }
 
     try {
       await updateUser.mutateAsync({ id: user.id, data: formData });
@@ -242,7 +249,8 @@ const EditUserModal = ({ isOpen, onClose, user }: EditUserModalProps) => {
                         id="national_id"
                         placeholder="Enter National ID"
                         value={formData.national_id}
-                        onChange={(e) => setFormData({ ...formData, national_id: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, national_id: sanitizeNationalId(e.target.value) })}
+                        inputMode="numeric"
                         className="text-xs h-9"
                         maxLength={16}
                         minLength={16}
