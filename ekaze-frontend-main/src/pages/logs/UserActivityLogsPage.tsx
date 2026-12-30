@@ -322,7 +322,7 @@ export const UserActivityLogsPage: React.FC = () => {
   return (
     <div
       className="min-h-screen bg-white text-[#202124] flex flex-col selection:bg-[#c2e7ff] selection:text-[#004380]"
-      style={{ fontFamily: "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" }}
+      style={{ fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" }}
     >
       {/* Top Google-style Navigation Header */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 lg:px-12 flex items-center justify-between h-16 shrink-0 shadow-xs">

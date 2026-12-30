@@ -102,7 +102,7 @@ class _StatsBody extends StatelessWidget {
           if (isPolice) _StatRow(icon: Icons.swap_horiz, color: AppColors.primary, label: 'Transfers', value: stats.period('transfers')),
           if (stats.hasTrips) ...[
             _StatRow(icon: Icons.local_taxi_outlined, color: AppColors.primary, label: 'Trips', value: stats.trips('trips_in_period')),
-            _StatRow(icon: Icons.schedule, color: AppColors.amber, label: 'Trips now', value: stats.trips('active_trips')),
+            _StatRow(icon: Icons.schedule, color: AppColors.primary, label: 'Trips now', value: stats.trips('active_trips')),
             _StatRow(icon: Icons.photo_camera_outlined, color: AppColors.primary, label: 'Street reports', value: stats.trips('reports_in_period')),
           ],
           if (isPolice && stats.bars.isNotEmpty) ...[

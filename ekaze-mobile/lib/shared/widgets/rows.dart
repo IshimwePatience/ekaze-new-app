@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 
 enum StepStatus { done, current, todo }
 
-/// Step row with a status circle: green check (done), amber dot (current), grey (todo).
+/// Step row with a status circle: green check (done), blue dot (current), grey (todo).
 class StepRow extends StatelessWidget {
   const StepRow({super.key, required this.label, this.value, required this.state, this.onTap, this.trailing, this.leading, this.boxed = false});
 
@@ -76,8 +76,8 @@ class _StepCircle extends StatelessWidget {
       case StepStatus.current:
         return CircleAvatar(
           radius: 22,
-          backgroundColor: AppColors.amberSoft,
-          child: CircleAvatar(radius: 7, backgroundColor: AppColors.amber),
+          backgroundColor: AppColors.primarySoft,
+          child: CircleAvatar(radius: 7, backgroundColor: AppColors.primary),
         );
       case StepStatus.todo:
         return CircleAvatar(radius: 22, backgroundColor: AppColors.surfaceMuted);

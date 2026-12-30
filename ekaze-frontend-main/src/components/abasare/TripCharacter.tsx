@@ -14,7 +14,7 @@ export const TripCharacter = ({ id, active, size = 40 }: { id: number; active: b
       </span>
       <span
         className={`absolute right-0 bottom-0 inline-flex items-center justify-center rounded-full border-2 border-white ${
-          active ? "bg-[#F5B000]" : "bg-green-700"
+          active ? "bg-[#2478b8]" : "bg-green-700"
         }`}
         style={{ width: 18, height: 18 }}
       >

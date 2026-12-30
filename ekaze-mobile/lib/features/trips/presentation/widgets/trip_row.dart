@@ -151,7 +151,7 @@ class TripAvatar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: active ? AppColors.amber : AppColors.green,
+                color: active ? AppColors.primary : AppColors.green,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.surface, width: 2),
               ),

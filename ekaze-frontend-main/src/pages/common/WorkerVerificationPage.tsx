@@ -166,7 +166,7 @@ export const WorkerVerificationPage: React.FC = () => {
     <div
       className="min-h-screen w-full bg-[#fbfbfb] text-[#16191f] flex flex-col justify-between relative selection:bg-[#0073bb]/20 print:bg-white print:p-0"
       style={{
-        fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       <AwsCubesBackground />
@@ -181,7 +181,7 @@ export const WorkerVerificationPage: React.FC = () => {
               onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
               className="inline-flex items-center gap-1.5 text-[14px] text-[#0073bb] hover:underline cursor-pointer select-none font-medium bg-transparent border-none p-0 focus:outline-none"
               style={{
-                fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
               }}
             >
               <span>{lang === 'eng' ? 'English' : 'Kinyarwanda'}</span>
@@ -200,7 +200,7 @@ export const WorkerVerificationPage: React.FC = () => {
                     lang === 'eng' ? 'bg-[#f2f8fd] text-[#0073bb] font-bold' : 'text-[#16191f] hover:bg-slate-50'
                   }`}
                   style={{
-                    fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                    fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                   }}
                 >
                   <span>English</span>
@@ -216,7 +216,7 @@ export const WorkerVerificationPage: React.FC = () => {
                     lang === 'kin' ? 'bg-[#f2f8fd] text-[#0073bb] font-bold' : 'text-[#16191f] hover:bg-slate-50'
                   }`}
                   style={{
-                    fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                    fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                   }}
                 >
                   <span>Kinyarwanda</span>
@@ -244,7 +244,7 @@ export const WorkerVerificationPage: React.FC = () => {
         <div
           className="w-full max-w-[680px] bg-white rounded-[16px] border border-[#d5dbdb] shadow-[0_1px_1px_0_rgba(0,28,36,0.3),0_1px_24px_0_rgba(0,28,36,0.12)] p-6 sm:p-8 text-left print:shadow-none print:border-none print:p-0"
           style={{
-            fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
           }}
         >
           {loading ? (
@@ -398,7 +398,7 @@ export const WorkerVerificationPage: React.FC = () => {
                   onClick={() => window.print()}
                   className="h-[36px] px-6 rounded-full bg-[#0073bb] hover:bg-[#005f9e] text-white text-[14px] font-bold transition-colors cursor-pointer border-none shrink-0 print:hidden"
                   style={{
-                    fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                    fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                   }}
                 >
                   {lang === 'kin' ? 'Gucapa icyemezo' : 'Print certificate'}

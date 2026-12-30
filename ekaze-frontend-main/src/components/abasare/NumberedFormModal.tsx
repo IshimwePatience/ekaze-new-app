@@ -59,7 +59,7 @@ export const NumberedFormModal: React.FC<NumberedFormModalProps> = ({
   const shownPills = pills.filter(Boolean) as string[];
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-[480px] bg-white text-[#3c4043] rounded-[28px] p-6 font-['Roboto',_'Google_Sans',_sans-serif] tracking-[0.2px] text-left relative shadow-[0_12px_40px_rgba(0,0,0,0.18)] max-h-[92vh] flex flex-col">
+      <div className="w-full max-w-[480px] bg-white text-[#3c4043] rounded-[28px] p-6 font-['Golos_Text',_sans-serif] tracking-[0.2px] text-left relative shadow-[0_12px_40px_rgba(0,0,0,0.18)] max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between pb-3">
           <div className="flex flex-col gap-[3px] p-1 opacity-60">
             <span className="w-4 h-[2px] bg-[#444746] rounded-full" />

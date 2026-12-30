@@ -44,7 +44,7 @@ export const PageHeaderBreadcrumb: React.FC<PageHeaderBreadcrumbProps> = ({
         <div className={`flex items-center justify-between gap-4 py-1.5 ${className}`}>
             <div
                 className="flex items-center flex-wrap text-[14px] font-normal leading-5 text-slate-700"
-                style={{ fontFamily: "'Open Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}
+                style={{ fontFamily: "'Golos Text', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}
             >
                 <button
                     type="button"
