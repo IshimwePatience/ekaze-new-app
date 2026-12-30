@@ -104,3 +104,16 @@
   padding: 0 !important;
   justify-content: center !important;
 }
+
+/* Tables only: badges/pills inside cells (status, payment method like MTN) show as plain text,
+   with no background colour and no border. Text and icons stay. */
+.ek-console .ek-page main table td span[class*="bg-"][class*="px-"],
+.ek-console .ek-page main table td div[class*="bg-"][class*="px-"],
+.ek-console .ek-page main table td span[class*="border"][class*="px-"],
+.ek-console .ek-page main table td div[class*="border"][class*="px-"][class*="rounded"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}

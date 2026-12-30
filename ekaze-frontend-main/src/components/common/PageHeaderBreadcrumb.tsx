@@ -40,52 +40,17 @@ export const PageHeaderBreadcrumb: React.FC<PageHeaderBreadcrumbProps> = ({
         }
     };
 
+    // Table pages: one big bold title, no breadcrumb and no description.
+    void items;
+    void handleDashboard;
     return (
-        <div className={`flex items-center justify-between gap-4 py-1.5 ${className}`}>
-            <div
-                className="flex items-center flex-wrap text-[14px] font-normal leading-5 text-slate-700"
-                style={{ fontFamily: "'Golos Text', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}
+        <div className={`flex items-center justify-between gap-4 pt-2 pb-3 ${className}`}>
+            <h1
+                className="text-[30px] md:text-[34px] font-bold leading-tight tracking-[-0.02em] text-[#1f2a37] m-0"
+                style={{ fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", fontSize: 34, fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.02em", color: "#1f2a37" }}
             >
-                <button
-                    type="button"
-                    onClick={handleDashboard}
-                    className="text-[#1b6eb2] hover:text-[#155a93] hover:underline cursor-pointer transition-colors bg-transparent border-none p-0 font-medium text-[13.5px] leading-5"
-                >
-                    Dashboard
-                </button>
-
-                <span className="text-slate-400 mx-1.5 font-normal text-[13.5px] select-none">/</span>
-
-                {items && items.length > 0 ? (
-                    <>
-                        {items.map((it, idx) => (
-                            <React.Fragment key={idx}>
-                                {it.onClick ? (
-                                    <button
-                                        type="button"
-                                        onClick={it.onClick}
-                                        className="text-[#1b6eb2] hover:text-[#155a93] hover:underline cursor-pointer transition-colors bg-transparent border-none p-0 font-medium text-[13.5px] leading-5"
-                                    >
-                                        {it.label}
-                                    </button>
-                                ) : (
-                                    <span className="text-slate-600 font-normal text-[14px] leading-5">
-                                        {it.label}
-                                    </span>
-                                )}
-                                <span className="text-slate-400 mx-1.5 font-normal text-[13.5px] select-none">/</span>
-                            </React.Fragment>
-                        ))}
-                        <span className="text-slate-800 font-normal text-[14px] leading-5">
-                            {title}
-                        </span>
-                    </>
-                ) : (
-                    <span className="text-slate-800 font-normal text-[14px] leading-5">
-                        {title}
-                    </span>
-                )}
-            </div>
+                {title}
+            </h1>
 
             {children && (
                 <div className="flex items-center gap-3 shrink-0">
