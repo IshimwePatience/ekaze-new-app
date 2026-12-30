@@ -41,12 +41,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             _Tab('Profile', Icons.person_outline, Icons.person, ProfileScreen()),
           ],
         AppRole.bar => const [
-            _Tab('Dashboard', Icons.dashboard_outlined, Icons.dashboard, AbasareDashboardScreen()),
+            _Tab('Dashboard', Icons.home_outlined, Icons.home, AbasareDashboardScreen()),
             _Tab('Abasare', Icons.groups_outlined, Icons.groups, DriversScreen()),
             _Tab('Profile', Icons.person_outline, Icons.person, ProfileScreen()),
           ],
         _ => const [
-            _Tab('Dashboard', Icons.dashboard_outlined, Icons.dashboard, AbasareDashboardScreen()),
+            _Tab('Dashboard', Icons.home_outlined, Icons.home, AbasareDashboardScreen()),
             _Tab('Abasare', Icons.groups_outlined, Icons.groups, DriversScreen()),
             _Tab('Reports', Icons.report_outlined, Icons.report, ReportsScreen()),
             _Tab('Trips', Icons.local_taxi_outlined, Icons.local_taxi, TripsScreen()),

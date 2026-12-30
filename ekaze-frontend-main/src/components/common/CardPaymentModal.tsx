@@ -60,7 +60,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
         hideCloseButton={true}
         className="sm:max-w-[720px] w-[95vw] max-w-[95vw] bg-white text-[#222222] border border-slate-200 rounded-lg p-0 shadow-2xl overflow-hidden text-left"
         style={{
-          fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
         }}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 p-8 sm:p-9 pb-6">

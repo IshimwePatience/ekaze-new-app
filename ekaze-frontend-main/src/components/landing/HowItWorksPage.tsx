@@ -22,7 +22,7 @@ export const HowItWorksPage = () => {
     <div
       className="min-h-screen bg-white text-slate-900 font-sans flex flex-col justify-between"
       style={{
-        fontFamily: "'Golos Text', 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Inter', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       <div>
@@ -66,7 +66,7 @@ export const HowItWorksPage = () => {
               <div className="py-1">
                 <h1
                   className="text-2xl sm:text-4xl lg:text-[46px] font-black text-white leading-[1.05] tracking-tight uppercase drop-shadow-md"
-                  style={{ fontFamily: "'Golos Text', 'Golos Text', sans-serif" }}
+                  style={{ fontFamily: "'Inter', 'Inter', sans-serif" }}
                 >
                   {isRw ? (
                     <>
@@ -83,7 +83,7 @@ export const HowItWorksPage = () => {
 
                 <p
                   className="text-base sm:text-xl lg:text-[22px] font-normal text-white/95 mt-1.5 sm:mt-2 drop-shadow-sm tracking-wide"
-                  style={{ fontFamily: "'Golos Text', 'Golos Text', sans-serif" }}
+                  style={{ fontFamily: "'Inter', 'Inter', sans-serif" }}
                 >
                   {isRw ? "Ni iki tugiye gukora uyu munsi?" : "What are we doing today?"}
                 </p>
@@ -93,7 +93,7 @@ export const HowItWorksPage = () => {
               <div className="pt-1">
                 <p
                   className="text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase mb-2.5 opacity-95 drop-shadow-xs"
-                  style={{ fontFamily: "'Golos Text', 'Golos Text', sans-serif" }}
+                  style={{ fontFamily: "'Inter', 'Inter', sans-serif" }}
                 >
                   {isRw ? "Kuramo porogaramu yawe ya Ekaze" : "Download your Ekaze app"}
                 </p>

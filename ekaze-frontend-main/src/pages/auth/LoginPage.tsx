@@ -505,7 +505,7 @@ const LoginPage = () => {
     <div
       className="relative min-h-screen bg-white"
       style={{
-        fontFamily: "'Golos Text', 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Inter', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       {/* Background Home Page so user stays on home with Hero inline login */}
@@ -541,7 +541,7 @@ const LoginPage = () => {
         <div
           className="relative z-10 w-[95vw] sm:w-[720px] max-w-[95vw] bg-white text-[#222222] rounded-lg shadow-2xl border border-slate-200 overflow-hidden text-left my-auto animate-in fade-in zoom-in-95 duration-200"
           style={{
-            fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
           }}
         >
           {/* Main 2-Column Section */}
@@ -617,7 +617,7 @@ const LoginPage = () => {
                         if (loginError) setLoginError("");
                       }}
                       placeholder={isRw ? "Injiza imeri cyangwa numero ya telefoni" : "Enter your email or phone number"}
-                      style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                      style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                       className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#005a9c] focus:outline-none transition-colors bg-white"
                       required
                     />
@@ -633,7 +633,7 @@ const LoginPage = () => {
                         if (loginError) setLoginError("");
                       }}
                       placeholder={isRw ? "Ijambobanga" : "Password"}
-                      style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                      style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                       className="login-dropdown-input w-full px-3.5 pr-10 rounded-[4px] border border-[#a5b2c0] focus:border-[#005a9c] focus:outline-none transition-colors bg-white"
                       required
                     />
@@ -801,7 +801,7 @@ const LoginPage = () => {
                       value={forgotPhone}
                       onChange={(e) => setForgotPhone(e.target.value)}
                       placeholder={isRw ? "Injiza imeri cyangwa numero ya telefoni" : "Enter your email or phone number"}
-                      style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                      style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                       className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#005a9c] focus:outline-none transition-colors bg-white"
                       autoFocus
                       required
@@ -870,7 +870,7 @@ const LoginPage = () => {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder={isRw ? "Ijambobanga Rishya" : "New Password"}
-                      style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                      style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                       className="login-dropdown-input w-full px-3.5 pr-10 rounded-[4px] border border-[#a5b2c0] focus:border-[#005a9c] focus:outline-none transition-colors bg-white"
                       required
                     />
@@ -889,7 +889,7 @@ const LoginPage = () => {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder={isRw ? "Emeza Ijambobanga" : "Confirm Password"}
-                      style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                      style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                       className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#005a9c] focus:outline-none transition-colors bg-white"
                       required
                     />

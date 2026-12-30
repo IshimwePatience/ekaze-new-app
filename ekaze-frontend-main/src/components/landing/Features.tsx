@@ -98,7 +98,7 @@ const Features = () => {
       id="features"
       className="pt-4 sm:pt-6 pb-14 sm:pb-20 bg-white scroll-mt-20 overflow-hidden"
       style={{
-        fontFamily: "'Golos Text', 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Inter', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}

@@ -109,7 +109,7 @@ export const RegisterDropdown: React.FC<RegisterDropdownProps> = ({
         ref={dropdownRef}
         className="absolute right-0 top-full mt-2 z-50 w-[95vw] sm:w-[740px] max-w-[95vw] bg-white text-[#222222] rounded-lg shadow-2xl border border-slate-200 overflow-hidden text-left"
         style={{
-          fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
         }}
       >
         {/* Main 2-Column Section */}

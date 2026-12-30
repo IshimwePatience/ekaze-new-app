@@ -450,7 +450,7 @@ export const MfaSetupPage: React.FC = () => {
     <div
       className="min-h-screen w-full bg-white text-[#16191f] flex flex-col justify-between relative selection:bg-[#0073bb]/20"
       style={{
-        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       <AwsCubesBackground />

@@ -187,7 +187,7 @@ const WorkerTerminateContractModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-[460px] bg-white text-[#3c4043] rounded-[28px] p-6 font-['Golos_Text',_sans-serif] tracking-[0.2px] text-left select-none relative shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
+      <div className="w-full max-w-[460px] bg-white text-[#3c4043] rounded-[28px] p-6 font-['Inter',_sans-serif] tracking-[0.2px] text-left select-none relative shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
         {/* Top Header Bar: Drag Handle on Left + Close X on Right */}
         <div className="flex items-center justify-between pb-3">
           <div className="flex flex-col gap-[3px] p-1 opacity-60 hover:opacity-100 transition-opacity cursor-grab">

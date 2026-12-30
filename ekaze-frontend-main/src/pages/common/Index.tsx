@@ -42,7 +42,7 @@ const Index = () => {
     <div
       className="min-h-screen bg-white"
       style={{
-        fontFamily: "'Golos Text', 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Inter', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       <GoogleOneTap />

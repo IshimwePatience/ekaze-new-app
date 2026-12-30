@@ -339,7 +339,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
     <div
       className="min-h-screen w-full bg-[#fbfbfb] text-[#16191f] flex flex-col justify-between relative selection:bg-[#0073bb]/20 print:bg-white print:p-0"
       style={{
-        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       }}
     >
       <style>{`
@@ -419,7 +419,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
           <div
             className="bg-white rounded-[14px] border border-[#d5dbdb] shadow-[0_1px_1px_0_rgba(0,28,36,0.25),0_1px_12px_0_rgba(0,28,36,0.08)] py-3 px-5 sm:py-3.5 sm:px-6 flex items-center justify-between gap-3"
             style={{
-              fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+              fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
             }}
           >
             {/* Service Card (Landscape) Title on the Left */}
@@ -436,7 +436,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
                 disabled={downloadingSide !== null}
                 className="h-[36px] px-4 rounded-full bg-[#0073bb] hover:bg-[#005f9e] disabled:opacity-75 text-white text-[13px] font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 border-none shadow-sm shrink-0"
                 style={{
-                  fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                 }}
               >
                 {downloadingSide === 'front' ? (
@@ -459,7 +459,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
                 disabled={downloadingSide !== null}
                 className="h-[36px] px-4 rounded-full bg-white hover:bg-[#f2f8fd] disabled:opacity-75 text-[#0073bb] border border-[#0073bb] text-[13px] font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-sm shrink-0"
                 style={{
-                  fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                 }}
               >
                 {downloadingSide === 'back' ? (
@@ -511,7 +511,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
                         backgroundSize: '100% 100%',
                         backgroundRepeat: 'no-repeat',
                         backgroundPosition: 'center',
-                        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                       }}
                     >
                       {/* Top Row: Centered "Service Card" Title with Company Logo on Left */}
@@ -629,7 +629,7 @@ export const WorkerCardsPrintPage: React.FC = () => {
                         backgroundSize: '100% 100%',
                         backgroundRepeat: 'no-repeat',
                         backgroundPosition: 'center',
-                        fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                       }}
                     >
                       {/* Top: Terms of Use Title */}

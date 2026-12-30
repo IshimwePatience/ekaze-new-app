@@ -8,7 +8,6 @@ import '../../../shared/widgets/paged_list.dart';
 import '../../../shared/widgets/peep_header.dart';
 import '../../../shared/widgets/rows.dart';
 import '../../../shared/widgets/state_views.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../application/abasare_providers.dart';
 import '../data/abasare_repository.dart';
 import '../data/models/abasare_driver.dart';
@@ -56,6 +55,7 @@ class _DriversScreenState extends ConsumerState<DriversScreen> {
                     value: _status,
                     onChanged: (v) => setState(() => _status = v),
                   ),
+                  const SizedBox(height: 12),
                 ],
               ),
             ),
@@ -65,13 +65,15 @@ class _DriversScreenState extends ConsumerState<DriversScreen> {
         onLoaded: (p) {
           if (p.page == 1 && mounted) setState(() => _counts = p.counts);
         },
+        grouped: true,
         itemBuilder: (context, d) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: ListRow(
-            leading: DriverAvatar(name: d.name, photo: d.photo, radius: 22, seed: d.id),
-            title: d.name,
-            subtitle: [if (isPolice) d.bar?.name, d.phone].whereType<String>().join(' · '),
-            trailing: StatusBadge(blocked: d.blocked),
+          child: StepRow(
+            label: [d.blocked ? 'Blocked' : 'Allowed', if (isPolice) d.bar?.name, d.phone].whereType<String>().join(' · '),
+            value: d.name,
+            state: StepStatus.done,
+            leading: DriverStatusAvatar(driver: d),
+            boxed: true,
             onTap: () => context.push('/drivers/${d.id}'),
           ),
         ),

@@ -11,6 +11,7 @@ import '../application/abasare_providers.dart';
 import '../data/abasare_repository.dart';
 import '../data/models/abasare_stats.dart';
 import '../../../shared/widgets/classic_refresh.dart';
+import '../../settings/presentation/settings_screen.dart';
 
 /// Abasare in the streets: Today / This Week / This Month.
 class AbasareDashboardScreen extends ConsumerStatefulWidget {
@@ -71,6 +72,8 @@ class _StatsBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const SizedBox(height: 4),
+          SettingsGroup(children: [
           _StatRow(
             icon: Icons.groups_outlined,
             color: AppColors.primary,
@@ -90,7 +93,9 @@ class _StatsBody extends StatelessWidget {
             _StatRow(icon: Icons.storefront_outlined, color: AppColors.primary, label: 'Bars', value: stats.total('bars'))
           else
             _StatRow(icon: Icons.swap_horiz, color: AppColors.primary, label: 'Transfers', value: stats.period('transfers')),
+          ]),
           _title('Activity'),
+          SettingsGroup(children: [
           _StatRow(
             icon: Icons.block,
             color: AppColors.red,
@@ -105,22 +110,20 @@ class _StatsBody extends StatelessWidget {
             _StatRow(icon: Icons.schedule, color: AppColors.primary, label: 'Trips now', value: stats.trips('active_trips')),
             _StatRow(icon: Icons.photo_camera_outlined, color: AppColors.primary, label: 'Street reports', value: stats.trips('reports_in_period')),
           ],
+          ]),
           if (isPolice && stats.bars.isNotEmpty) ...[
             _title('Bars'),
-            for (final b in stats.bars)
-              ListRow(
-                leading: CircleAvatar(radius: 22, backgroundColor: AppColors.primarySoft, child: const Icon(Icons.storefront_outlined, color: AppColors.primary)),
-                title: b.name,
-                subtitle: '${b.drivers} Abasare',
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _Count(value: b.allowed, color: AppColors.green),
-                    const SizedBox(width: 8),
-                    _Count(value: b.blocked, color: AppColors.red),
-                  ],
+            SettingsGroup(children: [
+              for (final b in stats.bars)
+                StepRow(
+                  label: '${b.drivers} Abasare · ${b.allowed} allowed · ${b.blocked} blocked',
+                  value: b.name,
+                  state: StepStatus.done,
+                  leading: _PeepIcon(seed: b.name.hashCode, icon: Icons.storefront_outlined, color: AppColors.primary),
+                  boxed: true,
+                  trailing: const SizedBox(),
                 ),
-              ),
+            ]),
           ],
         ],
       ),
@@ -141,12 +144,12 @@ class _StatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+      color: AppColors.surfaceMuted,
       child: Row(
         children: [
-          CircleAvatar(radius: 22, backgroundColor: color.withValues(alpha: 0.12), child: Icon(icon, color: color, size: 22)),
-          const SizedBox(width: 16),
+          _PeepIcon(seed: label.hashCode, icon: icon, color: color),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,16 +167,37 @@ class _StatRow extends StatelessWidget {
   }
 }
 
-class _Count extends StatelessWidget {
-  const _Count({required this.value, required this.color});
+/// Same look as an Umusare in the list: a character with a small coloured badge holding the icon.
+class _PeepIcon extends StatelessWidget {
+  const _PeepIcon({required this.seed, required this.icon, required this.color});
 
-  final int value;
+  final int seed;
+  final IconData icon;
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
-        child: Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
-      );
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(
+        children: [
+          Peep(seed: seed, size: 48),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.surface, width: 2),
+              ),
+              child: Icon(icon, size: 11, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

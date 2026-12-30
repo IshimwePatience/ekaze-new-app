@@ -4,9 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../shared/widgets/info_card.dart';
-import '../../../shared/widgets/primary_button.dart';
-import '../../../shared/widgets/status_badge.dart';
+import '../../../shared/widgets/rows.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../application/abasare_providers.dart';
 import '../data/abasare_repository.dart';
@@ -74,74 +73,70 @@ class _DriverDetailScreenState extends ConsumerState<DriverDetailScreen> {
         error: (e, _) => ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(driverDetailProvider(widget.driverId))),
         data: (dd) {
           final d = dd.driver;
+          final status = d.blocked
+              ? 'Blocked by ${Formatters.byRole(d.blockedByRole)} · ${Formatters.blockUntil(d.blockedUntil)}'
+              : 'Allowed to work';
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
               Row(
                 children: [
-                  DriverAvatar(name: d.name, photo: d.photo, radius: 32),
+                  DriverStatusAvatar(driver: d, size: 60),
                   const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(d.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 6),
-                        StatusBadge(blocked: d.blocked, large: true),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: Text(d.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
                 ],
               ),
               const SizedBox(height: 20),
-              InfoCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    InfoLine(icon: Icons.storefront_outlined, text: d.bar?.name ?? 'No Bar', bold: true),
-                    if (d.phone != null) InfoLine(icon: Icons.phone_outlined, text: d.phone!),
-                    if (d.nationalId != null) InfoLine(icon: Icons.badge_outlined, text: 'ID ${d.nationalId}'),
-                    if (d.licence != null) InfoLine(icon: Icons.credit_card_outlined, text: 'Licence ${d.licence}'),
-                  ],
+              // Details: same rows as a trip's details
+              SettingsGroup(children: [
+                StepRow(
+                  label: 'Status',
+                  value: status,
+                  state: d.blocked ? StepStatus.current : StepStatus.done,
+                  boxed: true,
                 ),
-              ),
-              if (d.blocked)
-                InfoCard(
-                  color: AppColors.redSoft,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Blocked by ${Formatters.byRole(d.blockedByRole)}',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.red)),
-                      InfoLine(icon: Icons.event_outlined, text: Formatters.blockUntil(d.blockedUntil), color: AppColors.red),
-                      if (d.blockReason != null) InfoLine(icon: Icons.notes, text: d.blockReason!, color: AppColors.red),
-                    ],
+                if (d.blocked && d.blockReason != null && d.blockReason!.isNotEmpty)
+                  StepRow(label: 'Reason', value: d.blockReason, state: StepStatus.done, boxed: true),
+                StepRow(label: 'Bar', value: d.bar?.name ?? 'No Bar', state: StepStatus.done, boxed: true),
+                if (d.phone != null) StepRow(label: 'Phone', value: d.phone, state: StepStatus.done, boxed: true),
+                if (d.nationalId != null) StepRow(label: 'National ID', value: d.nationalId, state: StepStatus.done, boxed: true),
+                if (d.licence != null) StepRow(label: 'Driving licence', value: d.licence, state: StepStatus.done, boxed: true),
+              ]),
+              const SizedBox(height: 20),
+              // Actions as words, like Settings
+              SettingsGroup(children: [
+                if (d.blocked)
+                  SettingsTile(
+                    title: 'Lift block',
+                    subtitle: 'Allow this driver to work again',
+                    icon: Icons.check_circle_outline,
+                    color: AppColors.surfaceMuted,
+                    onTap: _busy ? null : () => _unblock(d),
+                  )
+                else
+                  SettingsTile(
+                    title: 'Block',
+                    subtitle: 'Stop this driver from working',
+                    icon: Icons.block,
+                    danger: true,
+                    color: AppColors.surfaceMuted,
+                    onTap: _busy ? null : () => _block(d),
                   ),
+                SettingsTile(
+                  title: 'Transfer to another Bar',
+                  subtitle: d.blocked ? 'A blocked driver cannot be transferred' : null,
+                  icon: Icons.swap_horiz,
+                  color: AppColors.surfaceMuted,
+                  onTap: _busy || d.blocked ? null : () => _transfer(d),
                 ),
-              const SizedBox(height: 8),
-              if (d.blocked)
-                PrimaryButton(label: 'Lift block', color: AppColors.green, loading: _busy, onPressed: () => _unblock(d))
-              else
-                PrimaryButton(label: 'Block', color: AppColors.red, loading: _busy, onPressed: () => _block(d)),
-              const SizedBox(height: 10),
-              PrimaryButton(
-                label: 'Transfer to another Bar',
-                color: AppColors.surfaceMuted,
-                textColor: AppColors.text,
-                onPressed: _busy || d.blocked ? null : () => _transfer(d),
-              ),
-              if (d.blocked)
-                Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text('A blocked driver cannot be transferred.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                ),
-              const SizedBox(height: 24),
-              const Text('Block & transfer history', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 28),
+              const Text('Block & transfer history', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               if (dd.history.isEmpty)
                 Text('Nothing yet.', style: TextStyle(color: AppColors.textMuted))
               else
-                for (final h in dd.history) _HistoryItem(log: h),
+                SettingsGroup(children: [for (final h in dd.history) _HistoryItem(log: h)]),
             ],
           );
         },
@@ -162,31 +157,12 @@ class _HistoryItem extends StatelessWidget {
       'unblock' => (Icons.check_circle_outline, AppColors.green, 'Block lifted'),
       _ => (Icons.swap_horiz, AppColors.primary, 'Transferred ${log.from?.name ?? ''} → ${log.to?.name ?? ''}'),
     };
-    return InfoCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                if (log.reason != null && log.reason!.isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 3), child: Text(log.reason!)),
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(
-                    '${Formatters.byRole(log.byRole)}${log.byName != null ? ' · ${log.byName}' : ''} · ${Formatters.dateTime(log.createdAt)}',
-                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final by = '${Formatters.byRole(log.byRole)}${log.byName != null ? ' · ${log.byName}' : ''} · ${Formatters.dateTime(log.createdAt)}';
+    return SettingsTile(
+      title: title,
+      subtitle: log.reason != null && log.reason!.isNotEmpty ? '${log.reason}\n$by' : by,
+      leading: Icon(icon, color: color),
+      color: AppColors.surfaceMuted,
     );
   }
 }

@@ -346,7 +346,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
         ref={dropdownRef}
         className="absolute right-0 top-full mt-2 z-50 w-[95vw] sm:w-[720px] max-w-[95vw] bg-white text-[#222222] rounded-lg shadow-2xl border border-slate-200 overflow-hidden text-left"
         style={{
-          fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
         }}
       >
         {/* Main 2-Column Section */}
@@ -419,7 +419,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
                     value={loginInput}
                     onChange={(e) => setLoginInput(e.target.value)}
                     placeholder={isRw ? "Injiza imeri cyangwa numero ya telefoni" : "Enter your email or phone number"}
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white"
                     autoFocus
                     required
@@ -433,7 +433,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={isRw ? "Ijambobanga" : "Password"}
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 pr-11 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white"
                     required
                   />
@@ -599,7 +599,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
                     value={forgotPhone}
                     onChange={(e) => setForgotPhone(e.target.value)}
                     placeholder={isRw ? "Injiza imeri cyangwa numero ya telefoni" : "Enter your email or phone number"}
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white"
                     autoFocus
                     required
@@ -656,7 +656,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
                     value={forgotOtp}
                     onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, ""))}
                     placeholder="6-Digit SMS Code"
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors tracking-widest font-mono bg-white"
                     autoFocus
                     required
@@ -669,7 +669,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder={isRw ? "Ijambobanga Rishya" : "New Password"}
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 pr-11 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white"
                     required
                   />
@@ -689,7 +689,7 @@ export const LoginDropdown: React.FC<LoginDropdownProps> = ({ isOpen, onClose, o
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder={isRw ? "Emeza Ijambobanga" : "Confirm Password"}
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white"
                     required
                   />

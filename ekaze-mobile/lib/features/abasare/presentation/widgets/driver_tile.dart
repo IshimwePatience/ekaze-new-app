@@ -33,6 +33,41 @@ class DriverAvatar extends StatelessWidget {
   }
 }
 
+/// Driver picture with a small status badge, like trips: green tick = allowed, red = blocked.
+class DriverStatusAvatar extends StatelessWidget {
+  const DriverStatusAvatar({super.key, required this.driver, this.size = 48});
+
+  final AbasareDriver driver;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final blocked = driver.blocked;
+    return SizedBox(
+      width: size + 4,
+      height: size + 4,
+      child: Stack(
+        children: [
+          DriverAvatar(name: driver.name, photo: driver.photo, radius: size / 2, seed: driver.id),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: blocked ? AppColors.red : AppColors.green,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.surface, width: 2),
+              ),
+              child: Icon(blocked ? Icons.block : Icons.check, size: 11, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class DriverTile extends StatelessWidget {
   const DriverTile({super.key, required this.driver, this.onTap});
 

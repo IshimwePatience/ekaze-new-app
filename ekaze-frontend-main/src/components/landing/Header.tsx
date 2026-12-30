@@ -396,7 +396,7 @@ const Header = () => {
           hideCloseButton={true}
           className="sm:max-w-[720px] w-[95vw] max-w-[95vw] bg-white text-[#222222] border border-slate-200 rounded-lg p-0 shadow-2xl overflow-hidden text-left"
           style={{
-            fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
           }}
         >
           {/* Main 2-Column Section */}
@@ -426,7 +426,7 @@ const Header = () => {
                     value={helpContact}
                     onChange={(e) => setHelpContact(e.target.value)}
                     placeholder={language === "kin" ? "Injiza imeri yawe" : "Enter your email address"}
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "50px" }}
                     className="login-dropdown-input w-full px-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white"
                     required
                   />
@@ -446,7 +446,7 @@ const Header = () => {
                         ? "Andika ikibazo cyawe cyangwa ubufasha ukeneye hano..."
                         : "Describe your question, request, or issue in detail here..."
                     }
-                    style={{ fontSize: "17px", fontFamily: "'Golos Text', Helvetica, sans-serif", lineHeight: "24px", height: "auto", minHeight: "115px" }}
+                    style={{ fontSize: "17px", fontFamily: "'Inter', Helvetica, sans-serif", lineHeight: "24px", height: "auto", minHeight: "115px" }}
                     className="login-dropdown-input w-full p-3.5 rounded-[4px] border border-[#a5b2c0] focus:border-[#2478b8] focus:outline-none transition-colors bg-white leading-relaxed resize-none"
                     required
                   />

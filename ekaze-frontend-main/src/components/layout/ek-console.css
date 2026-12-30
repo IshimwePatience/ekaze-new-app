@@ -90,7 +90,7 @@
   padding: 4px 16px 16px;
 }
 
-/* Headings: strong and tight, like the console design (font stays Golos Text) */
+/* Headings: strong and tight, like the console design (font stays Inter) */
 .ek-console .ek-page main h1,
 .ek-console .ek-page main h2 {
   letter-spacing: -0.02em;

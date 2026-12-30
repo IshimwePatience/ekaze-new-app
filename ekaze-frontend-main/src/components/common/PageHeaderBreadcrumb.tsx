@@ -47,7 +47,7 @@ export const PageHeaderBreadcrumb: React.FC<PageHeaderBreadcrumbProps> = ({
         <div className={`ek-page-title flex items-center justify-between gap-4 pt-2 pb-3 ${className}`}>
             <h1
                 className="text-[30px] md:text-[34px] font-bold leading-tight tracking-[-0.02em] text-[#1f2a37] m-0"
-                style={{ fontFamily: "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", fontSize: 34, fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.02em", color: "#1f2a37" }}
+                style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", fontSize: 34, fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.02em", color: "#1f2a37" }}
             >
                 {title}
             </h1>
