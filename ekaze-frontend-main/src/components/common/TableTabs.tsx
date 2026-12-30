@@ -18,14 +18,14 @@ interface TableTabsProps<T extends string = string> {
 // Pill tab design: 44px pills, 16px labels, bold active tab on a soft gray pill,
 // round count badges (white on the active tab, soft gray on the others).
 export const tableTabBadgeClass =
-  "inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full text-[12px] font-medium transition-colors bg-white/80 text-[#444746] group-data-[state=active]:bg-white group-data-[state=active]:text-[#1f1f1f]";
+  "inline-flex items-center justify-center min-w-[28px] h-7 px-2.5 rounded-full text-[13px] font-medium transition-colors bg-[#eef2f6] text-slate-600 group-data-[state=active]:bg-white group-data-[state=active]:text-slate-900";
 
 export const tableTabListClass =
   "bg-white px-0 py-3 h-auto border-b border-slate-200 w-full justify-start rounded-none gap-2 flex items-center overflow-x-auto no-scrollbar";
 
-// Drive-style tab chips: 14px medium dark text, soft blue-grey chip, grey chip when active. No icons.
+// Same pills as before; only the text changed to the Drive look (14px, medium, dark) and no icons.
 export const tableTabTriggerClass =
-  "ek-tab group h-12 px-5 rounded-xl text-[14px] font-medium tracking-[0.1px] whitespace-nowrap transition-colors inline-flex items-center gap-2.5 cursor-pointer shrink-0 border-0 bg-[#f0f4f9] text-[#1f1f1f] hover:bg-[#e9eef6] data-[state=active]:bg-[#e1e3e1] data-[state=active]:text-[#1f1f1f] data-[state=active]:font-medium data-[state=active]:shadow-none [&>svg]:hidden";
+  "ek-tab group h-11 px-[18px] rounded-xl text-[14px] font-medium tracking-[0.1px] whitespace-nowrap transition-colors inline-flex items-center gap-2.5 cursor-pointer shrink-0 border-0 bg-transparent text-[#1f1f1f] hover:bg-slate-50 data-[state=active]:bg-[#e8edf3] data-[state=active]:text-[#1f1f1f] data-[state=active]:font-medium data-[state=active]:shadow-none [&>svg]:hidden";
 
 /**
  * Shared table tab strip using the pill design:
