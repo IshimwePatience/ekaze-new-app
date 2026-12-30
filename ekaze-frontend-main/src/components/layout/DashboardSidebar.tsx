@@ -290,7 +290,7 @@ export const DashboardSidebar = ({
   return (
     <aside
       className={cn(
-        "bg-[#f8fafd] text-[#1f1f1f] flex flex-col h-full transition-all duration-300 z-30 select-none shrink-0 border-r-0",
+        "ek-sidebar bg-[#f8fafd] text-[#1f1f1f] flex flex-col h-full transition-all duration-300 z-30 select-none shrink-0 border-r-0",
         isCollapsed ? "w-16 px-1.5" : "w-64 min-w-[256px] pr-3"
       )}
     >
@@ -309,7 +309,8 @@ export const DashboardSidebar = ({
                   if (item.subItems) toggleExpand(item.id);
                 }}
                 className={cn(
-                  "flex items-center justify-between transition-colors cursor-pointer group",
+                  "ek-side-item flex items-center justify-between transition-colors cursor-pointer group",
+                  isActive && "is-active",
                   isCollapsed
                     ? "h-9 w-9 mx-auto justify-center rounded-full my-0.5"
                     : "h-8 w-full rounded-r-full pl-6 pr-3",
@@ -353,7 +354,8 @@ export const DashboardSidebar = ({
                         key={sub.id}
                         onClick={() => onTabChange(sub.id)}
                         className={cn(
-                          "w-full text-left text-[13px] h-8 pl-8 pr-3 rounded-r-full transition-colors cursor-pointer",
+                          "ek-side-item ek-side-sub w-full text-left text-[13px] h-8 pl-8 pr-3 rounded-r-full transition-colors cursor-pointer",
+                          isSubActive && "is-active",
                           isSubActive
                             ? "bg-[#d3e3fd] text-[#001d35] font-semibold"
                             : "text-[#444746] hover:bg-[#e9eef6] hover:text-[#1f1f1f] font-normal"

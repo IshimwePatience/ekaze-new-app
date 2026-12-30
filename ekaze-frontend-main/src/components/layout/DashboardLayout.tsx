@@ -7,6 +7,8 @@ import { SetInitialPasswordModal } from "@/components/common/SetInitialPasswordM
 import { useAuth } from "@/hooks/useAuth";
 import { useSocketNotifications } from "@/hooks/useSocketNotifications";
 import { useNavigate } from "react-router-dom";
+import whiteLogo from "@/assets/White Logo.png";
+import "./ek-console.css";
 
 interface DashboardLayoutProps {
   role?: string;
@@ -70,61 +72,58 @@ export const DashboardLayout = ({
   }, [user?.must_change_password]);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#f8fafd] text-slate-800 flex flex-col font-sans selection:bg-[#c2e7ff] dashboard-app-layout select-none">
-      {/* Top Google Drive Navbar across the top */}
-      <DashboardNavbar
-        onToggleSidebar={toggleSidebar}
-        onToggleAiSidebar={toggleAiSidebar}
-        isAiSidebarOpen={isAiSidebarOpen}
-        currentRole={role}
-      />
+    <div className="ek-console h-screen w-screen overflow-hidden text-slate-800 flex font-sans selection:bg-[#c2e7ff] dashboard-app-layout select-none">
+      {/* Left: dark full-height sidebar with the logo on top */}
+      <div className="ek-sidebar-col flex flex-col h-full shrink-0">
+        <a href="/" className={`ek-side-logo flex items-center h-16 shrink-0 ${isCollapsed ? "justify-center px-2" : "px-6"}`}>
+          <img src={whiteLogo} alt="Ekaze" className={isCollapsed ? "h-6 w-6 object-cover object-left" : "h-7 w-auto object-contain"} />
+        </a>
+        <div className="flex-1 min-h-0">
+          <DashboardSidebar
+            role={role}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+            isCollapsed={isCollapsed}
+            onToggleCollapse={toggleSidebar}
+          />
+        </div>
+      </div>
 
-      {/* Main Layout Row: Sidebar + White Content Card + Right Rail */}
-      <div className="flex-1 flex min-w-0 overflow-hidden relative">
-        {/* Left Google Drive Sidebar */}
-        <DashboardSidebar
-          role={role}
-          activeTab={activeTab}
-          onTabChange={onTabChange}
-          isCollapsed={isCollapsed}
-          onToggleCollapse={toggleSidebar}
+      {/* Right: top bar, then the page on a light grey background */}
+      <div className="flex-1 flex flex-col min-w-0 h-full">
+        <DashboardNavbar
+          onToggleSidebar={toggleSidebar}
+          onToggleAiSidebar={toggleAiSidebar}
+          isAiSidebarOpen={isAiSidebarOpen}
+          currentRole={role}
         />
 
-        {/* Center: Inset White Rounded Card Container (Material You Drive Design) */}
-        <div className="flex-1 flex flex-col min-w-0 h-[calc(100vh-64px)] bg-white rounded-2xl shadow-[0_1px_3px_0_rgba(60,64,67,0.08)] border border-slate-200/60 my-1.5 mr-2 overflow-hidden transition-all">
-          {/* Top Rotating Alert Ticker */}
-          <DashboardTopAlertBanner role={role} onTabChange={onTabChange} />
+        <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden relative">
+          <div className="ek-page flex-1 flex flex-col min-w-0 h-full overflow-hidden transition-all">
+            {/* Top Rotating Alert Ticker */}
+            <DashboardTopAlertBanner role={role} onTabChange={onTabChange} />
 
-          {/* Main View Area */}
-          <main
-            className={`flex-1 min-w-0 h-full overflow-y-auto overflow-x-auto bg-white transition-all duration-300 ${
-              activeTab === "profile" || activeTab === "schedule" || activeTab === "calendar"
-                ? ""
-                : activeTab === "overview" || activeTab === "dashboard"
-                ? "p-4 md:p-6 lg:p-8"
-                : "px-4 md:px-6 lg:px-8 pt-2 pb-8"
-            }`}
-          >
-            <div
-              className={`w-full min-w-0 transition-all duration-300 ${
-                isCollapsed ? "max-w-7xl mx-auto" : ""
+            {/* Main View Area */}
+            <main
+              className={`flex-1 min-w-0 h-full overflow-y-auto overflow-x-auto transition-all duration-300 ${
+                activeTab === "profile" || activeTab === "schedule" || activeTab === "calendar"
+                  ? ""
+                  : activeTab === "overview" || activeTab === "dashboard"
+                  ? "p-4 md:p-6 lg:p-8"
+                  : "px-4 md:px-6 lg:px-8 pt-4 pb-8"
               }`}
             >
-              {children}
-            </div>
-          </main>
-        </div>
-
-        {/* Docked Right AI Sidebar when toggled */}
-        {isAiSidebarOpen && (
-          <div className="w-full sm:w-[410px] shrink-0 h-[calc(100vh-64px)] my-1.5 mr-2 bg-white rounded-2xl shadow-sm border border-slate-200/60 z-30 transition-all duration-300 animate-in slide-in-from-right flex flex-col overflow-hidden">
-            <AskEkazeRightSidebar
-              isOpen={isAiSidebarOpen}
-              onClose={handleCloseAiSidebar}
-              isDocked={true}
-            />
+              <div className={`w-full min-w-0 transition-all duration-300 ${isCollapsed ? "max-w-7xl mx-auto" : ""}`}>{children}</div>
+            </main>
           </div>
-        )}
+
+          {/* Docked Right AI Sidebar when toggled */}
+          {isAiSidebarOpen && (
+            <div className="w-full sm:w-[410px] shrink-0 h-full bg-white border-l border-slate-200 z-30 transition-all duration-300 animate-in slide-in-from-right flex flex-col overflow-hidden">
+              <AskEkazeRightSidebar isOpen={isAiSidebarOpen} onClose={handleCloseAiSidebar} isDocked={true} />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Force Set Initial Permanent Password Modal if temporary password was used */}

@@ -1,0 +1,81 @@
+/*
+  Console look for every signed-in dashboard (one place for all pages):
+  dark slate sidebar, light grey page, white panels. Stat cards keep their own design.
+*/
+.ek-console {
+  --ek-side: #3d4a5c;
+  --ek-side-hover: rgba(255, 255, 255, 0.08);
+  --ek-side-text: #dde3ea;
+  --ek-page: #eceef1;
+  background: var(--ek-page);
+}
+
+/* Sidebar */
+.ek-console .ek-sidebar-col,
+.ek-console .ek-sidebar {
+  background: var(--ek-side) !important;
+  color: var(--ek-side-text) !important;
+}
+.ek-console .ek-sidebar {
+  padding-right: 0 !important;
+}
+.ek-console .ek-side-item {
+  color: var(--ek-side-text) !important;
+  border-radius: 6px !important;
+  margin-left: 10px;
+  margin-right: 10px;
+  width: auto !important;
+  padding-left: 12px !important;
+  height: 36px !important;
+}
+.ek-console .ek-side-item.ek-side-sub {
+  padding-left: 28px !important;
+  height: 32px !important;
+}
+.ek-console .ek-side-item svg {
+  color: inherit !important;
+}
+.ek-console .ek-side-item:hover {
+  background: var(--ek-side-hover) !important;
+  color: #ffffff !important;
+}
+.ek-console .ek-side-item.is-active {
+  background: #ffffff !important;
+  color: #1f2a37 !important;
+  font-weight: 600;
+}
+.ek-console .ek-side-logo img {
+  filter: none;
+}
+
+/* Top bar sits on the grey page, with a thin line */
+.ek-console .ek-topbar {
+  background: var(--ek-page) !important;
+  border-bottom: 1px solid #dde1e6 !important;
+}
+.ek-console .ek-nav-logo {
+  display: none !important; /* the logo is in the sidebar */
+}
+
+/* Page: grey background; dashboard wrappers become see-through so white panels stand out */
+.ek-console .ek-page,
+.ek-console .ek-page main {
+  background: var(--ek-page) !important;
+}
+.ek-console .ek-page main > div > .bg-white.min-h-screen,
+.ek-console .ek-page main > div > .space-y-6.bg-white,
+.ek-console .ek-page main > div > .space-y-5.bg-white {
+  background: transparent !important;
+}
+/* Table pages keep a clean white sheet */
+.ek-console .ek-page main > div > .w-full.bg-white {
+  border: 1px solid #dde1e6;
+  border-radius: 8px;
+  padding: 4px 16px 16px;
+}
+
+/* Headings: strong and tight, like the console design (font stays Golos Text) */
+.ek-console .ek-page main h1,
+.ek-console .ek-page main h2 {
+  letter-spacing: -0.02em;
+}

@@ -394,7 +394,7 @@ export const DashboardNavbar = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 bg-[#f8fafd] border-b-0 shadow-none flex items-center justify-between px-4 md:px-6 flex-shrink-0 select-none">
+      <header className="ek-topbar sticky top-0 z-40 h-16 bg-[#f8fafd] border-b-0 shadow-none flex items-center justify-between px-4 md:px-6 flex-shrink-0 select-none">
 
         {/* LEFT LOGO & TOGGLE */}
         <div className="flex items-center gap-2 shrink-0 mr-2 md:mr-4">
@@ -408,7 +408,7 @@ export const DashboardNavbar = ({
             </button>
           )}
 
-          <a href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer">
+          <a href="/" className="ek-nav-logo flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer">
             <img src={logo} alt="Ekaze" className="h-7 w-auto object-contain" />
           </a>
         </div>

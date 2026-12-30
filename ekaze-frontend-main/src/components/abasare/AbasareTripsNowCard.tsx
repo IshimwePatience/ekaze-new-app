@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import { Check, ChevronDown, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { TripCharacter } from "./TripCharacter";
+import { TripsWeekChart } from "./TripsWeekChart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomDropdown } from "@/components/ui/custom-dropdown";
 import { tripsApi, type AbasareTrip } from "@/api/abasareService";
@@ -72,7 +73,8 @@ const AbasareTripsNowCard = ({ showBar = true, own = false }: { showBar?: boolea
     "h-9 w-9 inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
 
   return (
-    <div className="bg-white border border-[#e1e4e8] rounded-xl p-6 shadow-2xs">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+    <div className="lg:col-span-2 bg-white border border-[#e1e4e8] rounded-xl p-6 shadow-2xs">
       <div className="flex items-center justify-between gap-3 mb-2">
         <h2 className="text-base font-semibold text-[#2D3B45]">{own ? "Your trips" : "Trips in progress and finished today"}</h2>
         <CustomDropdown
@@ -157,6 +159,8 @@ const AbasareTripsNowCard = ({ showBar = true, own = false }: { showBar?: boolea
       <button type="button" onClick={() => openTrips("all")} className="mt-2 text-[13px] text-[#2478b8] hover:underline cursor-pointer">
         All trips
       </button>
+    </div>
+    <TripsWeekChart own={own} activeCount={active.data?.pagination.total ?? 0} finishedCount={finished.data?.pagination.total ?? 0} />
     </div>
   );
 };
