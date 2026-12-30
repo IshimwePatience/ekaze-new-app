@@ -150,3 +150,9 @@
 .ek-console .ek-page main > div > .w-full.bg-white:has(.ek-page-title) > :has(.ek-page-title) ~ * + * {
   margin-top: 16px;
 }
+
+/* Table tabs: Drive-style text (Google Sans where installed, else Roboto) */
+.ek-console .ek-tab,
+.ek-console .ek-tab * {
+  font-family: 'Google Sans', 'Google Sans Text', Roboto, Inter, sans-serif !important;
+}

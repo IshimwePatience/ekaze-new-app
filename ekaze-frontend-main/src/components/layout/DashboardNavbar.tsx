@@ -417,15 +417,15 @@ export const DashboardNavbar = ({
         <div className="flex-1 max-w-xl md:max-w-2xl flex justify-start pl-2 md:pl-4 mr-auto">
           <div
             onClick={() => setIsSearchOpen(true)}
-            className="w-full flex items-center justify-between h-10 px-4 rounded-full bg-[#edf2fc] hover:bg-[#e9eef6] focus-within:bg-white focus-within:shadow-[0_1px_3px_0_rgba(60,64,67,0.3)] transition-all cursor-pointer group"
+            className="w-full flex items-center justify-between h-11 px-4 rounded-lg bg-white border border-[#c9d3dc] hover:border-[#9aa8b6] transition-colors cursor-pointer group"
           >
-            <span className="text-xs text-slate-500 group-hover:text-slate-700 truncate font-normal">
+            <span className="text-[14px] text-[#5f6b7a] truncate font-normal">
               {searchPlaceholder}
             </span>
 
             <div className="flex items-center gap-1.5 shrink-0 pl-2">
-              <Search className="w-4 h-4 text-slate-500 group-hover:text-[#2478b8] transition-colors stroke-[2]" />
-              <span className="text-xs font-semibold text-slate-600 group-hover:text-[#2478b8]">
+              <Search className="w-[18px] h-[18px] text-[#3c4652] stroke-[2]" />
+              <span className="text-[14px] font-semibold text-[#3c4652]">
                 {isRw ? "Shakisha" : "Search"}
               </span>
             </div>
@@ -652,52 +652,6 @@ export const DashboardNavbar = ({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* ASK EKAZE PILL BUTTON WITH INTRO TOOLTIP CARD (Matching Image 1) */}
-          <div
-            className="relative flex items-center z-50"
-            onMouseEnter={() => setShowAiTooltip(true)}
-          >
-            <button
-              onClick={() => {
-                setShowAiTooltip(false);
-                if (onToggleAiSidebar) {
-                  onToggleAiSidebar();
-                } else {
-                  setInternalIsAiOpen((prev) => !prev);
-                }
-              }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2478b8] text-white hover:bg-[#1b6296] transition-all shadow-sm cursor-pointer text-xs font-bold"
-            >
-              <Sparkles className="w-4 h-4 text-white fill-white" />
-              <span>Ask Ekaze</span>
-            </button>
-
-            {/* Feature Description Tooltip Popover Card */}
-            {showAiTooltip && (
-              <div className="absolute right-0 top-11 w-80 bg-white rounded-2xl p-4 shadow-xl border border-slate-200 z-[100] animate-in fade-in-0 zoom-in-95">
-                {/* Top Pointer Arrow pointing to button */}
-                <div className="absolute -top-1.5 right-8 w-3 h-3 bg-white border-t border-l border-slate-200 rotate-45" />
-
-                <div className="relative space-y-2 text-left">
-                  <h4 className="text-xs font-bold text-slate-900 leading-snug">
-                    Ask Ekaze: an AI assistant for your platform
-                  </h4>
-                  <p className="text-[11px] text-slate-600 font-normal leading-normal">
-                    Try a new smart AI assistant to ask about workers, system analytics, NIDA verification, and payment ideas.
-                  </p>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowAiTooltip(false);
-                    }}
-                    className="mt-3 ml-auto block px-4 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 transition-colors cursor-pointer outline-none"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* USER PROFILE AVATAR & DROPDOWN MENU */}
           <DropdownMenu>
@@ -718,12 +672,12 @@ export const DashboardNavbar = ({
               </button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-72 bg-white rounded border border-slate-300 shadow-md p-0 z-[110] overflow-hidden">
-              <div className="px-4 py-3.5 border-b border-slate-200 bg-white">
-                <p className="text-[15px] font-bold text-[#1f2937] truncate leading-snug">
+            <DropdownMenuContent align="end" sideOffset={8} className="w-[320px] bg-white rounded-2xl border border-slate-200 shadow-[0_8px_30px_rgba(0,0,0,0.12)] p-2 z-[110] overflow-hidden">
+              <div className="px-3 pt-2 pb-3 bg-white">
+                <p className="text-[16px] font-semibold text-[#1f2937] truncate leading-snug">
                   {user?.name || "No names available"}
                 </p>
-                <p className="text-[13px] font-normal text-[#4b5563] truncate mt-0.5">
+                <p className="text-[14px] font-normal text-[#5f6b7a] truncate mt-0.5">
                   {user?.email || "jeankubera0@gmail.com"}
                 </p>
               </div>
@@ -766,43 +720,43 @@ export const DashboardNavbar = ({
 
                     navigate(roleRoutes[currentRole] || "/dashboard/admin");
                   }}
-                  className="w-full flex items-center gap-3.5 px-4 py-2.5 bg-[#e9ecef] text-[#1f2937] text-[14px] font-semibold hover:bg-[#e2e6ea] transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#1f2937] text-[15px] font-normal hover:bg-[#f3f4f6] transition-colors cursor-pointer"
                 >
-                  <UserCircle className="w-5 h-5 text-[#374151] stroke-[2] shrink-0" />
+                  <UserCircle className="w-[18px] h-[18px] text-[#374151] stroke-[1.8] shrink-0" />
                   <span>Profile</span>
                 </button>
 
                 <button
                   onClick={() => navigate("/auth/forgot-password")}
-                  className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[#1f2937] text-[14px] font-semibold hover:bg-[#f3f4f6] transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#1f2937] text-[15px] font-normal hover:bg-[#f3f4f6] transition-colors cursor-pointer"
                 >
-                  <Lock className="w-5 h-5 text-[#374151] stroke-[2] shrink-0" />
+                  <Lock className="w-[18px] h-[18px] text-[#374151] stroke-[1.8] shrink-0" />
                   <span>Change password</span>
                 </button>
 
                 <button
                   onClick={() => setIsFeedbackOpen(true)}
-                  className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[#1f2937] text-[14px] font-semibold hover:bg-[#f3f4f6] transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#1f2937] text-[15px] font-normal hover:bg-[#f3f4f6] transition-colors cursor-pointer"
                 >
-                  <HelpCircle className="w-5 h-5 text-[#374151] stroke-[2] shrink-0" />
+                  <HelpCircle className="w-[18px] h-[18px] text-[#374151] stroke-[1.8] shrink-0" />
                   <span>Feedback</span>
                 </button>
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[#1f2937] text-[14px] font-semibold hover:bg-[#f3f4f6] transition-colors cursor-pointer outline-none">
-                      <Languages className="w-5 h-5 text-[#374151] stroke-[2] shrink-0" />
+                    <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#1f2937] text-[15px] font-normal hover:bg-[#f3f4f6] transition-colors cursor-pointer outline-none">
+                      <Languages className="w-[18px] h-[18px] text-[#374151] stroke-[1.8] shrink-0" />
                       <span>Change language</span>
-                      <ChevronRight className="w-4 h-4 text-[#374151] stroke-[2.5] ml-auto shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#374151] stroke-[2] ml-auto shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-36 bg-white rounded border border-slate-300 p-1 shadow-md z-[120]">
+                  <DropdownMenuContent align="end" className="w-40 bg-white rounded-xl border border-slate-200 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] z-[120]">
                     {languages.map((lang) => (
                       <DropdownMenuItem
                         key={lang.code}
                         onSelect={() => setLanguage(lang.code)}
                         onClick={() => setLanguage(lang.code)}
-                        className={`flex items-center px-3 py-2 text-xs font-semibold cursor-pointer transition-colors ${language === lang.code ? "bg-slate-100 text-[#1677ff]" : "text-slate-800 hover:bg-slate-50"
+                        className={`flex items-center px-3 py-2 rounded-lg text-[14px] font-normal cursor-pointer transition-colors ${language === lang.code ? "bg-slate-100 text-[#1677ff]" : "text-slate-800 hover:bg-slate-50"
                           }`}
                       >
                         <span>{lang.label}</span>
@@ -814,7 +768,7 @@ export const DashboardNavbar = ({
                 <button
                   onClick={() => logout()}
                   disabled={isLoggingOut}
-                  className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[#1f2937] text-[14px] font-semibold hover:bg-[#f3f4f6] hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#1f2937] text-[15px] font-normal hover:bg-[#f3f4f6] hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Power className="w-5 h-5 text-[#374151] stroke-[2] shrink-0" />
                   <span>{isLoggingOut ? "Signing out..." : "Logout"}</span>

@@ -211,7 +211,6 @@ export const DashboardSidebar = ({
             category: "SAFETY & DETECT",
             items: [
               { id: "incidents", label: "Incident Reports", icon: ConsoleAlertIcon },
-              { id: "statistics", label: "Crime Statistics", icon: ConsoleBarChartIcon },
             ],
           },
           {
