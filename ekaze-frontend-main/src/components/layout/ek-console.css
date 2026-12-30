@@ -156,3 +156,96 @@
 .ek-console .ek-tab * {
   font-family: 'Google Sans', 'Google Sans Text', Roboto, Inter, sans-serif !important;
 }
+
+/* ================= Tables (all pages): clean "Hero cards" look =================
+   Row numbers in a "#" column, normal-weight text, roomy rows, thin grey lines. */
+.ek-console .ek-page main table {
+  border-collapse: collapse;
+}
+.ek-console .ek-page main table thead tr {
+  background: transparent !important;
+}
+.ek-console .ek-page main table th,
+.ek-console .ek-page main table th * {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #111827 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.ek-console .ek-page main table th {
+  padding-top: 18px !important;
+  padding-bottom: 18px !important;
+  background: transparent !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  vertical-align: middle;
+}
+.ek-console .ek-page main table td {
+  padding-top: 20px !important;
+  padding-bottom: 20px !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  vertical-align: middle;
+}
+.ek-console .ek-page main table td,
+.ek-console .ek-page main table td p,
+.ek-console .ek-page main table td span,
+.ek-console .ek-page main table td div,
+.ek-console .ek-page main table td a {
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
+/* plain text is dark; text that has its own colour (e.g. green "Completed") keeps it */
+.ek-console .ek-page main table td,
+.ek-console .ek-page main table td :is(p, span, div, a):not([class*="text-"]) {
+  color: #1f2937 !important;
+}
+.ek-console .ek-page main table td [class*="text-green"],
+.ek-console .ek-page main table td [class*="text-emerald"] { color: #047857 !important; }
+.ek-console .ek-page main table td [class*="text-red"],
+.ek-console .ek-page main table td [class*="text-rose"] { color: #b91c1c !important; }
+.ek-console .ek-page main table td [class*="text-amber"],
+.ek-console .ek-page main table td [class*="text-orange"],
+.ek-console .ek-page main table td [class*="text-yellow"] { color: #b45309 !important; }
+.ek-console .ek-page main table td [class*="text-blue"],
+.ek-console .ek-page main table td [class*="text-\[#2478b8\]"] { color: #1d4ed8 !important; }
+.ek-console .ek-page main table td [class*="text-slate-4"],
+.ek-console .ek-page main table td [class*="text-slate-5"],
+.ek-console .ek-page main table td [class*="text-gray-5"],
+.ek-console .ek-page main table td .text-\[11px\] {
+  color: #6b7280 !important;
+  font-size: 13px !important;
+}
+.ek-console .ek-page main table tbody tr:hover {
+  background: #f9fafb !important;
+}
+
+/* Row numbers: "#" header and 1, 2, 3 ... (restarts on each page; empty/loading rows are skipped) */
+.ek-console .ek-page main table tbody {
+  counter-reset: ek-row;
+}
+.ek-console .ek-page main table thead tr::before,
+.ek-console .ek-page main table tbody tr::before {
+  display: table-cell;
+  vertical-align: middle;
+  width: 56px;
+  padding-left: 16px;
+  padding-right: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #1f2937;
+  font-size: 15px;
+}
+.ek-console .ek-page main table thead tr::before {
+  content: "#";
+  font-weight: 600;
+  color: #111827;
+}
+.ek-console .ek-page main table tbody tr:not(:has(> td[colspan])) {
+  counter-increment: ek-row;
+}
+.ek-console .ek-page main table tbody tr:not(:has(> td[colspan]))::before {
+  content: counter(ek-row);
+}
+.ek-console .ek-page main table tbody tr:has(> td[colspan])::before {
+  content: "";
+}
