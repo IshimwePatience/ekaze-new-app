@@ -9,6 +9,7 @@ import { useSocketNotifications } from "@/hooks/useSocketNotifications";
 import { useNavigate } from "react-router-dom";
 import whiteLogo from "@/assets/White Logo.png";
 import "./ek-console.css";
+import { TableImageViewer } from "./TableImageViewer";
 
 interface DashboardLayoutProps {
   role?: string;
@@ -115,6 +116,7 @@ export const DashboardLayout = ({
             >
               <div className={`w-full min-w-0 transition-all duration-300 ${isCollapsed ? "max-w-7xl mx-auto" : ""}`}>{children}</div>
             </main>
+            <TableImageViewer />
           </div>
 
           {/* Docked Right AI Sidebar when toggled */}

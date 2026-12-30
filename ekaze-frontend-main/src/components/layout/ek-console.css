@@ -117,3 +117,36 @@
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
+
+/* Tables only: pictures are rounded squares and open full size on click */
+.ek-console .ek-page main table td img {
+  border-radius: 8px !important;
+  object-fit: cover;
+  object-position: center;
+  cursor: zoom-in;
+}
+.ek-console .ek-page main table td img[src*="/peeps/"] {
+  cursor: default;
+}
+/* the round frame around a table picture becomes the same rounded square */
+.ek-console .ek-page main table td :is(span, div)[class*="rounded-full"]:has(> img) {
+  border-radius: 8px !important;
+}
+
+/* Table pages: the big title sits on the grey page, outside the white box;
+   only the part under the title (tabs, filters, table) is the white panel. */
+.ek-console .ek-page main > div > .w-full.bg-white:has(.ek-page-title) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+.ek-console .ek-page main > div > .w-full.bg-white:has(.ek-page-title) > :has(.ek-page-title) ~ * {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px;
+  padding: 4px 16px 16px;
+}
+.ek-console .ek-page main > div > .w-full.bg-white:has(.ek-page-title) > :has(.ek-page-title) ~ * + * {
+  margin-top: 16px;
+}

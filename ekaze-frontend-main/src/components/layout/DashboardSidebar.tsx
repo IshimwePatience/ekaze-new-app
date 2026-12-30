@@ -201,7 +201,6 @@ export const DashboardSidebar = ({
           {
             category: "ABASARE (VIP CARS)",
             items: [
-              { id: "abasare-dashboard", label: "Abasare Dashboard", icon: ConsoleBarChartIcon },
               { id: "abasare", label: "Abasare Drivers", icon: ConsoleUserCheckIcon },
               { id: "abasare-trips", label: "Abasare Trips", icon: ConsoleClockIcon },
               { id: "street-reports", label: "Street Reports", icon: ConsoleAlertIcon },
