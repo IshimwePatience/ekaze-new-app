@@ -249,3 +249,35 @@
 .ek-console .ek-page main table tbody tr:has(> td[colspan])::before {
   content: "";
 }
+
+/* Tables with a checkbox column: checkbox first, then the number (inside the checkbox cell) */
+.ek-console .ek-page main table thead tr:has(> th:first-child :is([role="checkbox"], input[type="checkbox"]))::before,
+.ek-console .ek-page main table tbody tr:has(> td:first-child :is([role="checkbox"], input[type="checkbox"]))::before {
+  content: none !important;
+  display: none !important;
+}
+.ek-console .ek-page main table thead tr > th:first-child:has(:is([role="checkbox"], input[type="checkbox"]))::after {
+  content: "#";
+  display: inline-block;
+  margin-left: 20px;
+  vertical-align: middle;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+.ek-console .ek-page main table tbody tr:not(:has(> td[colspan])) > td:first-child:has(:is([role="checkbox"], input[type="checkbox"]))::after {
+  content: counter(ek-row);
+  display: inline-block;
+  margin-left: 20px;
+  min-width: 20px;
+  vertical-align: middle;
+  font-size: 15px;
+  color: #1f2937;
+}
+.ek-console .ek-page main table :is(th, td):first-child:has(:is([role="checkbox"], input[type="checkbox"])) {
+  white-space: nowrap;
+}
+.ek-console .ek-page main table :is(th, td):first-child:has(:is([role="checkbox"], input[type="checkbox"])) > * {
+  display: inline-flex !important;
+  vertical-align: middle;
+}
