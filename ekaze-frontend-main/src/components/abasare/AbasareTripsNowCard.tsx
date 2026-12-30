@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { Check, ChevronDown, Eye } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { TripCharacter } from "./TripCharacter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomDropdown } from "@/components/ui/custom-dropdown";
 import { tripsApi, type AbasareTrip } from "@/api/abasareService";
@@ -113,11 +113,7 @@ const AbasareTripsNowCard = ({ showBar = true, own = false }: { showBar?: boolea
             const when = isActive ? t.started_at : t.finished_at || t.started_at;
             return (
               <li key={t.id} className="flex items-center gap-3 py-3">
-                <Avatar className="h-9 w-9 shrink-0">
-                  <AvatarFallback className={`text-xs font-semibold ${isActive ? "bg-blue-50 text-[#2478b8]" : "bg-green-50 text-green-700"}`}>
-                    {name.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <TripCharacter id={t.id} active={isActive} />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-[#59636C] truncate">
                     <CarIcon />

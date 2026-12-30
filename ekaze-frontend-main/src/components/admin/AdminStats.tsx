@@ -66,7 +66,6 @@ const AdminStats = () => {
 
   return (
     <div className="space-y-6 bg-white p-2 min-h-screen">
-      <AbasareTripsNowCard />
       {/* KPI Summary Cards (White & Blue theme) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <DashboardStatCard
@@ -103,68 +102,7 @@ const AdminStats = () => {
         />
       </div>
 
-      {/* GCP Console Homepage Hero Welcome Banner (White & Coursera Blue) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Hero Main Section */}
-          <div className="lg:col-span-8 space-y-3">
-            <p className="text-xs text-slate-500 font-normal">Welcome, Admin</p>
-            <h1 className="text-2xl font-normal text-slate-900 tracking-tight">
-              Manage Ekaze with real-time verification & MoMo analytics
-            </h1>
-
-            {/* Checklist with Green Checkmarks */}
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center gap-2.5 text-xs text-slate-600 font-normal">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Access to NIDA database & worker identity verification</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs text-slate-600 font-normal">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Instant MTN MoMo payout & revenue settlement</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs text-slate-600 font-normal">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>24/7 Security audit logging and incident response</span>
-              </div>
-            </div>
-
-            <div className="pt-3">
-              <button
-                onClick={() => navigateTo('profile')}
-                className="px-4 py-1.5 bg-[#2478b8] hover:bg-[#1b6296] text-white text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer"
-              >
-                Edit Profile
-              </button>
-            </div>
-          </div>
-
-          {/* Right Section ("Other options") */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 pt-4 lg:pt-0 lg:pl-6 space-y-4">
-            <p className="text-xs text-slate-500 font-medium">Other options</p>
-
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-900">Try the latest verification models</p>
-              <button
-                onClick={() => navigateTo('workers')}
-                className="text-xs text-[#2478b8] hover:underline font-medium cursor-pointer flex items-center gap-1"
-              >
-                <span>Try NIDA Sync</span>
-              </button>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-900">Configure Ekaze for enterprise workloads</p>
-              <button
-                onClick={() => navigateTo('companies')}
-                className="text-xs text-[#2478b8] hover:underline font-medium cursor-pointer flex items-center gap-1"
-              >
-                <span>Company setup</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AbasareTripsNowCard />
     </div>
   );
 };

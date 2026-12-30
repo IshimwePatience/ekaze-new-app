@@ -28,6 +28,18 @@ class _EkazeAppState extends ConsumerState<EkazeApp> with WidgetsBindingObserver
     super.dispose();
   }
 
+  final _treeKey = GlobalKey();
+
+  void _redrawAll() {
+    void mark(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(mark);
+    }
+
+    final root = _treeKey.currentContext as Element?;
+    if (root != null) mark(root);
+  }
+
   @override
   void didChangePlatformBrightness() => setState(() {}); // for "Same as phone"
 
@@ -38,7 +50,11 @@ class _EkazeAppState extends ConsumerState<EkazeApp> with WidgetsBindingObserver
     final phoneDark = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
     // Only the signed-in app follows the person's theme; sign-in screens stay light.
     final dark = signedIn && (mode == ThemeMode.dark || (mode == ThemeMode.system && phoneDark));
-    AppColors.dark = dark;
+    if (AppColors.dark != dark) {
+      AppColors.dark = dark;
+      // Colors come from AppColors, so redraw every screen (even fixed parts like the menu lines).
+      WidgetsBinding.instance.addPostFrameCallback((_) => _redrawAll());
+    }
     return MaterialApp.router(
       title: 'Ekaze',
       debugShowCheckedModeBanner: false,
@@ -47,7 +63,7 @@ class _EkazeAppState extends ConsumerState<EkazeApp> with WidgetsBindingObserver
       // Rebuild every screen when the theme changes so all colors follow.
       builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppTheme.overlay(),
-        child: KeyedSubtree(key: ValueKey(dark), child: child!),
+        child: KeyedSubtree(key: _treeKey, child: child!),
       ),
     );
   }
