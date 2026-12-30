@@ -18,8 +18,8 @@ class PlateCapture {
   final String? plate;
 }
 
-/// Camera with a plate frame. After the photo is taken the phone checks that the
-/// full plate number can be read; if not, the person retakes it (or types it).
+/// Normal full-screen camera. After the photo is taken the phone tries to read the
+/// plate from the whole photo; if it cannot, the photo is still kept and the plate is typed.
 class PlateCameraScreen extends StatefulWidget {
   const PlateCameraScreen({super.key, this.title = 'Take a photo of the plate'});
 
@@ -44,6 +44,8 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
   _Stage _stage = _Stage.camera;
   String? _photo;
   String? _plate;
+  FlashMode _flash = FlashMode.off;
+  Offset? _focusAt;
 
   @override
   void initState() {
@@ -77,8 +79,12 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
       final cams = await availableCameras();
       if (cams.isEmpty) throw CameraException('none', 'No camera found on this phone.');
       final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
-      final c = CameraController(back, ResolutionPreset.high, enableAudio: false);
+      final c = CameraController(back, ResolutionPreset.veryHigh, enableAudio: false);
       await c.initialize();
+      try {
+        await c.setFocusMode(FocusMode.auto);
+        await c.setFlashMode(_flash);
+      } catch (_) {}
       if (!mounted) {
         await c.dispose();
         return;
@@ -114,6 +120,30 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
     }
   }
 
+  Future<void> _toggleFlash() async {
+    final c = _controller;
+    if (c == null) return;
+    final next = _flash == FlashMode.off ? FlashMode.torch : FlashMode.off;
+    try {
+      await c.setFlashMode(next);
+      setState(() => _flash = next);
+    } catch (_) {}
+  }
+
+  Future<void> _focus(TapDownDetails d, BoxConstraints box) async {
+    final c = _controller;
+    if (c == null) return;
+    final p = Offset(d.localPosition.dx / box.maxWidth, d.localPosition.dy / box.maxHeight);
+    setState(() => _focusAt = d.localPosition);
+    try {
+      await c.setFocusPoint(p);
+      await c.setExposurePoint(p);
+    } catch (_) {}
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _focusAt = null);
+    });
+  }
+
   void _retake() => setState(() {
         _photo = null;
         _plate = null;
@@ -146,48 +176,76 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
   Widget _cameraView() {
     final c = _controller;
     if (c == null || !c.value.isInitialized) return Center(child: ClassicSpinner(color: Colors.white));
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ClipRect(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: c.value.previewSize?.height ?? 1,
-              height: c.value.previewSize?.width ?? 1,
-              child: CameraPreview(c),
-            ),
-          ),
-        ),
-        const CustomPaint(painter: _PlateFramePainter()),
-        const Positioned(
-          left: 24,
-          right: 24,
-          top: 24,
-          child: Text(
-            'Put the whole plate inside the frame',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 36,
-          child: Center(
-            child: GestureDetector(
-              onTap: _capture,
-              child: Container(
-                width: 78,
-                height: 78,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 5)),
-                padding: const EdgeInsets.all(5),
-                child: const DecoratedBox(decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+    return LayoutBuilder(
+      builder: (context, box) => Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            onTapDown: (d) => _focus(d, box),
+            child: ClipRect(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: c.value.previewSize?.height ?? 1,
+                  height: c.value.previewSize?.width ?? 1,
+                  child: CameraPreview(c),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+          if (_focusAt != null)
+            Positioned(
+              left: _focusAt!.dx - 34,
+              top: _focusAt!.dy - 34,
+              child: IgnorePointer(
+                child: Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                ),
+              ),
+            ),
+          const Positioned(
+            left: 24,
+            right: 24,
+            top: 16,
+            child: IgnorePointer(
+              child: Text(
+                'Tap the screen to focus',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 36,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                IconButton(
+                  onPressed: _toggleFlash,
+                  iconSize: 28,
+                  color: Colors.white,
+                  icon: Icon(_flash == FlashMode.off ? Icons.flash_off_rounded : Icons.flash_on_rounded),
+                ),
+                GestureDetector(
+                  onTap: _capture,
+                  child: Container(
+                    width: 78,
+                    height: 78,
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 5)),
+                    padding: const EdgeInsets.all(5),
+                    child: const DecoratedBox(decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+                  ),
+                ),
+                const SizedBox(width: 48),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -226,19 +284,13 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
                   const SizedBox(height: 8),
                   Center(child: TextButton(onPressed: _retake, child: const Text('Retake'))),
                 ] else ...[
-                  const Text('Full plate not visible', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  const Text('Photo taken', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  Text('Move closer and keep the whole plate inside the frame, with good light.',
-                      style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
+                  Text('Type the plate number on the next step.', style: TextStyle(fontSize: 13.5, color: AppColors.textMuted)),
                   const SizedBox(height: 20),
-                  PrimaryButton(label: 'Retake photo', onPressed: _retake),
+                  PrimaryButton(label: 'Use this photo', onPressed: () => Navigator.of(context).pop(PlateCapture(path: _photo!))),
                   const SizedBox(height: 8),
-                  Center(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(PlateCapture(path: _photo!)),
-                      child: const Text('Plate is dirty or damaged? Keep photo and type it'),
-                    ),
-                  ),
+                  Center(child: TextButton(onPressed: _retake, child: const Text('Retake'))),
                 ],
               ],
             ),
@@ -247,31 +299,4 @@ class _PlateCameraScreenState extends State<PlateCameraScreen> with WidgetsBindi
       ],
     );
   }
-}
-
-/// Darkens everything except a plate-shaped window in the middle.
-class _PlateFramePainter extends CustomPainter {
-  const _PlateFramePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width * 0.86;
-    final h = w / 3.0;
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.45), width: w, height: h),
-      const Radius.circular(14),
-    );
-    final outside = Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), Path()..addRRect(rect));
-    canvas.drawPath(outside, Paint()..color = const Color(0x99000000));
-    canvas.drawRRect(
-      rect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..color = Colors.white,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -401,7 +401,7 @@ export const DashboardNavbar = ({
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-2 rounded-full text-[#444746] hover:bg-black/5 transition-colors cursor-pointer outline-none"
+              className="md:hidden p-2 rounded-full text-[#444746] hover:bg-black/5 transition-colors cursor-pointer outline-none"
               title="Toggle Menu"
             >
               <Menu className="w-5 h-5 text-[#444746]" />

@@ -49,8 +49,8 @@ export const TripsWeekChart = ({ own, activeCount, finishedCount }: { own: boole
         </div>
       </div>
       <div className="bg-[#3d4a5c] text-white px-5 py-4">
-        <p className="text-[11px] text-white/70 mb-1">Today</p>
-        <p className="text-[13px] leading-5">
+        <p className="text-[11px] mb-1" style={{ color: "rgba(255,255,255,0.7)" }}>Today</p>
+        <p className="text-[13px] leading-5" style={{ color: "#ffffff" }}>
           {activeCount === 0 && finishedCount === 0
             ? own
               ? "No trips today yet."

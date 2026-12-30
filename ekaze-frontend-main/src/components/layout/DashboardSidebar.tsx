@@ -4,6 +4,8 @@ import {
   ChevronDown,
   Menu,
   HelpCircle,
+  ArrowLeftToLine,
+  ArrowRightToLine,
 } from "lucide-react";
 import {
   ConsoleGridIcon,
@@ -371,6 +373,30 @@ export const DashboardSidebar = ({
           );
         })}
       </nav>
+
+      {/* Collapse at the bottom, like the console design */}
+      {onToggleCollapse && (
+        <div className="py-2 border-t border-white/10">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cn(
+              "ek-side-item flex items-center gap-4 cursor-pointer",
+              isCollapsed ? "h-9 w-9 mx-auto justify-center" : "h-8 w-full pl-6 pr-3"
+            )}
+          >
+            {isCollapsed ? (
+              <ArrowRightToLine className="w-[18px] h-[18px] shrink-0" />
+            ) : (
+              <>
+                <ArrowLeftToLine className="w-[18px] h-[18px] shrink-0" />
+                <span className="truncate text-[14px] leading-5">Collapse sidebar</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </aside>
   );
 };

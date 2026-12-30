@@ -6,7 +6,7 @@
   --ek-side: #3d4a5c;
   --ek-side-hover: rgba(255, 255, 255, 0.08);
   --ek-side-text: #dde3ea;
-  --ek-page: #eceef1;
+  --ek-page: #f9fafb; /* gray-50 */
   background: var(--ek-page);
 }
 
@@ -20,29 +20,45 @@
   padding-right: 0 !important;
 }
 .ek-console .ek-side-item {
-  color: var(--ek-side-text) !important;
-  border-radius: 6px !important;
-  margin-left: 10px;
-  margin-right: 10px;
+  color: #ececef !important;
+  border-radius: 8px !important;
+  margin: 1px 8px;
   width: auto !important;
-  padding-left: 12px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
   height: 36px !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+.ek-console .ek-side-item span {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+.ek-console .ek-side-item > div {
+  gap: 12px !important;
 }
 .ek-console .ek-side-item.ek-side-sub {
-  padding-left: 28px !important;
+  padding-left: 40px !important;
   height: 32px !important;
+  font-size: 14px !important;
 }
 .ek-console .ek-side-item svg {
   color: inherit !important;
+  width: 18px;
+  height: 18px;
 }
 .ek-console .ek-side-item:hover {
-  background: var(--ek-side-hover) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   color: #ffffff !important;
 }
 .ek-console .ek-side-item.is-active {
-  background: #ffffff !important;
-  color: #1f2a37 !important;
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+.ek-console .ek-side-item.is-active span {
+  font-weight: 600 !important;
 }
 .ek-console .ek-side-logo img {
   filter: none;
@@ -78,4 +94,13 @@
 .ek-console .ek-page main h1,
 .ek-console .ek-page main h2 {
   letter-spacing: -0.02em;
+}
+
+/* Collapsed sidebar: small centred icon buttons */
+.ek-console .ek-sidebar.w-16 .ek-side-item {
+  width: 40px !important;
+  height: 36px !important;
+  margin: 2px auto !important;
+  padding: 0 !important;
+  justify-content: center !important;
 }
